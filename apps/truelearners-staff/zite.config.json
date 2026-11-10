@@ -10,5 +10,11 @@
     "ZITE_MOODLE_REST_TOKEN": {
       "description": "Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps."
     }
+  },
+  "seoSettings": {
+    "title": "TrueLearners SIS",
+    "description": "",
+    "thumbnailUrl": "",
+    "faviconUrl": ""
   }
 }
