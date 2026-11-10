@@ -1,0 +1,21 @@
+import { z } from 'zod';
+import { createEndpoint } from 'zitejs/backend';
+import { zite } from 'zitejs/db';
+import { requireStaff, DEFAULT_EMAIL_BODY } from '../lib/staffAccess';
+
+const schema = z.object({ subject: z.string().min(1).max(180), body: z.string().min(1).max(12000) });
+export default createEndpoint({
+  description: 'Saves the parent registration email template',
+  inputSchema: schema,
+  outputSchema: z.object({ success: z.boolean() }),
+  execute: async ({ input, context }) => {
+    requireStaff(context);
+    const data = schema.parse(input);
+    if (!data.body.includes('[Learner List]')) throw new Error('Keep [Learner List] in the message so every child’s course and enrollment code are included.');
+    if (!data.body.includes('[Support Email]') || !data.body.toLowerCase().includes('french 2 is available on demand')) throw new Error('Keep [Support Email] and the French 2 on-demand note in the family message.');
+    const template = await zite.emailTemplates.findOne({ filters: { templateName: 'Family confirmation' } });
+    if (template) await zite.emailTemplates.update({ id: template.id, record: { subject: data.subject, body: data.body } });
+    else await zite.emailTemplates.create({ record: { templateName: 'Family confirmation', subject: data.subject, body: data.body || DEFAULT_EMAIL_BODY } });
+    return { success: true };
+  },
+});

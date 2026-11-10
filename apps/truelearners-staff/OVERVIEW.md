@@ -1,0 +1,1 @@
+TrueLearners Staff is a private workspace tool for reviewing family registrations, managing courses and enrollment keys, tracking LMS setup, importing rosters, assigning teachers, recording attendance, and maintaining parent email templates.

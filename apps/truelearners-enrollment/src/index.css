@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Auto-restored theme variables */
+    --shadow-x: 0px;
+    --shadow-y: 1px;
+    --shadow-blur: 4px;
+    --shadow-spread: 0px;
+    --shadow-opacity: 0.2;
+    --shadow-color: #000000;
+    --shadow-2xs: var(--shadow-x) var(--shadow-y) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-xs: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-sm: var(--shadow-x) var(--shadow-y) calc(var(--shadow-blur) * 1.5) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-md: calc(var(--shadow-x) * 2) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 3) calc(var(--shadow-spread) - 1px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-lg: calc(var(--shadow-x) * 4) calc(var(--shadow-y) * 4) calc(var(--shadow-blur) * 5) calc(var(--shadow-spread) - 3px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-xl: calc(var(--shadow-x) * 6) calc(var(--shadow-y) * 6) calc(var(--shadow-blur) * 7) calc(var(--shadow-spread) - 5px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-2xl: calc(var(--shadow-x) * 8) calc(var(--shadow-y) * 8) calc(max(0px, var(--shadow-blur) * 9 - 8px)) calc(var(--shadow-spread) - 12px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 250%), transparent);
+    --shadow: var(--shadow-md);
+
+    --background: 49 100% 90%;
+    --foreground: 18 19% 13%;
+    --muted: 47 47% 83%;
+    --muted-foreground: 20 13% 38%;
+    --popover: 48 100% 98%;
+    --popover-foreground: 18 19% 13%;
+    --border: 38 41% 72%;
+    --input: 38 41% 72%;
+    --card: 48 100% 98%;
+    --card-foreground: 18 19% 13%;
+    --primary: 22 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 176 72% 30%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 175 65% 87%;
+    --accent-foreground: 18 19% 13%;
+    --destructive: 4 87% 54%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 176 72% 30%;
+    --radius: 0.9rem;
+    --sidebar-background: 176 48% 22%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 22 100% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 176 42% 30%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 176 33% 30%;
+    --sidebar-ring: 22 100% 50%;
+    --chart-1: 22 100% 50%;
+    --chart-2: 176 72% 30%;
+    --chart-3: 4 87% 54%;
+    --chart-4: 47 92% 62%;
+    --chart-5: 199 70% 44%;
+    --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Courier New', monospace;
+  }
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background font-sans antialiased text-foreground; }
+  :focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+}
+
+.brand-header { background: hsl(var(--background) / .94); border-bottom: 1px solid hsl(var(--border) / .6); }
+.brand-logo { width: 190px; height: 88px; object-fit: cover; object-position: center 53%; border-radius: 1rem; }
+h1, h2, h3 { font-family: 'Fredoka', 'Nunito', sans-serif; }
+.form-panel { border: 1px solid hsl(var(--border) / .8); border-radius: 1.35rem; background: hsl(var(--card)); padding: 1.25rem; box-shadow: 0 12px 34px hsl(25 44% 30% / .08); }
+@media (min-width: 640px) { .form-panel { padding: 2rem; } }
+.learner-card { box-shadow: 0 7px 23px hsl(25 44% 30% / .06); }
+.number-badge { display: inline-flex; height: 2.25rem; width: 2.25rem; align-items: center; justify-content: center; border-radius: 9999px; background: hsl(var(--accent)); color: hsl(var(--secondary)); font-weight: 800; }
+.course-choice { display: flex; align-items: flex-start; gap: .8rem; border: 1px solid hsl(var(--border)); border-radius: .85rem; padding: .9rem; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+.course-choice:has(input:not(:disabled)) { cursor: pointer; }
+.course-choice:has(input:focus-visible) { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+.course-choice-selected { border: 2px solid hsl(var(--secondary)); background: hsl(var(--accent) / .45); }
+.course-choice-disabled { color: hsl(var(--muted-foreground)); background: hsl(var(--muted) / .38); opacity: .8; }
+.course-choice-unavailable { color: hsl(var(--muted-foreground)); background: hsl(var(--muted) / .65); border-style: dashed; }
+.availability-note { display: grid; gap: .5rem; border-radius: .85rem; background: hsl(var(--accent) / .44); padding: 1rem; font-size: .9rem; }
+.field-error { margin-top: .35rem; color: hsl(var(--destructive)); font-size: .82rem; font-weight: 700; }
+.btn-playful { border-radius: 9999px; box-shadow: 0 4px 0 hsl(15 88% 37%); font-weight: 800; }
+.btn-playful:active { transform: translateY(2px); box-shadow: 0 2px 0 hsl(15 88% 37%); }
+.summary-card { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border: 1px solid hsl(var(--border)); border-radius: 1rem; background: hsl(var(--card)); padding: 1rem; text-align: left; }
+.success-icon { display: flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; border-radius: 50%; background: hsl(var(--accent)); color: hsl(var(--secondary)); }
+.next-steps { border-radius: 1rem; background: hsl(var(--muted) / .7); padding: 1rem; }

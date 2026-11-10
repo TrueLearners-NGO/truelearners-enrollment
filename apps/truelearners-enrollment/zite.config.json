@@ -1,0 +1,15 @@
+{
+  "id": "tgrpnysk3g",
+  "accessMode": "external",
+  "authentication": {
+    "signup": "open",
+    "authenticationMethods": {
+      "emailSignIn": true,
+      "googleSignIn": false,
+      "sso": false
+    }
+  },
+  "integrationSettings": {
+    "email": { "fromName": "TrueLearners" }
+  }
+}
