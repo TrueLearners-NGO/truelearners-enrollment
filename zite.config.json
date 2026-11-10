@@ -2,5 +2,12 @@
   "project": {
     "name": "TrueLearners Enrollment",
     "basePublicIdentifier": "7c221b6b862076ca"
+  },
+  "integrations": {
+    "email": {
+      "type": "email",
+      "connectionId": "svc_579719",
+      "provider": "outlookEmail"
+    }
   }
 }
