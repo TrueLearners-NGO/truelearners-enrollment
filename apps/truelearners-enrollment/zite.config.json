@@ -10,6 +10,13 @@
     }
   },
   "integrationSettings": {
-    "email": { "fromName": "TrueLearners" }
+    "email": {
+      "fromName": "TrueLearners"
+    }
+  },
+  "envVars": {
+    "ZITE_MOODLE_REST_TOKEN": {
+      "description": "Moodle web-service token used by the enrollment workflow to create student accounts and enroll them in configured courses."
+    }
   }
 }

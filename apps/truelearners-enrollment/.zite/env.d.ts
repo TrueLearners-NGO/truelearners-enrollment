@@ -5,6 +5,8 @@ declare namespace NodeJS {
   interface ProcessEnv {
     /** Public URL of the current app. */
     ZITE_APP_URL: string;
+    /** Moodle web-service token used by the enrollment workflow to create student accounts and enroll them in configured courses. */
+    ZITE_MOODLE_REST_TOKEN: string;
     [key: string]: string | undefined;
   }
 }
