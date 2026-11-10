@@ -1,1 +1,3 @@
-TrueLearners Enrollment is the public family registration experience for language courses. Parents can register multiple learners, see grade-based course choices, get the right enrollment codes and confirmation email, and optionally save family details to re-enroll later.
+# TrueLearners Enrollment
+
+A public family enrollment flow for TrueLearners courses. Parents register each learner with a distinct student email and choose a grade-eligible course. When Moodle is configured, the enrollment process creates a new account with a temporary password, requires a password change at first login, and enrolls the learner in the corresponding Moodle course; if Moodle provisioning is unavailable, the confirmation email provides the course’s existing enrollment key as a fallback.

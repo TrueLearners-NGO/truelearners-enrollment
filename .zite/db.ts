@@ -110,6 +110,8 @@ export type CoursesRecordType = {
   attendance?: string | string[];
   /** Links to sentMessages ("Sent Messages"). "Sent Messages" */
   sentMessages?: string | string[];
+  /** "Moodle Course ID". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  moodleCourseId?: number;
 };
 
 /** What you may write when creating or updating a record in the "Courses" table. */
@@ -125,6 +127,7 @@ export type CoursesRecordInput = {
   learners: string | string[] | null;
   attendance: string | string[] | null;
   sentMessages: string | string[] | null;
+  moodleCourseId: string | number | null;
 };
 
 /** A record in the "Enrollments" table, as it is read back. */

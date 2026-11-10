@@ -14,5 +14,5 @@ export function gradeNumber(value: string) {
   const number = Number(match[1]);
   return number >= 1 && number <= 12 ? number : null;
 }
-export const DEFAULT_EMAIL_SUBJECT = 'Your TrueLearners registration is confirmed, [Parent First Name]!';
-export const DEFAULT_EMAIL_BODY = 'Hi [Parent First Name],\n\nThank you for registering with TrueLearners! Your registration was received.\n\n[Learner List]\n\nSave each enrollment code and use it when enrolling in the corresponding course.\n\nFrench 2 is available on demand. Please contact us at support@truelearners.org for more information.\n\nQuestions? Email [Support Email].';
+export const DEFAULT_EMAIL_SUBJECT = 'Your TrueLearners Moodle access, [Parent First Name]!';
+export const DEFAULT_EMAIL_BODY = 'Hi [Parent First Name],\n\nThank you for registering with TrueLearners! Your registration is confirmed.\n\n[Learner List]\n\nFor each new Moodle account, use the temporary password above and set a new password immediately after the first login. If Moodle setup is unavailable, use the course enrollment key shown for that learner.\n\nFrench 2 is available on demand. Please contact us at support@truelearners.org for more information.\n\nQuestions? Email [Support Email].';

@@ -7,6 +7,7 @@ import type { default as _GetAttendanceRosterEp } from '../src/api/getAttendance
 import type { default as _GetAuditLogsEp } from '../src/api/getAuditLogs';
 import type { default as _GetCommunicationDataEp } from '../src/api/getCommunicationData';
 import type { default as _GetEmailTemplateEp } from '../src/api/getEmailTemplate';
+import type { default as _GetMoodleSetupStatusEp } from '../src/api/getMoodleSetupStatus';
 import type { default as _GetStaffDataEp } from '../src/api/getStaffData';
 import type { default as _GetStaffUsersEp } from '../src/api/getStaffUsers';
 import type { default as _ImportCsvEp } from '../src/api/importCsv';
@@ -45,6 +46,11 @@ type _GetEmailTemplateCfg = typeof _GetEmailTemplateEp;
 export type GetEmailTemplateInputType = NonNullable<_GetEmailTemplateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetEmailTemplateCfg['execute']>[0]['input'];
 export type GetEmailTemplateOutputType = Awaited<ReturnType<_GetEmailTemplateCfg['execute']>>;
 export const getEmailTemplate = createCaller<GetEmailTemplateInputType, GetEmailTemplateOutputType>('getEmailTemplate');
+
+type _GetMoodleSetupStatusCfg = typeof _GetMoodleSetupStatusEp;
+export type GetMoodleSetupStatusInputType = NonNullable<_GetMoodleSetupStatusCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetMoodleSetupStatusCfg['execute']>[0]['input'];
+export type GetMoodleSetupStatusOutputType = Awaited<ReturnType<_GetMoodleSetupStatusCfg['execute']>>;
+export const getMoodleSetupStatus = createCaller<GetMoodleSetupStatusInputType, GetMoodleSetupStatusOutputType>('getMoodleSetupStatus');
 
 type _GetStaffDataCfg = typeof _GetStaffDataEp;
 export type GetStaffDataInputType = NonNullable<_GetStaffDataCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetStaffDataCfg['execute']>[0]['input'];
@@ -118,6 +124,7 @@ export const api = {
   getAuditLogs,
   getCommunicationData,
   getEmailTemplate,
+  getMoodleSetupStatus,
   getStaffData,
   getStaffUsers,
   importCsv,

@@ -148,6 +148,18 @@
               "inverseFieldId": "fr4edJU29Cm"
             }
           }
+        },
+        {
+          "id": "f873A63tgwh",
+          "sdkName": "moodleCourseId",
+          "definition": {
+            "name": "Moodle Course ID",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
         }
       ]
     },

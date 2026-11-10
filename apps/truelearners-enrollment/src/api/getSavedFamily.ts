@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 
-const outputSchema = z.object({ family: z.object({ guardianName: z.string(), familyEmail: z.string(), phone: z.string(), learners: z.array(z.object({ firstName: z.string(), lastName: z.string(), grade: z.string() })) }).nullable() });
+const outputSchema = z.object({ family: z.object({ guardianName: z.string(), familyEmail: z.string(), phone: z.string(), learners: z.array(z.object({ firstName: z.string(), lastName: z.string(), email: z.string(), grade: z.string() })) }).nullable() });
 function nextGrade(value?: string) {
   const text = (value ?? '').trim().toLowerCase();
   if (text === 'kindergarten' || text === 'k') return 'Grade 1';
@@ -27,7 +27,7 @@ export default createEndpoint({
       const key = `${row.firstName ?? ''}|${row.lastName ?? ''}`;
       if (names.has(key)) return false;
       names.add(key); return true;
-    }).map(row => ({ firstName: row.firstName ?? '', lastName: row.lastName ?? '', grade: nextGrade(row.grade) }));
+    }).map(row => ({ firstName: row.firstName ?? '', lastName: row.lastName ?? '', email: row.learnerEmail ?? '', grade: nextGrade(row.grade) }));
     return { family: { guardianName: latest.guardianName ?? '', familyEmail: latest.familyEmail ?? context.user.email, phone: latest.phone ?? '', learners: children } };
   },
 });

@@ -4,7 +4,7 @@ import { zite } from 'zitejs/db';
 import { Email } from 'zitejs/email';
 import { requireStaff, ids, STAFF_APP_ID } from '../lib/staffAccess';
 
-const schema = z.object({ id: z.string().optional(), courseName: z.string().min(1), minimumGrade: z.number().int().min(0).max(12), enrollmentKey: z.string().optional(), availability: z.enum(['Open', 'On demand', 'Hidden']), unavailableMessage: z.string().optional(), description: z.string().optional(), sortOrder: z.number().int().optional(), teachers: z.array(z.string()).optional() });
+const schema = z.object({ id: z.string().optional(), courseName: z.string().min(1), minimumGrade: z.number().int().min(0).max(12), enrollmentKey: z.string().optional(), moodleCourseId: z.number().int().positive().nullable().optional(), availability: z.enum(['Open', 'On demand', 'Hidden']), unavailableMessage: z.string().optional(), description: z.string().optional(), sortOrder: z.number().int().optional(), teachers: z.array(z.string()).optional() });
 const protectedNames = new Set(['intro to french', 'french 1', 'french 2']);
 const french2Message = 'French 2 is available on demand. Please contact us at support@truelearners.org for more information.';
 export default createEndpoint({
@@ -24,6 +24,7 @@ export default createEndpoint({
     if (!existing && protectedNames.has(requestedName)) throw new Error('That course already has a protected TrueLearners course entry. Edit the existing course instead.');
     if (courses.records.some(row => row.id !== data.id && row.courseName?.trim().toLowerCase() === requestedName)) throw new Error('A course with that name already exists.');
     const specialName = protectedNames.has(oldName) ? oldName : requestedName;
+    if (!staff.isAdmin && data.moodleCourseId !== undefined && data.moodleCourseId !== (existing?.moodleCourseId ?? null)) throw new Error('Only admin@truelearners.org can change Moodle course IDs.');
     let minimumGrade = data.minimumGrade;
     let enrollmentKey = data.enrollmentKey?.trim() ?? '';
     let availability = data.availability;
@@ -40,7 +41,7 @@ export default createEndpoint({
     const oldTeachers = ids(existing?.teachers).sort().join(',');
     const requestedTeachers = (data.teachers ?? ids(existing?.teachers)).slice().sort().join(',');
     if (oldTeachers !== requestedTeachers && !staff.isAdmin) throw new Error('Only admin@truelearners.org can assign teachers.');
-    const record = { courseName, minimumGrade, enrollmentKey: enrollmentKey || null, availability, unavailableMessage, description: data.description || null, sortOrder: data.sortOrder ?? existing?.sortOrder ?? 99, teachers: data.teachers ?? ids(existing?.teachers) };
+    const record = { courseName, minimumGrade, enrollmentKey: enrollmentKey || null, moodleCourseId: data.moodleCourseId !== undefined ? data.moodleCourseId : existing?.moodleCourseId ?? null, availability, unavailableMessage, description: data.description || null, sortOrder: data.sortOrder ?? existing?.sortOrder ?? 99, teachers: data.teachers ?? ids(existing?.teachers) };
     if (existing) {
       await zite.courses.update({ id: existing.id, record });
       await zite.auditLogs.create({ record: { action: 'Updated course settings', category: 'Course', entityType: 'Course', entityId: existing.id, details: courseName, actor: staff.id } });
