@@ -6,7 +6,7 @@
   "integrations": {
     "email": {
       "type": "email",
-      "connectionId": "svc_579719",
+      "connectionId": "svc_579726",
       "provider": "outlookEmail"
     }
   }
