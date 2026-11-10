@@ -2,6 +2,13 @@
   "id": "jzg8fs2mcw",
   "accessMode": "internal",
   "integrationSettings": {
-    "email": { "fromName": "TrueLearners" }
+    "email": {
+      "fromName": "TrueLearners"
+    }
+  },
+  "envVars": {
+    "ZITE_MOODLE_REST_TOKEN": {
+      "description": "Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps."
+    }
   }
 }

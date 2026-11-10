@@ -9,5 +9,10 @@
       "connectionId": "svc_579726",
       "provider": "outlookEmail"
     }
+  },
+  "envVars": {
+    "ZITE_MOODLE_REST_TOKEN": {
+      "description": "Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps."
+    }
   }
 }

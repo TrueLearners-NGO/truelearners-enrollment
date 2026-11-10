@@ -5,6 +5,8 @@ declare namespace NodeJS {
   interface ProcessEnv {
     /** Public URL of the current app. */
     ZITE_APP_URL: string;
+    /** Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps. */
+    ZITE_MOODLE_REST_TOKEN: string;
     [key: string]: string | undefined;
   }
 }
