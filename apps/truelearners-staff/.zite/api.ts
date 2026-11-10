@@ -4,14 +4,20 @@ import { createCaller } from 'zitejs/caller';
 
 import type { default as _DeleteRegistrationEp } from '../src/api/deleteRegistration';
 import type { default as _GetAttendanceRosterEp } from '../src/api/getAttendanceRoster';
+import type { default as _GetAuditLogsEp } from '../src/api/getAuditLogs';
+import type { default as _GetCommunicationDataEp } from '../src/api/getCommunicationData';
 import type { default as _GetEmailTemplateEp } from '../src/api/getEmailTemplate';
 import type { default as _GetStaffDataEp } from '../src/api/getStaffData';
 import type { default as _GetStaffUsersEp } from '../src/api/getStaffUsers';
 import type { default as _ImportCsvEp } from '../src/api/importCsv';
+import type { default as _RecordStaffAccessEp } from '../src/api/recordStaffAccess';
 import type { default as _SaveAttendanceEp } from '../src/api/saveAttendance';
+import type { default as _SaveCommunicationTemplateEp } from '../src/api/saveCommunicationTemplate';
 import type { default as _SaveCourseEp } from '../src/api/saveCourse';
 import type { default as _SaveEmailTemplateEp } from '../src/api/saveEmailTemplate';
+import type { default as _SendCommunicationEp } from '../src/api/sendCommunication';
 import type { default as _TestEmailTemplateEp } from '../src/api/testEmailTemplate';
+import type { default as _UpdateLearnerEp } from '../src/api/updateLearner';
 import type { default as _UpdateLmsStatusEp } from '../src/api/updateLmsStatus';
 import type { default as _UpdateRegistrationEp } from '../src/api/updateRegistration';
 
@@ -24,6 +30,16 @@ type _GetAttendanceRosterCfg = typeof _GetAttendanceRosterEp;
 export type GetAttendanceRosterInputType = NonNullable<_GetAttendanceRosterCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetAttendanceRosterCfg['execute']>[0]['input'];
 export type GetAttendanceRosterOutputType = Awaited<ReturnType<_GetAttendanceRosterCfg['execute']>>;
 export const getAttendanceRoster = createCaller<GetAttendanceRosterInputType, GetAttendanceRosterOutputType>('getAttendanceRoster');
+
+type _GetAuditLogsCfg = typeof _GetAuditLogsEp;
+export type GetAuditLogsInputType = NonNullable<_GetAuditLogsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetAuditLogsCfg['execute']>[0]['input'];
+export type GetAuditLogsOutputType = Awaited<ReturnType<_GetAuditLogsCfg['execute']>>;
+export const getAuditLogs = createCaller<GetAuditLogsInputType, GetAuditLogsOutputType>('getAuditLogs');
+
+type _GetCommunicationDataCfg = typeof _GetCommunicationDataEp;
+export type GetCommunicationDataInputType = NonNullable<_GetCommunicationDataCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetCommunicationDataCfg['execute']>[0]['input'];
+export type GetCommunicationDataOutputType = Awaited<ReturnType<_GetCommunicationDataCfg['execute']>>;
+export const getCommunicationData = createCaller<GetCommunicationDataInputType, GetCommunicationDataOutputType>('getCommunicationData');
 
 type _GetEmailTemplateCfg = typeof _GetEmailTemplateEp;
 export type GetEmailTemplateInputType = NonNullable<_GetEmailTemplateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetEmailTemplateCfg['execute']>[0]['input'];
@@ -45,10 +61,20 @@ export type ImportCsvInputType = NonNullable<_ImportCsvCfg['inputSchema']> exten
 export type ImportCsvOutputType = Awaited<ReturnType<_ImportCsvCfg['execute']>>;
 export const importCsv = createCaller<ImportCsvInputType, ImportCsvOutputType>('importCsv');
 
+type _RecordStaffAccessCfg = typeof _RecordStaffAccessEp;
+export type RecordStaffAccessInputType = NonNullable<_RecordStaffAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RecordStaffAccessCfg['execute']>[0]['input'];
+export type RecordStaffAccessOutputType = Awaited<ReturnType<_RecordStaffAccessCfg['execute']>>;
+export const recordStaffAccess = createCaller<RecordStaffAccessInputType, RecordStaffAccessOutputType>('recordStaffAccess');
+
 type _SaveAttendanceCfg = typeof _SaveAttendanceEp;
 export type SaveAttendanceInputType = NonNullable<_SaveAttendanceCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveAttendanceCfg['execute']>[0]['input'];
 export type SaveAttendanceOutputType = Awaited<ReturnType<_SaveAttendanceCfg['execute']>>;
 export const saveAttendance = createCaller<SaveAttendanceInputType, SaveAttendanceOutputType>('saveAttendance');
+
+type _SaveCommunicationTemplateCfg = typeof _SaveCommunicationTemplateEp;
+export type SaveCommunicationTemplateInputType = NonNullable<_SaveCommunicationTemplateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveCommunicationTemplateCfg['execute']>[0]['input'];
+export type SaveCommunicationTemplateOutputType = Awaited<ReturnType<_SaveCommunicationTemplateCfg['execute']>>;
+export const saveCommunicationTemplate = createCaller<SaveCommunicationTemplateInputType, SaveCommunicationTemplateOutputType>('saveCommunicationTemplate');
 
 type _SaveCourseCfg = typeof _SaveCourseEp;
 export type SaveCourseInputType = NonNullable<_SaveCourseCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveCourseCfg['execute']>[0]['input'];
@@ -60,10 +86,20 @@ export type SaveEmailTemplateInputType = NonNullable<_SaveEmailTemplateCfg['inpu
 export type SaveEmailTemplateOutputType = Awaited<ReturnType<_SaveEmailTemplateCfg['execute']>>;
 export const saveEmailTemplate = createCaller<SaveEmailTemplateInputType, SaveEmailTemplateOutputType>('saveEmailTemplate');
 
+type _SendCommunicationCfg = typeof _SendCommunicationEp;
+export type SendCommunicationInputType = NonNullable<_SendCommunicationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendCommunicationCfg['execute']>[0]['input'];
+export type SendCommunicationOutputType = Awaited<ReturnType<_SendCommunicationCfg['execute']>>;
+export const sendCommunication = createCaller<SendCommunicationInputType, SendCommunicationOutputType>('sendCommunication');
+
 type _TestEmailTemplateCfg = typeof _TestEmailTemplateEp;
 export type TestEmailTemplateInputType = NonNullable<_TestEmailTemplateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_TestEmailTemplateCfg['execute']>[0]['input'];
 export type TestEmailTemplateOutputType = Awaited<ReturnType<_TestEmailTemplateCfg['execute']>>;
 export const testEmailTemplate = createCaller<TestEmailTemplateInputType, TestEmailTemplateOutputType>('testEmailTemplate');
+
+type _UpdateLearnerCfg = typeof _UpdateLearnerEp;
+export type UpdateLearnerInputType = NonNullable<_UpdateLearnerCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateLearnerCfg['execute']>[0]['input'];
+export type UpdateLearnerOutputType = Awaited<ReturnType<_UpdateLearnerCfg['execute']>>;
+export const updateLearner = createCaller<UpdateLearnerInputType, UpdateLearnerOutputType>('updateLearner');
 
 type _UpdateLmsStatusCfg = typeof _UpdateLmsStatusEp;
 export type UpdateLmsStatusInputType = NonNullable<_UpdateLmsStatusCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateLmsStatusCfg['execute']>[0]['input'];
@@ -79,14 +115,20 @@ export const updateRegistration = createCaller<UpdateRegistrationInputType, Upda
 export const api = {
   deleteRegistration,
   getAttendanceRoster,
+  getAuditLogs,
+  getCommunicationData,
   getEmailTemplate,
   getStaffData,
   getStaffUsers,
   importCsv,
+  recordStaffAccess,
   saveAttendance,
+  saveCommunicationTemplate,
   saveCourse,
   saveEmailTemplate,
+  sendCommunication,
   testEmailTemplate,
+  updateLearner,
   updateLmsStatus,
   updateRegistration,
 };

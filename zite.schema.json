@@ -134,6 +134,20 @@
               "inverseFieldId": "fpHAc1QHEwn"
             }
           }
+        },
+        {
+          "id": "fq4F97vfghj",
+          "sdkName": "sentMessages",
+          "definition": {
+            "name": "Sent Messages",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tpeUuFtpf7w",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fr4edJU29Cm"
+            }
+          }
         }
       ]
     },
@@ -719,6 +733,363 @@
           "definition": {
             "name": "Updated At",
             "type": "updated_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4T3UKLwzEP",
+      "sdkName": "communicationTemplates",
+      "name": "Communication Templates",
+      "primaryFieldId": "f4tbCKnXHKo",
+      "fields": [
+        {
+          "id": "f4tbCKnXHKo",
+          "sdkName": "templateName",
+          "definition": {
+            "name": "Template Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftdixd5egac",
+          "sdkName": "subject",
+          "definition": {
+            "name": "Subject",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvTizDzcoP3",
+          "sdkName": "body",
+          "definition": {
+            "name": "Body",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fd1pZyekA4F",
+          "sdkName": "audience",
+          "definition": {
+            "name": "Audience",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "eRVF",
+                  "label": "All families",
+                  "color": "purple"
+                },
+                {
+                  "value": "nNPB",
+                  "label": "Course families",
+                  "color": "orange"
+                },
+                {
+                  "value": "onWA",
+                  "label": "Individual",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "faFTn3pFhLe",
+          "sdkName": "updatedBy",
+          "definition": {
+            "name": "Updated By",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        },
+        {
+          "id": "f9UojURmhzb",
+          "sdkName": "updatedAt",
+          "definition": {
+            "name": "Updated At",
+            "type": "updated_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tpeUuFtpf7w",
+      "sdkName": "sentMessages",
+      "name": "Sent Messages",
+      "primaryFieldId": "f7y7fhxJcVr",
+      "fields": [
+        {
+          "id": "f7y7fhxJcVr",
+          "sdkName": "subject",
+          "definition": {
+            "name": "Subject",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffJ8MjLkhGC",
+          "sdkName": "body",
+          "definition": {
+            "name": "Body",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwjeyF5VGp3",
+          "sdkName": "audience",
+          "definition": {
+            "name": "Audience",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "8fGv",
+                  "label": "All families",
+                  "color": "purple"
+                },
+                {
+                  "value": "6bvU",
+                  "label": "Course families",
+                  "color": "orange"
+                },
+                {
+                  "value": "tnoT",
+                  "label": "Individual",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fr4edJU29Cm",
+          "sdkName": "course",
+          "definition": {
+            "name": "Course",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tv53XF78gU6",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fq4F97vfghj"
+            }
+          }
+        },
+        {
+          "id": "fnAgqUZd4AV",
+          "sdkName": "recipients",
+          "definition": {
+            "name": "Recipients",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fm8sohXAzZt",
+          "sdkName": "recipientCount",
+          "definition": {
+            "name": "Recipient Count",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f5mHmgC6ZD2",
+          "sdkName": "deliveryStatus",
+          "definition": {
+            "name": "Delivery Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "7ZvG",
+                  "label": "Sent",
+                  "color": "purple"
+                },
+                {
+                  "value": "hXKi",
+                  "label": "Failed",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f2Nf2XHmHvu",
+          "sdkName": "providerMessageId",
+          "definition": {
+            "name": "Provider Message ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8mKgKjAoV9",
+          "sdkName": "sentBy",
+          "definition": {
+            "name": "Sent By",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        },
+        {
+          "id": "fg6UtrWH5ky",
+          "sdkName": "sentAt",
+          "definition": {
+            "name": "Sent At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tgsX3RfncLG",
+      "sdkName": "auditLogs",
+      "name": "Audit Logs",
+      "primaryFieldId": "ffg1dq9Ka4A",
+      "fields": [
+        {
+          "id": "ffg1dq9Ka4A",
+          "sdkName": "action",
+          "definition": {
+            "name": "Action",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdvdvPH7QtJ",
+          "sdkName": "category",
+          "definition": {
+            "name": "Category",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "qaNq",
+                  "label": "Access",
+                  "color": "purple"
+                },
+                {
+                  "value": "gpxB",
+                  "label": "Application",
+                  "color": "orange"
+                },
+                {
+                  "value": "4isx",
+                  "label": "Student",
+                  "color": "blue"
+                },
+                {
+                  "value": "6E7W",
+                  "label": "Attendance",
+                  "color": "gray"
+                },
+                {
+                  "value": "n4UU",
+                  "label": "Course",
+                  "color": "red"
+                },
+                {
+                  "value": "dr5y",
+                  "label": "Communication",
+                  "color": "yellow"
+                },
+                {
+                  "value": "57xj",
+                  "label": "Other",
+                  "color": "green"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fvRZimEGMKM",
+          "sdkName": "entityType",
+          "definition": {
+            "name": "Entity Type",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fa45sHv5YW5",
+          "sdkName": "entityId",
+          "definition": {
+            "name": "Entity ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "frgcXQYbFNg",
+          "sdkName": "details",
+          "definition": {
+            "name": "Details",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5ARwMrUGrq",
+          "sdkName": "actor",
+          "definition": {
+            "name": "Actor",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        },
+        {
+          "id": "fj5u8PoUe9e",
+          "sdkName": "occurredAt",
+          "definition": {
+            "name": "Occurred At",
+            "type": "created_at",
             "template": {
               "timezone": "",
               "dateFormat": "local",

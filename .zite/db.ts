@@ -65,6 +65,7 @@
 //   "EnrollmentsLearners" — columns: "enrollmentsId", "learnersId" (joins "Enrollments" and "Learners")
 //   "AttendanceLearners" — columns: "attendanceId", "learnersId" (joins "Attendance" and "Learners")
 //   "AttendanceCourses" — columns: "attendanceId", "coursesId" (joins "Attendance" and "Courses")
+//   "CoursesSentMessages" — columns: "coursesId", "sentMessagesId" (joins "Courses" and "Sent Messages")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -107,6 +108,8 @@ export type CoursesRecordType = {
   learners?: string | string[];
   /** Links to attendance ("Attendance"). "Attendance" */
   attendance?: string | string[];
+  /** Links to sentMessages ("Sent Messages"). "Sent Messages" */
+  sentMessages?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Courses" table. */
@@ -121,6 +124,7 @@ export type CoursesRecordInput = {
   sortOrder: string | number | null;
   learners: string | string[] | null;
   attendance: string | string[] | null;
+  sentMessages: string | string[] | null;
 };
 
 /** A record in the "Enrollments" table, as it is read back. */
@@ -253,6 +257,84 @@ export type EmailTemplatesRecordInput = {
   body: string | null;
 };
 
+/** A record in the "Communication Templates" table, as it is read back. */
+export type CommunicationTemplatesRecordType = {
+  id: string;
+  /** Primary field. "Template Name" */
+  templateName?: string;
+  subject?: string;
+  body?: string;
+  audience?: "All families" | "Course families" | "Individual" | string;
+  updatedBy?: string | string[];
+  /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
+  updatedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Communication Templates" table. */
+export type CommunicationTemplatesRecordInput = {
+  templateName: string | null;
+  subject: string | null;
+  body: string | null;
+  audience: "All families" | "Course families" | "Individual" | string | null;
+  updatedBy: string | string[] | null;
+};
+
+/** A record in the "Sent Messages" table, as it is read back. */
+export type SentMessagesRecordType = {
+  id: string;
+  /** Primary field. "Subject" */
+  subject?: string;
+  body?: string;
+  audience?: "All families" | "Course families" | "Individual" | string;
+  /** Links to courses ("Courses"). "Course" */
+  course?: string | string[];
+  recipients?: string;
+  /** "Recipient Count". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  recipientCount?: number;
+  deliveryStatus?: "Sent" | "Failed" | string;
+  providerMessageId?: string;
+  sentBy?: string | string[];
+  /** Read-only. "Sent At". Auto-set when record was created (ISO 8601) */
+  sentAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Sent Messages" table. */
+export type SentMessagesRecordInput = {
+  subject: string | null;
+  body: string | null;
+  audience: "All families" | "Course families" | "Individual" | string | null;
+  course: string | string[] | null;
+  recipients: string | null;
+  recipientCount: string | number | null;
+  deliveryStatus: "Sent" | "Failed" | string | null;
+  providerMessageId: string | null;
+  sentBy: string | string[] | null;
+};
+
+/** A record in the "Audit Logs" table, as it is read back. */
+export type AuditLogsRecordType = {
+  id: string;
+  /** Primary field. "Action" */
+  action?: string;
+  category?: "Access" | "Application" | "Student" | "Attendance" | "Course" | "Communication" | "Other" | string;
+  entityType?: string;
+  entityId?: string;
+  details?: string;
+  actor?: string | string[];
+  /** Read-only. "Occurred At". Auto-set when record was created (ISO 8601) */
+  occurredAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Audit Logs" table. */
+export type AuditLogsRecordInput = {
+  action: string | null;
+  category: "Access" | "Application" | "Student" | "Attendance" | "Course" | "Communication" | "Other" | string | null;
+  entityType: string | null;
+  entityId: string | null;
+  details: string | null;
+  actor: string | string[] | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -268,6 +350,9 @@ export const zite = {
   learners: createTableClient<LearnersRecordType, LearnersRecordInput>('Learners'), // "Learners"
   attendance: createTableClient<AttendanceRecordType, AttendanceRecordInput>('Attendance'), // "Attendance"
   emailTemplates: createTableClient<EmailTemplatesRecordType, EmailTemplatesRecordInput>('EmailTemplates'), // "Email Templates"
+  communicationTemplates: createTableClient<CommunicationTemplatesRecordType, CommunicationTemplatesRecordInput>('CommunicationTemplates'), // "Communication Templates"
+  sentMessages: createTableClient<SentMessagesRecordType, SentMessagesRecordInput>('SentMessages'), // "Sent Messages"
+  auditLogs: createTableClient<AuditLogsRecordType, AuditLogsRecordInput>('AuditLogs'), // "Audit Logs"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

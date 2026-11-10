@@ -54,7 +54,19 @@ export default createEndpoint({
     const accountId = context.user?.email?.trim().toLowerCase() === data.familyEmail.trim().toLowerCase() ? context.user.id : undefined;
     const enrollment = await zite.enrollments.create({ record: { guardianName: data.guardianName.trim(), familyEmail: data.familyEmail.toLowerCase(), phone: data.phone || null, emergencyContactName: data.emergencyContactName || null, emergencyContactPhone: data.emergencyContactPhone || null, agreementSigned: Boolean(data.agreementSigned), submissionId: data.submissionId, status: 'New', source: 'Form', confirmationEmailSent: false, familyAccount: accountId || null, staffNotes: null } });
     const learners = await zite.learners.bulkCreate({ records: checked.map(({ learner, course, enrollmentKey }) => ({ learnerName: `${learner.firstName.trim()} ${learner.lastName.trim()}`, firstName: learner.firstName.trim(), lastName: learner.lastName.trim(), learnerEmail: learner.email || null, dateOfBirth: learner.dateOfBirth || null, gender: learner.gender || null, age: null, grade: learner.grade, course: course.id, eligibilityResult: 'Eligible', enrollmentCode: enrollmentKey, inLms: false, enrollment: enrollment.id })) });
+    await zite.auditLogs.bulkCreate({ records: learners.records.map((record, index) => ({ action: 'Student account created', category: 'Student', entityType: 'Learner', entityId: record.id, details: `${record.learnerName ?? ''} · ${checked[index].course.courseName ?? ''} · submitted by ${data.guardianName.trim()} (${data.familyEmail})`, actor: accountId || null })) });
     const resultLearners = learners.records.map((record, index) => ({ id: record.id, name: record.learnerName ?? '', grade: record.grade ?? '', courseName: checked[index].course.courseName ?? '', enrollmentCode: checked[index].enrollmentKey }));
+    const appSummary = resultLearners.map(learner => `${learner.name} · ${learner.grade} · ${learner.courseName}`).join('\n');
+    try { await Email.send({ to: 'admin@truelearners.org', subject: 'New TrueLearners application received', body: [{ type: 'text', content: `A new family application was received for ${data.guardianName.trim()}.\n\n${appSummary}` }], layout: 'plain' }); }
+    catch (error) { console.error('Admin application notification failed', error); }
+    try {
+      const staffUsers = await zite.auth.findAllUsers({ appIds: ['jzg8fs2mcw'], limit: 500 });
+      for (const course of new Set(checked.map(entry => entry.course))) {
+        const teacherEmails = staffUsers.records.filter(user => linkedIds(course.teachers).includes(user.id)).map(user => user.email);
+        const assigned = resultLearners.filter(learner => learner.courseName === course.courseName).map(learner => `${learner.name} · ${learner.grade}`).join('\n');
+        if (teacherEmails.length && assigned) await Email.send({ to: teacherEmails, subject: `New students assigned to ${course.courseName}`, body: [{ type: 'text', content: `New learners have been assigned to your course:\n\n${assigned}` }], layout: 'plain' });
+      }
+    } catch (error) { console.error('Teacher application notification failed', error); }
     const list = resultLearners.map(l => `**${escapeMarkdown(l.name)}** — ${escapeMarkdown(l.grade)} · ${escapeMarkdown(l.courseName)}\nEnrollment code: **${l.enrollmentCode}**\nSave this code and use it when enrolling in ${escapeMarkdown(l.courseName)}.`).join('\n\n');
     let emailSent = false;
     try {

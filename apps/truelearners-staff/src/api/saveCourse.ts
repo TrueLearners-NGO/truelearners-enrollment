@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { requireStaff, ids } from '../lib/staffAccess';
+import { Email } from 'zitejs/email';
+import { requireStaff, ids, STAFF_APP_ID } from '../lib/staffAccess';
 
 const schema = z.object({ id: z.string().optional(), courseName: z.string().min(1), minimumGrade: z.number().int().min(0).max(12), enrollmentKey: z.string().optional(), availability: z.enum(['Open', 'On demand', 'Hidden']), unavailableMessage: z.string().optional(), description: z.string().optional(), sortOrder: z.number().int().optional(), teachers: z.array(z.string()).optional() });
 const protectedNames = new Set(['intro to french', 'french 1', 'french 2']);
@@ -42,9 +43,21 @@ export default createEndpoint({
     const record = { courseName, minimumGrade, enrollmentKey: enrollmentKey || null, availability, unavailableMessage, description: data.description || null, sortOrder: data.sortOrder ?? existing?.sortOrder ?? 99, teachers: data.teachers ?? ids(existing?.teachers) };
     if (existing) {
       await zite.courses.update({ id: existing.id, record });
+      await zite.auditLogs.create({ record: { action: 'Updated course settings', category: 'Course', entityType: 'Course', entityId: existing.id, details: courseName, actor: staff.id } });
+      const newTeacherIds = (data.teachers ?? ids(existing.teachers)).filter(id => !ids(existing.teachers).includes(id));
+      if (newTeacherIds.length) {
+        const [users, learners] = await Promise.all([
+          zite.auth.findAllUsers({ appIds: [STAFF_APP_ID], limit: 500 }),
+          zite.learners.findAll({ limit: 2000 }),
+        ]);
+        const teacherEmails = users.records.filter(user => newTeacherIds.includes(user.id)).map(user => user.email).filter(Boolean);
+        const studentNames = learners.records.filter(learner => ids(learner.course).includes(existing.id)).map(learner => learner.learnerName).filter(Boolean);
+        if (teacherEmails.length) { try { await Email.send({ to: teacherEmails, subject: `Students assigned to ${courseName}`, body: [{ type: 'text', content: `You have been assigned to ${courseName}.\n\nCurrent students (${studentNames.length}):\n${studentNames.join('\n') || 'No students are currently enrolled.'}` }], layout: 'plain' }); } catch (error) { console.error('Teacher assignment notification failed', error); } }
+      }
       return { id: existing.id };
     }
     const created = await zite.courses.create({ record });
+    await zite.auditLogs.create({ record: { action: 'Created course', category: 'Course', entityType: 'Course', entityId: created.id, details: courseName, actor: staff.id } });
     return { id: created.id };
   },
 });
