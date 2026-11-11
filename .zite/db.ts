@@ -142,7 +142,7 @@ export type EnrollmentsRecordType = {
   agreementSigned?: boolean;
   submissionId?: string;
   status?: "New" | "Contacted" | "Enrolled" | "Cancelled" | string;
-  source?: "Form" | "CSV import" | string;
+  source?: "Form" | "CSV import" | "Moodle sync" | string;
   confirmationEmailSent?: boolean;
   familyAccount?: string | string[];
   staffNotes?: string;
@@ -162,7 +162,7 @@ export type EnrollmentsRecordInput = {
   agreementSigned: string | boolean | null;
   submissionId: string | null;
   status: "New" | "Contacted" | "Enrolled" | "Cancelled" | string | null;
-  source: "Form" | "CSV import" | string | null;
+  source: "Form" | "CSV import" | "Moodle sync" | string | null;
   confirmationEmailSent: string | boolean | null;
   familyAccount: string | string[] | null;
   staffNotes: string | null;
@@ -192,6 +192,9 @@ export type LearnersRecordType = {
   enrollment?: string | string[];
   /** Links to attendance ("Attendance"). "Attendance" */
   attendance?: string | string[];
+  /** "Moodle User ID". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  moodleUserId?: number;
+  moodleRosterKey?: string;
 };
 
 /** What you may write when creating or updating a record in the "Learners" table. */
@@ -210,6 +213,8 @@ export type LearnersRecordInput = {
   inLms: string | boolean | null;
   enrollment: string | string[] | null;
   attendance: string | string[] | null;
+  moodleUserId: string | number | null;
+  moodleRosterKey: string | null;
 };
 
 /** A record in the "Attendance" table, as it is read back. */
@@ -338,6 +343,28 @@ export type AuditLogsRecordInput = {
   actor: string | string[] | null;
 };
 
+/** A record in the "Enrollment Access" table, as it is read back. */
+export type EnrollmentAccessRecordType = {
+  id: string;
+  /** Primary field. "Family Email" */
+  familyEmail?: string;
+  guardianName?: string;
+  accessStatus?: "Active" | "Revoked" | string;
+  adminNotes?: string;
+  grantedBy?: string | string[];
+  /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
+  updatedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Enrollment Access" table. */
+export type EnrollmentAccessRecordInput = {
+  familyEmail: string | null;
+  guardianName: string | null;
+  accessStatus: "Active" | "Revoked" | string | null;
+  adminNotes: string | null;
+  grantedBy: string | string[] | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -356,6 +383,7 @@ export const zite = {
   communicationTemplates: createTableClient<CommunicationTemplatesRecordType, CommunicationTemplatesRecordInput>('CommunicationTemplates'), // "Communication Templates"
   sentMessages: createTableClient<SentMessagesRecordType, SentMessagesRecordInput>('SentMessages'), // "Sent Messages"
   auditLogs: createTableClient<AuditLogsRecordType, AuditLogsRecordInput>('AuditLogs'), // "Audit Logs"
+  enrollmentAccess: createTableClient<EnrollmentAccessRecordType, EnrollmentAccessRecordInput>('EnrollmentAccess'), // "Enrollment Access"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

@@ -2,7 +2,7 @@
   "id": "tgrpnysk3g",
   "accessMode": "external",
   "authentication": {
-    "signup": "open",
+    "signup": "disabled",
     "authenticationMethods": {
       "emailSignIn": true,
       "googleSignIn": true,

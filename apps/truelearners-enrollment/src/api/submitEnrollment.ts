@@ -54,7 +54,7 @@ async function provisionMoodle(learner: z.infer<typeof learnerSchema>, courseId:
     await moodleCall(token, 'enrol_manual_enrol_users', { 'enrolments[0][roleid]': '5', 'enrolments[0][userid]': String(user.id), 'enrolments[0][courseid]': String(courseId) });
     enrolled = true;
   } catch (error) { console.error('Moodle account exists but course enrollment failed', error); }
-  return { username: user.username || learner.email.toLowerCase(), password, created: Boolean(password), enrolled };
+  return { username: user.username || learner.email.toLowerCase(), password, created: Boolean(password), enrolled, userId: user.id };
 }
 
 export default createEndpoint({
@@ -92,7 +92,7 @@ export default createEndpoint({
     const accountId = context.user?.email?.trim().toLowerCase() === data.familyEmail.trim().toLowerCase() ? context.user.id : undefined;
     const enrollment = await zite.enrollments.create({ record: { guardianName: data.guardianName.trim(), familyEmail: data.familyEmail.toLowerCase(), phone: data.phone || null, emergencyContactName: data.emergencyContactName || null, emergencyContactPhone: data.emergencyContactPhone || null, agreementSigned: Boolean(data.agreementSigned), submissionId: data.submissionId, status: 'New', source: 'Form', confirmationEmailSent: false, familyAccount: accountId || null, staffNotes: null } });
     const learners = await zite.learners.bulkCreate({ records: checked.map(({ learner, course, enrollmentKey }) => ({ learnerName: `${learner.firstName.trim()} ${learner.lastName.trim()}`, firstName: learner.firstName.trim(), lastName: learner.lastName.trim(), learnerEmail: learner.email.trim().toLowerCase(), dateOfBirth: null, gender: null, age: null, grade: learner.grade, course: course.id, eligibilityResult: 'Eligible', enrollmentCode: enrollmentKey, inLms: false, enrollment: enrollment.id })) });
-    const moodleResults: Array<{ username: string; password?: string; enrolled: boolean; created: boolean }> = [];
+    const moodleResults: Array<{ username: string; password?: string; enrolled: boolean; created: boolean; userId?: number }> = [];
     const token = process.env.ZITE_MOODLE_REST_TOKEN;
     for (const entry of checked) {
       const courseId = Number(entry.course.moodleCourseId);
@@ -108,7 +108,14 @@ export default createEndpoint({
         moodleResults.push({ username: entry.learner.email.toLowerCase(), enrolled: false, created: false });
       }
     }
-    await Promise.all(learners.records.map((record, index) => zite.learners.update({ id: record.id, record: { inLms: moodleResults[index]?.enrolled ?? false } })));
+    await Promise.all(learners.records.map((record, index) => {
+      const moodle = moodleResults[index];
+      const courseId = Number(checked[index].course.moodleCourseId);
+      return zite.learners.update({ id: record.id, record: {
+        inLms: moodle?.enrolled ?? false,
+        ...(moodle?.userId ? { moodleUserId: moodle.userId, moodleRosterKey: `${moodle.userId}:${courseId}` } : {}),
+      } });
+    }));
     await zite.auditLogs.bulkCreate({ records: learners.records.map((record, index) => ({ action: 'Student registration received', category: 'Student', entityType: 'Learner', entityId: record.id, details: `${record.learnerName ?? ''} · ${checked[index].course.courseName ?? ''} · Moodle ${moodleResults[index]?.enrolled ? 'enrolled' : 'fallback key required'}`, actor: accountId || null })) });
     const resultLearners = learners.records.map((record, index) => ({ id: record.id, name: record.learnerName ?? '', grade: record.grade ?? '', courseName: checked[index].course.courseName ?? '', enrollmentCode: checked[index].enrollmentKey, moodleEnrolled: moodleResults[index]?.enrolled ?? false }));
     const appSummary = resultLearners.map(learner => `${learner.name} · ${learner.grade} · ${learner.courseName}`).join('\n');

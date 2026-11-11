@@ -2,25 +2,35 @@
 
 import { createCaller } from 'zitejs/caller';
 
+import type { default as _CreateMoodleTestUserEp } from '../src/api/createMoodleTestUser';
 import type { default as _DeleteRegistrationEp } from '../src/api/deleteRegistration';
 import type { default as _GetAttendanceRosterEp } from '../src/api/getAttendanceRoster';
 import type { default as _GetAuditLogsEp } from '../src/api/getAuditLogs';
 import type { default as _GetCommunicationDataEp } from '../src/api/getCommunicationData';
 import type { default as _GetEmailTemplateEp } from '../src/api/getEmailTemplate';
+import type { default as _GetEnrollmentAccessEp } from '../src/api/getEnrollmentAccess';
 import type { default as _GetMoodleSetupStatusEp } from '../src/api/getMoodleSetupStatus';
 import type { default as _GetStaffDataEp } from '../src/api/getStaffData';
 import type { default as _GetStaffUsersEp } from '../src/api/getStaffUsers';
 import type { default as _ImportCsvEp } from '../src/api/importCsv';
 import type { default as _RecordStaffAccessEp } from '../src/api/recordStaffAccess';
+import type { default as _RevokeEnrollmentAccessEp } from '../src/api/revokeEnrollmentAccess';
 import type { default as _SaveAttendanceEp } from '../src/api/saveAttendance';
 import type { default as _SaveCommunicationTemplateEp } from '../src/api/saveCommunicationTemplate';
 import type { default as _SaveCourseEp } from '../src/api/saveCourse';
 import type { default as _SaveEmailTemplateEp } from '../src/api/saveEmailTemplate';
+import type { default as _SaveEnrollmentAccessEp } from '../src/api/saveEnrollmentAccess';
 import type { default as _SendCommunicationEp } from '../src/api/sendCommunication';
+import type { default as _SyncMoodleRosterEp } from '../src/api/syncMoodleRoster';
 import type { default as _TestEmailTemplateEp } from '../src/api/testEmailTemplate';
 import type { default as _UpdateLearnerEp } from '../src/api/updateLearner';
 import type { default as _UpdateLmsStatusEp } from '../src/api/updateLmsStatus';
 import type { default as _UpdateRegistrationEp } from '../src/api/updateRegistration';
+
+type _CreateMoodleTestUserCfg = typeof _CreateMoodleTestUserEp;
+export type CreateMoodleTestUserInputType = NonNullable<_CreateMoodleTestUserCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateMoodleTestUserCfg['execute']>[0]['input'];
+export type CreateMoodleTestUserOutputType = Awaited<ReturnType<_CreateMoodleTestUserCfg['execute']>>;
+export const createMoodleTestUser = createCaller<CreateMoodleTestUserInputType, CreateMoodleTestUserOutputType>('createMoodleTestUser');
 
 type _DeleteRegistrationCfg = typeof _DeleteRegistrationEp;
 export type DeleteRegistrationInputType = NonNullable<_DeleteRegistrationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteRegistrationCfg['execute']>[0]['input'];
@@ -47,6 +57,11 @@ export type GetEmailTemplateInputType = NonNullable<_GetEmailTemplateCfg['inputS
 export type GetEmailTemplateOutputType = Awaited<ReturnType<_GetEmailTemplateCfg['execute']>>;
 export const getEmailTemplate = createCaller<GetEmailTemplateInputType, GetEmailTemplateOutputType>('getEmailTemplate');
 
+type _GetEnrollmentAccessCfg = typeof _GetEnrollmentAccessEp;
+export type GetEnrollmentAccessInputType = NonNullable<_GetEnrollmentAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetEnrollmentAccessCfg['execute']>[0]['input'];
+export type GetEnrollmentAccessOutputType = Awaited<ReturnType<_GetEnrollmentAccessCfg['execute']>>;
+export const getEnrollmentAccess = createCaller<GetEnrollmentAccessInputType, GetEnrollmentAccessOutputType>('getEnrollmentAccess');
+
 type _GetMoodleSetupStatusCfg = typeof _GetMoodleSetupStatusEp;
 export type GetMoodleSetupStatusInputType = NonNullable<_GetMoodleSetupStatusCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetMoodleSetupStatusCfg['execute']>[0]['input'];
 export type GetMoodleSetupStatusOutputType = Awaited<ReturnType<_GetMoodleSetupStatusCfg['execute']>>;
@@ -72,6 +87,11 @@ export type RecordStaffAccessInputType = NonNullable<_RecordStaffAccessCfg['inpu
 export type RecordStaffAccessOutputType = Awaited<ReturnType<_RecordStaffAccessCfg['execute']>>;
 export const recordStaffAccess = createCaller<RecordStaffAccessInputType, RecordStaffAccessOutputType>('recordStaffAccess');
 
+type _RevokeEnrollmentAccessCfg = typeof _RevokeEnrollmentAccessEp;
+export type RevokeEnrollmentAccessInputType = NonNullable<_RevokeEnrollmentAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RevokeEnrollmentAccessCfg['execute']>[0]['input'];
+export type RevokeEnrollmentAccessOutputType = Awaited<ReturnType<_RevokeEnrollmentAccessCfg['execute']>>;
+export const revokeEnrollmentAccess = createCaller<RevokeEnrollmentAccessInputType, RevokeEnrollmentAccessOutputType>('revokeEnrollmentAccess');
+
 type _SaveAttendanceCfg = typeof _SaveAttendanceEp;
 export type SaveAttendanceInputType = NonNullable<_SaveAttendanceCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveAttendanceCfg['execute']>[0]['input'];
 export type SaveAttendanceOutputType = Awaited<ReturnType<_SaveAttendanceCfg['execute']>>;
@@ -92,10 +112,20 @@ export type SaveEmailTemplateInputType = NonNullable<_SaveEmailTemplateCfg['inpu
 export type SaveEmailTemplateOutputType = Awaited<ReturnType<_SaveEmailTemplateCfg['execute']>>;
 export const saveEmailTemplate = createCaller<SaveEmailTemplateInputType, SaveEmailTemplateOutputType>('saveEmailTemplate');
 
+type _SaveEnrollmentAccessCfg = typeof _SaveEnrollmentAccessEp;
+export type SaveEnrollmentAccessInputType = NonNullable<_SaveEnrollmentAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveEnrollmentAccessCfg['execute']>[0]['input'];
+export type SaveEnrollmentAccessOutputType = Awaited<ReturnType<_SaveEnrollmentAccessCfg['execute']>>;
+export const saveEnrollmentAccess = createCaller<SaveEnrollmentAccessInputType, SaveEnrollmentAccessOutputType>('saveEnrollmentAccess');
+
 type _SendCommunicationCfg = typeof _SendCommunicationEp;
 export type SendCommunicationInputType = NonNullable<_SendCommunicationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendCommunicationCfg['execute']>[0]['input'];
 export type SendCommunicationOutputType = Awaited<ReturnType<_SendCommunicationCfg['execute']>>;
 export const sendCommunication = createCaller<SendCommunicationInputType, SendCommunicationOutputType>('sendCommunication');
+
+type _SyncMoodleRosterCfg = typeof _SyncMoodleRosterEp;
+export type SyncMoodleRosterInputType = NonNullable<_SyncMoodleRosterCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SyncMoodleRosterCfg['execute']>[0]['input'];
+export type SyncMoodleRosterOutputType = Awaited<ReturnType<_SyncMoodleRosterCfg['execute']>>;
+export const syncMoodleRoster = createCaller<SyncMoodleRosterInputType, SyncMoodleRosterOutputType>('syncMoodleRoster');
 
 type _TestEmailTemplateCfg = typeof _TestEmailTemplateEp;
 export type TestEmailTemplateInputType = NonNullable<_TestEmailTemplateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_TestEmailTemplateCfg['execute']>[0]['input'];
@@ -119,21 +149,26 @@ export const updateRegistration = createCaller<UpdateRegistrationInputType, Upda
 
 
 export const api = {
+  createMoodleTestUser,
   deleteRegistration,
   getAttendanceRoster,
   getAuditLogs,
   getCommunicationData,
   getEmailTemplate,
+  getEnrollmentAccess,
   getMoodleSetupStatus,
   getStaffData,
   getStaffUsers,
   importCsv,
   recordStaffAccess,
+  revokeEnrollmentAccess,
   saveAttendance,
   saveCommunicationTemplate,
   saveCourse,
   saveEmailTemplate,
+  saveEnrollmentAccess,
   sendCommunication,
+  syncMoodleRoster,
   testEmailTemplate,
   updateLearner,
   updateLmsStatus,

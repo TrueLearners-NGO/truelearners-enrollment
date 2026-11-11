@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BarChart3, BookOpen, CheckSquare, ClipboardList, FileUp, GraduationCap, LoaderCircle, Mail, MessageSquareText, UsersRound, History, Settings2 } from 'lucide-react';
+import { BarChart3, BookOpen, CheckSquare, ClipboardList, FileUp, GraduationCap, LoaderCircle, Mail, MessageSquareText, UsersRound, History, Settings2, UserRoundCog } from 'lucide-react';
 import { useAuth } from 'zitejs/auth';
 import { getStaffData, getStaffUsers, recordStaffAccess, type GetStaffDataOutputType, type GetStaffUsersOutputType } from 'zitejs/api';
 import { Toaster } from '@project/components/ui/sonner';
@@ -14,14 +14,15 @@ import { EmailTemplateView } from './components/EmailTemplateView';
 import { CommunicationView } from './components/CommunicationView';
 import { AuditView } from './components/AuditView';
 import { MoodleSetupView } from './components/MoodleSetupView';
+import { EnrollmentAccessView } from './components/EnrollmentAccessView';
 
 const LOGO = 'https://images.fillout.com/orgid-920512/flowpublicid-default/widgetid-default/mkGfN3y1ri1bRfoSxw5Anu/pasted-image-1794282609501-x6hbb4qj.png';
-type Page = 'registrations' | 'students' | 'attendance' | 'courses' | 'import' | 'email' | 'communications' | 'audit' | 'moodle';
+type Page = 'registrations' | 'students' | 'attendance' | 'courses' | 'import' | 'email' | 'communications' | 'audit' | 'moodle' | 'familyAccess';
 const nav: { id: Page; label: string; icon: typeof ClipboardList; adminOnly?: boolean }[] = [
   { id: 'registrations', label: 'Registrations', icon: ClipboardList }, { id: 'students', label: 'Students & LMS', icon: UsersRound },
   { id: 'attendance', label: 'Attendance', icon: CheckSquare }, { id: 'courses', label: 'Courses', icon: BookOpen },
   { id: 'import', label: 'Import CSV', icon: FileUp }, { id: 'email', label: 'Email template', icon: Mail },
-  { id: 'communications', label: 'Communications', icon: MessageSquareText }, { id: 'audit', label: 'Audit history', icon: History, adminOnly: true }, { id: 'moodle', label: 'Moodle setup', icon: Settings2, adminOnly: true },
+  { id: 'communications', label: 'Communications', icon: MessageSquareText }, { id: 'familyAccess', label: 'Family access', icon: UserRoundCog, adminOnly: true }, { id: 'audit', label: 'Audit history', icon: History, adminOnly: true }, { id: 'moodle', label: 'Moodle setup', icon: Settings2, adminOnly: true },
 ];
 
 export default function App() {
@@ -64,6 +65,7 @@ export default function App() {
         {page === 'communications' && <CommunicationView data={data}/>}
         {page === 'audit' && isAdmin && <AuditView/>}
         {page === 'moodle' && isAdmin && <MoodleSetupView/>}
+        {page === 'familyAccess' && isAdmin && <EnrollmentAccessView/>}
       </> : null}</div>
     </main></div>;
 }

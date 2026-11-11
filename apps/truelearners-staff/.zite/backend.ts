@@ -114,6 +114,7 @@ declare global {
   namespace NodeJS {
     interface ProcessEnv {
       "ZITE_APP_URL": string;
+      "ZITE_MOODLE_REST_TOKEN": string;
     }
   }
 }

@@ -282,6 +282,11 @@
                   "value": "1y8V",
                   "label": "CSV import",
                   "color": "orange"
+                },
+                {
+                  "value": "tNMt",
+                  "label": "Moodle sync",
+                  "color": "blue"
                 }
               ],
               "disableColors": false
@@ -568,6 +573,27 @@
               "allowMultiple": true,
               "inverseFieldId": "fcRFdmU4CN5"
             }
+          }
+        },
+        {
+          "id": "fsPiWbaUpjm",
+          "sdkName": "moodleUserId",
+          "definition": {
+            "name": "Moodle User ID",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fqgehTpnhZ1",
+          "sdkName": "moodleRosterKey",
+          "definition": {
+            "name": "Moodle Roster Key",
+            "type": "single_line_text",
+            "template": {}
           }
         }
       ]
@@ -1102,6 +1128,92 @@
           "definition": {
             "name": "Occurred At",
             "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tpkLUo7Sgab",
+      "sdkName": "enrollmentAccess",
+      "name": "Enrollment Access",
+      "primaryFieldId": "fpaHJ18UAWi",
+      "fields": [
+        {
+          "id": "fpaHJ18UAWi",
+          "sdkName": "familyEmail",
+          "definition": {
+            "name": "Family Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2H5GTgjwJ9",
+          "sdkName": "guardianName",
+          "definition": {
+            "name": "Guardian Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "feLQW5Wftcy",
+          "sdkName": "accessStatus",
+          "definition": {
+            "name": "Access Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "aNAN",
+                  "label": "Active",
+                  "color": "green"
+                },
+                {
+                  "value": "cAYL",
+                  "label": "Revoked",
+                  "color": "gray"
+                }
+              ],
+              "defaultValue": "aNAN",
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fmDAFZpmT5K",
+          "sdkName": "adminNotes",
+          "definition": {
+            "name": "Admin Notes",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3ZyvG2Ttid",
+          "sdkName": "grantedBy",
+          "definition": {
+            "name": "Granted By",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        },
+        {
+          "id": "fqkntNnswtG",
+          "sdkName": "updatedAt",
+          "definition": {
+            "name": "Updated At",
+            "type": "updated_at",
             "template": {
               "timezone": "",
               "dateFormat": "local",
