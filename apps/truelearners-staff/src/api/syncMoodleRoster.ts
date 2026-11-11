@@ -12,7 +12,10 @@ async function moodleCall(token: string, functionName: string, fields: Record<st
   const response = await fetch(`${MOODLE_URL}/webservice/rest/server.php`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
   if (!response.ok) throw new Error(`Moodle returned HTTP ${response.status}.`);
   const result = await response.json() as MoodleUser[] | { exception?: string; message?: string; errorcode?: string };
-  if (!Array.isArray(result) && result && typeof result === 'object' && 'exception' in result) throw new Error(result.message || result.errorcode || 'Moodle rejected the roster request.');
+  if (!Array.isArray(result) && result && typeof result === 'object' && 'exception' in result) {
+    if (result.errorcode === 'accessexception') throw new Error(`Moodle denied the ${functionName} web-service function. Enable it for the external service attached to this token and verify the service user has the required permissions.`);
+    throw new Error(`Moodle rejected ${functionName}: ${result.message || result.errorcode || 'unknown Moodle error'}`);
+  }
   return result;
 }
 function isStudent(user: MoodleUser) {
