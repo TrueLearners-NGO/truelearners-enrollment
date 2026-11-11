@@ -16,5 +16,15 @@
     "description": "",
     "thumbnailUrl": "",
     "faviconUrl": ""
+  },
+  "pwaSettings": {
+    "enabled": true,
+    "appIconUrl": "https://images.fillout.com/orgid-920512/flowpublicid-jzg8fs2mcw/pwa/5c6bcbd7fdbcd0ce/source-96b64a6637d68dfa34209aa231c97cc1",
+    "icons": {
+      "icon192Url": "https://images.fillout.com/orgid-920512/flowpublicid-jzg8fs2mcw/pwa/5c6bcbd7fdbcd0ce/icon-192.png",
+      "icon512Url": "https://images.fillout.com/orgid-920512/flowpublicid-jzg8fs2mcw/pwa/5c6bcbd7fdbcd0ce/icon-512.png",
+      "appleTouchIconUrl": "https://images.fillout.com/orgid-920512/flowpublicid-jzg8fs2mcw/pwa/5c6bcbd7fdbcd0ce/apple-touch-icon.png",
+      "favicon32Url": "https://images.fillout.com/orgid-920512/flowpublicid-jzg8fs2mcw/pwa/5c6bcbd7fdbcd0ce/favicon-32.png"
+    }
   }
 }
