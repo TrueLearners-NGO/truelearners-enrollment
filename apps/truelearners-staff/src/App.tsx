@@ -18,6 +18,7 @@ import { AuditView } from './components/AuditView';
 import { MoodleSetupView } from './components/MoodleSetupView';
 import { EnrollmentAccessView } from './components/EnrollmentAccessView';
 import { UsersRolesView } from './components/UsersRolesView';
+import { EntraPopupRelay, EntraRedirectBridge } from './components/EntraAuthPages';
 
 const LOGO = 'https://images.fillout.com/orgid-920512/flowpublicid-default/widgetid-default/mkGfN3y1ri1bRfoSxw5Anu/pasted-image-1794282609501-x6hbb4qj.png';
 type Page = 'registrations' | 'students' | 'attendance' | 'courses' | 'import' | 'email' | 'communications' | 'audit' | 'moodle' | 'familyAccess' | 'users';
@@ -31,6 +32,13 @@ const nav: { id: Page; label: string; icon: typeof ClipboardList }[] = [
 ];
 
 export default function App() {
+  const path = window.location.pathname;
+  if (path.endsWith('/redirect.html')) return <EntraRedirectBridge/>;
+  if (path.endsWith('/popup-relay.html')) return <EntraPopupRelay/>;
+  return <StaffPortal/>;
+}
+
+function StaffPortal() {
   const { user, isLoading: authLoading, isBusy: authBusy, login, logout } = useEntraAuth();
   const [page, setPage] = useState<Page>('registrations');
   const [data, setData] = useState<GetStaffDataOutputType | null>(null);
