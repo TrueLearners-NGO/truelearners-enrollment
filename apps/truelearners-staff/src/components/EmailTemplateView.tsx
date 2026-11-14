@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye, LoaderCircle, Save, Send } from 'lucide-react';
-import { getEmailTemplate, saveEmailTemplate, testEmailTemplate, type GetEmailTemplateOutputType } from 'zitejs/api';
+import { getEmailTemplate, saveEmailTemplate, testEmailTemplate, type GetEmailTemplateOutputType } from '../lib/staffApi';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';

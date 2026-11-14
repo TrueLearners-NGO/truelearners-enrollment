@@ -116,15 +116,15 @@ export default createEndpoint({
         ...(moodle?.userId ? { moodleUserId: moodle.userId, moodleRosterKey: `${moodle.userId}:${courseId}` } : {}),
       } });
     }));
-    await zite.auditLogs.bulkCreate({ records: learners.records.map((record, index) => ({ action: 'Student registration received', category: 'Student', entityType: 'Learner', entityId: record.id, details: `${record.learnerName ?? ''} · ${checked[index].course.courseName ?? ''} · Moodle ${moodleResults[index]?.enrolled ? 'enrolled' : 'fallback key required'}`, actor: accountId || null })) });
+    await zite.auditLogs.bulkCreate({ records: learners.records.map((record, index) => ({ action: 'Student registration received', category: 'Student', entityType: 'Learner', entityId: record.id, details: `${record.learnerName ?? ''} · ${checked[index].course.courseName ?? ''} · Moodle ${moodleResults[index]?.enrolled ? 'enrolled' : 'fallback key required'}`, actor: accountId || null, actorEmail: data.familyEmail.trim().toLowerCase() })) });
     const resultLearners = learners.records.map((record, index) => ({ id: record.id, name: record.learnerName ?? '', grade: record.grade ?? '', courseName: checked[index].course.courseName ?? '', enrollmentCode: checked[index].enrollmentKey, moodleEnrolled: moodleResults[index]?.enrolled ?? false }));
     const appSummary = resultLearners.map(learner => `${learner.name} · ${learner.grade} · ${learner.courseName}`).join('\n');
     try { await Email.send({ to: 'admin@truelearners.org', subject: 'New TrueLearners application received', body: [{ type: 'text', content: `A new family application was received for ${data.guardianName.trim()}.\n\n${appSummary}` }], layout: 'plain' }); }
     catch (error) { console.error('Admin application notification failed', error); }
     try {
-      const staffUsers = await zite.auth.findAllUsers({ appIds: ['jzg8fs2mcw'], limit: 500 });
+      const staffUsers = await zite.staffAccess.findAll({ limit: 2000 });
       for (const course of new Set(checked.map(entry => entry.course))) {
-        const teacherEmails = staffUsers.records.filter(user => linkedIds(course.teachers).includes(user.id)).map(user => user.email);
+        const teacherEmails = staffUsers.records.filter(user => user.role === 'Teacher' && user.accessStatus === 'Active' && linkedIds(user.courseAssignments).includes(course.id)).map(user => user.email).filter((email): email is string => Boolean(email));
         const assigned = resultLearners.filter(learner => learner.courseName === course.courseName).map(learner => `${learner.name} · ${learner.grade}`).join('\n');
         if (teacherEmails.length && assigned) await Email.send({ to: teacherEmails, subject: `New students assigned to ${course.courseName}`, body: [{ type: 'text', content: `New learners have been assigned to your course:\n\n${assigned}` }], layout: 'plain' });
       }

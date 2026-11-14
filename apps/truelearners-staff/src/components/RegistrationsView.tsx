@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownUp, ArrowLeft, Download, Search } from 'lucide-react';
-import { deleteRegistration, updateRegistration, type GetStaffDataOutputType } from 'zitejs/api';
+import { deleteRegistration, updateRegistration, type GetStaffDataOutputType } from '../lib/staffApi';
 import { Button } from '@project/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@project/components/ui/alert-dialog';
 import { Input } from '@project/components/ui/input';

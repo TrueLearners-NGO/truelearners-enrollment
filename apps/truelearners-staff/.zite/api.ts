@@ -11,7 +11,7 @@ import type { default as _GetEmailTemplateEp } from '../src/api/getEmailTemplate
 import type { default as _GetEnrollmentAccessEp } from '../src/api/getEnrollmentAccess';
 import type { default as _GetMoodleSetupStatusEp } from '../src/api/getMoodleSetupStatus';
 import type { default as _GetStaffDataEp } from '../src/api/getStaffData';
-import type { default as _GetStaffUsersEp } from '../src/api/getStaffUsers';
+import type { default as _GetStaffRolesEp } from '../src/api/getStaffRoles';
 import type { default as _ImportCsvEp } from '../src/api/importCsv';
 import type { default as _RecordStaffAccessEp } from '../src/api/recordStaffAccess';
 import type { default as _RevokeEnrollmentAccessEp } from '../src/api/revokeEnrollmentAccess';
@@ -20,6 +20,7 @@ import type { default as _SaveCommunicationTemplateEp } from '../src/api/saveCom
 import type { default as _SaveCourseEp } from '../src/api/saveCourse';
 import type { default as _SaveEmailTemplateEp } from '../src/api/saveEmailTemplate';
 import type { default as _SaveEnrollmentAccessEp } from '../src/api/saveEnrollmentAccess';
+import type { default as _SaveStaffRoleEp } from '../src/api/saveStaffRole';
 import type { default as _SendCommunicationEp } from '../src/api/sendCommunication';
 import type { default as _SyncMoodleRosterEp } from '../src/api/syncMoodleRoster';
 import type { default as _TestEmailTemplateEp } from '../src/api/testEmailTemplate';
@@ -72,10 +73,10 @@ export type GetStaffDataInputType = NonNullable<_GetStaffDataCfg['inputSchema']>
 export type GetStaffDataOutputType = Awaited<ReturnType<_GetStaffDataCfg['execute']>>;
 export const getStaffData = createCaller<GetStaffDataInputType, GetStaffDataOutputType>('getStaffData');
 
-type _GetStaffUsersCfg = typeof _GetStaffUsersEp;
-export type GetStaffUsersInputType = NonNullable<_GetStaffUsersCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetStaffUsersCfg['execute']>[0]['input'];
-export type GetStaffUsersOutputType = Awaited<ReturnType<_GetStaffUsersCfg['execute']>>;
-export const getStaffUsers = createCaller<GetStaffUsersInputType, GetStaffUsersOutputType>('getStaffUsers');
+type _GetStaffRolesCfg = typeof _GetStaffRolesEp;
+export type GetStaffRolesInputType = NonNullable<_GetStaffRolesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetStaffRolesCfg['execute']>[0]['input'];
+export type GetStaffRolesOutputType = Awaited<ReturnType<_GetStaffRolesCfg['execute']>>;
+export const getStaffRoles = createCaller<GetStaffRolesInputType, GetStaffRolesOutputType>('getStaffRoles');
 
 type _ImportCsvCfg = typeof _ImportCsvEp;
 export type ImportCsvInputType = NonNullable<_ImportCsvCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ImportCsvCfg['execute']>[0]['input'];
@@ -116,6 +117,11 @@ type _SaveEnrollmentAccessCfg = typeof _SaveEnrollmentAccessEp;
 export type SaveEnrollmentAccessInputType = NonNullable<_SaveEnrollmentAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveEnrollmentAccessCfg['execute']>[0]['input'];
 export type SaveEnrollmentAccessOutputType = Awaited<ReturnType<_SaveEnrollmentAccessCfg['execute']>>;
 export const saveEnrollmentAccess = createCaller<SaveEnrollmentAccessInputType, SaveEnrollmentAccessOutputType>('saveEnrollmentAccess');
+
+type _SaveStaffRoleCfg = typeof _SaveStaffRoleEp;
+export type SaveStaffRoleInputType = NonNullable<_SaveStaffRoleCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveStaffRoleCfg['execute']>[0]['input'];
+export type SaveStaffRoleOutputType = Awaited<ReturnType<_SaveStaffRoleCfg['execute']>>;
+export const saveStaffRole = createCaller<SaveStaffRoleInputType, SaveStaffRoleOutputType>('saveStaffRole');
 
 type _SendCommunicationCfg = typeof _SendCommunicationEp;
 export type SendCommunicationInputType = NonNullable<_SendCommunicationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendCommunicationCfg['execute']>[0]['input'];
@@ -158,7 +164,7 @@ export const api = {
   getEnrollmentAccess,
   getMoodleSetupStatus,
   getStaffData,
-  getStaffUsers,
+  getStaffRoles,
   importCsv,
   recordStaffAccess,
   revokeEnrollmentAccess,
@@ -167,6 +173,7 @@ export const api = {
   saveCourse,
   saveEmailTemplate,
   saveEnrollmentAccess,
+  saveStaffRole,
   sendCommunication,
   syncMoodleRoster,
   testEmailTemplate,

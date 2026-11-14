@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite, type LearnersRecordInput } from 'zitejs/db';
-import { requireStaff } from '../lib/staffAccess';
+import { requireStaff , withEntraToken} from '../lib/staffAccess';
 
 const MOODLE_URL = 'https://truelearners.org';
 type MoodleRole = { roleid?: number; name?: string; shortname?: string };
@@ -26,10 +26,10 @@ function chunks<T>(items: T[], size: number) { const result: T[][] = []; for (le
 
 export default createEndpoint({
   description: 'Imports current Moodle course rosters into SIS learner records',
-  inputSchema: z.object({}),
+  inputSchema: withEntraToken(z.object({})),
   outputSchema: z.object({ courses: z.number(), rosterEntries: z.number(), added: z.number(), updated: z.number(), noLongerEnrolled: z.number() }),
-  execute: async ({ context }) => {
-    const staff = requireStaff(context);
+  execute: async ({ input }) => {
+    const staff = await requireStaff(input.entraToken);
     if (!staff.isAdmin) throw new Error('Only admin@truelearners.org can sync the Moodle roster.');
     const token = process.env.ZITE_MOODLE_REST_TOKEN;
     if (!token) throw new Error('Moodle is not configured. Add the shared Moodle token in Zite Secrets first.');
@@ -120,7 +120,7 @@ export default createEndpoint({
     const inactive = await zite.sql({ query: 'SELECT id FROM "Learners" WHERE "moodleRosterKey" IS NOT NULL AND NOT ("moodleRosterKey" = ANY($1::text[]))', params: [[...currentKeys]] });
     const inactiveIds = inactive.rows.map(row => String(row.id));
     for (const batch of chunks(inactiveIds, 50)) await Promise.all(batch.map(id => zite.learners.update({ id, record: { inLms: false } })));
-    await zite.auditLogs.create({ record: { action: 'Moodle roster synchronized', category: 'Student', entityType: 'Moodle roster', entityId: null, details: `${entries.length} current roster entries across ${courses.length} courses; ${added} added, ${updated} updated, ${inactiveIds.length} marked no longer enrolled`, actor: staff.id } });
+    await zite.auditLogs.create({ record: { action: 'Moodle roster synchronized', category: 'Student', entityType: 'Moodle roster', entityId: null, details: `${entries.length} current roster entries across ${courses.length} courses; ${added} added, ${updated} updated, ${inactiveIds.length} marked no longer enrolled`, actor: null, actorEmail: staff.email } });
     return { courses: courses.length, rosterEntries: entries.length, added, updated, noLongerEnrolled: inactiveIds.length };
   },
 });

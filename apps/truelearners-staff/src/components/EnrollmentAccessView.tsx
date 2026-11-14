@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, LoaderCircle, Search, ShieldCheck, UserPlus, UserRoundX } from 'lucide-react';
-import { getEnrollmentAccess, revokeEnrollmentAccess, saveEnrollmentAccess, type GetEnrollmentAccessOutputType } from 'zitejs/api';
+import { getEnrollmentAccess, revokeEnrollmentAccess, saveEnrollmentAccess, type GetEnrollmentAccessOutputType } from '../lib/staffApi';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { Badge } from '@project/components/ui/badge';
 import { Button } from '@project/components/ui/button';

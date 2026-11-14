@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, FileUp, LoaderCircle } from 'lucide-react';
-import { importCsv, type GetStaffDataOutputType, type ImportCsvOutputType } from 'zitejs/api';
+import { importCsv, type GetStaffDataOutputType, type ImportCsvOutputType } from '../lib/staffApi';
 import { Button } from '@project/components/ui/button';
 import { Checkbox } from '@project/components/ui/checkbox';
 import { parseCsv, downloadCsvTemplate, CSV_HEADERS } from '../lib/csv';

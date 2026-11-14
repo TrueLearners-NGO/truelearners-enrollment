@@ -14,9 +14,11 @@
 //       empty `notIn: []` applies no filter.
 //     sort: [{ field: "fieldName", direction: "asc" | "desc" }]
 //     limit defaults to 500, max 2000; offset is a row count (a number)
-//     a filter value of `undefined` is REJECTED (it would query unfiltered
-//       and match an arbitrary record). Check the value first.
+//     a filter value of `undefined` drops that filter and reads as if it weren't
+//       there. Check the value first: `{ owner: user?.id }` signed out reads every row.
 //   .findOne({ id?, filters?, fields? }) → T | undefined
+//     a filter value of `undefined`, or an `undefined` id with no filters, matches
+//       no record and returns undefined
 //   .create({ record }) → T
 //   .update({ id, record }) → { id: string, fields: Partial<T> }
 //   .delete({ id }) → { success: true, id: string }
@@ -66,6 +68,7 @@
 //   "AttendanceLearners" — columns: "attendanceId", "learnersId" (joins "Attendance" and "Learners")
 //   "AttendanceCourses" — columns: "attendanceId", "coursesId" (joins "Attendance" and "Courses")
 //   "CoursesSentMessages" — columns: "coursesId", "sentMessagesId" (joins "Courses" and "Sent Messages")
+//   "CoursesStaffAccess" — columns: "coursesId", "staffAccessId" (joins "Courses" and "Staff Access")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -112,6 +115,8 @@ export type CoursesRecordType = {
   sentMessages?: string | string[];
   /** "Moodle Course ID". 0 decimal places, format: local (e.g. 1,000,000.50) */
   moodleCourseId?: number;
+  /** Links to staffAccess ("Staff Access"). "Staff Access" */
+  staffAccess?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Courses" table. */
@@ -128,6 +133,7 @@ export type CoursesRecordInput = {
   attendance: string | string[] | null;
   sentMessages: string | string[] | null;
   moodleCourseId: string | number | null;
+  staffAccess: string | string[] | null;
 };
 
 /** A record in the "Enrollments" table, as it is read back. */
@@ -233,6 +239,7 @@ export type AttendanceRecordType = {
   note?: string;
   /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
   updatedAt?: string;
+  markedByEmail?: string;
 };
 
 /** What you may write when creating or updating a record in the "Attendance" table. */
@@ -244,6 +251,7 @@ export type AttendanceRecordInput = {
   status: "Present" | "Absent" | "Late" | "Excused" | string | null;
   markedBy: string | string[] | null;
   note: string | null;
+  markedByEmail: string | null;
 };
 
 /** A record in the "Email Templates" table, as it is read back. */
@@ -253,6 +261,7 @@ export type EmailTemplatesRecordType = {
   templateName?: string;
   subject?: string;
   body?: string;
+  /** Read-only. "Updated By" */
   updatedBy?: string;
   /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
   updatedAt?: string;
@@ -276,6 +285,7 @@ export type CommunicationTemplatesRecordType = {
   updatedBy?: string | string[];
   /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
   updatedAt?: string;
+  updatedByEmail?: string;
 };
 
 /** What you may write when creating or updating a record in the "Communication Templates" table. */
@@ -285,6 +295,7 @@ export type CommunicationTemplatesRecordInput = {
   body: string | null;
   audience: "All families" | "Course families" | "Individual" | string | null;
   updatedBy: string | string[] | null;
+  updatedByEmail: string | null;
 };
 
 /** A record in the "Sent Messages" table, as it is read back. */
@@ -304,6 +315,7 @@ export type SentMessagesRecordType = {
   sentBy?: string | string[];
   /** Read-only. "Sent At". Auto-set when record was created (ISO 8601) */
   sentAt?: string;
+  sentByEmail?: string;
 };
 
 /** What you may write when creating or updating a record in the "Sent Messages" table. */
@@ -317,6 +329,7 @@ export type SentMessagesRecordInput = {
   deliveryStatus: "Sent" | "Failed" | string | null;
   providerMessageId: string | null;
   sentBy: string | string[] | null;
+  sentByEmail: string | null;
 };
 
 /** A record in the "Audit Logs" table, as it is read back. */
@@ -331,6 +344,7 @@ export type AuditLogsRecordType = {
   actor?: string | string[];
   /** Read-only. "Occurred At". Auto-set when record was created (ISO 8601) */
   occurredAt?: string;
+  actorEmail?: string;
 };
 
 /** What you may write when creating or updating a record in the "Audit Logs" table. */
@@ -341,6 +355,7 @@ export type AuditLogsRecordInput = {
   entityId: string | null;
   details: string | null;
   actor: string | string[] | null;
+  actorEmail: string | null;
 };
 
 /** A record in the "Enrollment Access" table, as it is read back. */
@@ -354,6 +369,7 @@ export type EnrollmentAccessRecordType = {
   grantedBy?: string | string[];
   /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
   updatedAt?: string;
+  grantedByEmail?: string;
 };
 
 /** What you may write when creating or updating a record in the "Enrollment Access" table. */
@@ -363,6 +379,30 @@ export type EnrollmentAccessRecordInput = {
   accessStatus: "Active" | "Revoked" | string | null;
   adminNotes: string | null;
   grantedBy: string | string[] | null;
+  grantedByEmail: string | null;
+};
+
+/** A record in the "Staff Access" table, as it is read back. */
+export type StaffAccessRecordType = {
+  id: string;
+  /** Primary field. "Email" */
+  email?: string;
+  entraObjectId?: string;
+  role?: "Admin" | "Teacher" | string;
+  accessStatus?: "Active" | "Revoked" | string;
+  /** Links to courses ("Courses"). "Course Assignments" */
+  courseAssignments?: string | string[];
+  addedByEmail?: string;
+};
+
+/** What you may write when creating or updating a record in the "Staff Access" table. */
+export type StaffAccessRecordInput = {
+  email: string | null;
+  entraObjectId: string | null;
+  role: "Admin" | "Teacher" | string | null;
+  accessStatus: "Active" | "Revoked" | string | null;
+  courseAssignments: string | string[] | null;
+  addedByEmail: string | null;
 };
 
 export interface ZiteAuthUser {
@@ -384,6 +424,7 @@ export const zite = {
   sentMessages: createTableClient<SentMessagesRecordType, SentMessagesRecordInput>('SentMessages'), // "Sent Messages"
   auditLogs: createTableClient<AuditLogsRecordType, AuditLogsRecordInput>('AuditLogs'), // "Audit Logs"
   enrollmentAccess: createTableClient<EnrollmentAccessRecordType, EnrollmentAccessRecordInput>('EnrollmentAccess'), // "Enrollment Access"
+  staffAccess: createTableClient<StaffAccessRecordType, StaffAccessRecordInput>('StaffAccess'), // "Staff Access"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

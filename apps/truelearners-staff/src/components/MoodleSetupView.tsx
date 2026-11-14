@@ -3,7 +3,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
-import { createMoodleTestUser, getMoodleSetupStatus, syncMoodleRoster, type GetMoodleSetupStatusOutputType } from 'zitejs/api';
+import { createMoodleTestUser, getMoodleSetupStatus, syncMoodleRoster, type GetMoodleSetupStatusOutputType } from '../lib/staffApi';
 import { CheckCircle2, CircleAlert, Dices, ExternalLink, LoaderCircle, RefreshCw, UsersRound } from 'lucide-react';
 import { toast } from 'sonner';
 

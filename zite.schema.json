@@ -160,6 +160,20 @@
               "decimalPlaces": 0
             }
           }
+        },
+        {
+          "id": "fw4m6dh6hK8",
+          "sdkName": "staffAccess",
+          "definition": {
+            "name": "Staff Access",
+            "type": "linked_record",
+            "template": {
+              "tableId": "txdUL5cV95K",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fvuRR3maaYi"
+            }
+          }
         }
       ]
     },
@@ -720,6 +734,15 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "f9CzBnPJxTK",
+          "sdkName": "markedByEmail",
+          "definition": {
+            "name": "Marked By Email",
+            "type": "email",
+            "template": {}
+          }
         }
       ]
     },
@@ -867,6 +890,15 @@
               "timeFormat": "12h",
               "displayTimeZone": false
             }
+          }
+        },
+        {
+          "id": "f22q8dVtHTU",
+          "sdkName": "updatedByEmail",
+          "definition": {
+            "name": "Updated By Email",
+            "type": "email",
+            "template": {}
           }
         }
       ]
@@ -1016,6 +1048,15 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "fkcLKvzxUJh",
+          "sdkName": "sentByEmail",
+          "definition": {
+            "name": "Sent By Email",
+            "type": "email",
+            "template": {}
+          }
         }
       ]
     },
@@ -1135,6 +1176,15 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "f8jQLQcrbQG",
+          "sdkName": "actorEmail",
+          "definition": {
+            "name": "Actor Email",
+            "type": "email",
+            "template": {}
+          }
         }
       ]
     },
@@ -1220,6 +1270,111 @@
               "timeFormat": "12h",
               "displayTimeZone": false
             }
+          }
+        },
+        {
+          "id": "fcsBWgU196k",
+          "sdkName": "grantedByEmail",
+          "definition": {
+            "name": "Granted By Email",
+            "type": "email",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "txdUL5cV95K",
+      "sdkName": "staffAccess",
+      "name": "Staff Access",
+      "primaryFieldId": "f4DF9AQQiSo",
+      "fields": [
+        {
+          "id": "f4DF9AQQiSo",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvjBLyD9jRE",
+          "sdkName": "entraObjectId",
+          "definition": {
+            "name": "Entra Object ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdKonguS8JV",
+          "sdkName": "role",
+          "definition": {
+            "name": "Role",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "2ySf",
+                  "label": "Admin",
+                  "color": "purple"
+                },
+                {
+                  "value": "8MMF",
+                  "label": "Teacher",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fwGpG4VFAvu",
+          "sdkName": "accessStatus",
+          "definition": {
+            "name": "Access Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "3ZE7",
+                  "label": "Active",
+                  "color": "purple"
+                },
+                {
+                  "value": "dYfe",
+                  "label": "Revoked",
+                  "color": "orange"
+                }
+              ],
+              "defaultValue": "3ZE7",
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fvuRR3maaYi",
+          "sdkName": "courseAssignments",
+          "definition": {
+            "name": "Course Assignments",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tv53XF78gU6",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fw4m6dh6hK8"
+            }
+          }
+        },
+        {
+          "id": "f94a4GqL6U8",
+          "sdkName": "addedByEmail",
+          "definition": {
+            "name": "Added By Email",
+            "type": "email",
+            "template": {}
           }
         }
       ]

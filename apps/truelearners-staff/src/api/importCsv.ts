@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { Email } from 'zitejs/email';
-import { requireStaff, gradeNumber, ids, STAFF_APP_ID, DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT } from '../lib/staffAccess';
+import { requireStaff, gradeNumber, ids, DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT, withEntraToken } from '../lib/staffAccess';
 
-const inputSchema = z.object({ rows: z.array(z.record(z.string(), z.string())).min(1).max(100), sendConfirmation: z.boolean().optional() });
+const inputSchema = withEntraToken(z.object({ rows: z.array(z.record(z.string(), z.string())).min(1).max(100), sendConfirmation: z.boolean().optional() }));
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function get(row: Record<string, string>, key: string) { return (row[key] ?? '').trim(); }
 function parseClasses(value: string) { return value.split(/[;,|]/).map(v => v.trim()).filter(Boolean); }
@@ -25,8 +25,8 @@ export default createEndpoint({
   description: 'Imports and validates family and learner registrations from a CSV file',
   inputSchema,
   outputSchema: z.object({ importedFamilies: z.number(), importedLearners: z.number(), skippedRows: z.number(), emailedFamilies: z.number(), errors: z.array(z.string()) }),
-  execute: async ({ input, context }) => {
-    const staff = requireStaff(context);
+  execute: async ({ input }) => {
+    const staff = await requireStaff(input.entraToken);
     const data = inputSchema.parse(input);
     const [courseResult, existingEnrollments, existingLearners, template] = await Promise.all([
       zite.courses.findAll({ limit: 100 }), zite.enrollments.findAll({ limit: 2000 }), zite.learners.findAll({ limit: 2000 }),
@@ -78,13 +78,13 @@ export default createEndpoint({
       return { learnerName: entry.learnerName, firstName: get(row, 'child_first_name'), lastName: get(row, 'child_last_name'), learnerEmail: get(row, 'child_email') || null, dateOfBirth: normalizedBirth(birth), gender: get(row, 'child_gender') || null, age: Number.isFinite(age) && age > 0 ? age : null, grade: entry.grade, course: entry.courseId, eligibilityResult: 'Eligible', enrollmentCode: courseKey, inLms: false, enrollment: enrollmentByEmail.get(entry.parent)?.id ?? null };
     });
     const importedLearners = await zite.learners.bulkCreate({ records: learnerRecords });
-    await zite.auditLogs.create({ record: { action: 'Imported registrations from CSV', category: 'Application', entityType: 'CSV Import', entityId: createdEnrollments.records[0]?.id ?? '', details: `${createdEnrollments.records.length} families · ${importedLearners.records.length} learners`, actor: staff.id } });
-    await zite.auditLogs.bulkCreate({ records: importedLearners.records.map((learner, index) => ({ action: 'Student account created', category: 'Student', entityType: 'Learner', entityId: learner.id, details: `${learner.learnerName ?? ''} · imported from CSV for ${get(validRows[index].row, 'parent_email')}`, actor: staff.id })) });
+    await zite.auditLogs.create({ record: { action: 'Imported registrations from CSV', category: 'Application', entityType: 'CSV Import', entityId: createdEnrollments.records[0]?.id ?? '', details: `${createdEnrollments.records.length} families · ${importedLearners.records.length} learners`, actor: null, actorEmail: staff.email } });
+    await zite.auditLogs.bulkCreate({ records: importedLearners.records.map((learner, index) => ({ action: 'Student account created', category: 'Student', entityType: 'Learner', entityId: learner.id, details: `${learner.learnerName ?? ''} · imported from CSV for ${get(validRows[index].row, 'parent_email')}`, actor: null, actorEmail: staff.email })) });
     try {
       await Email.send({ to: 'admin@truelearners.org', subject: 'New TrueLearners applications imported', body: [{ type: 'text', content: `${createdEnrollments.records.length} family application(s) and ${importedLearners.records.length} learner(s) were imported from CSV.` }], layout: 'plain' });
-      const staffUsers = await zite.auth.findAllUsers({ appIds: [STAFF_APP_ID], limit: 500 });
+      const staffUsers = await zite.staffAccess.findAll({ limit: 2000 });
       for (const course of new Set(validRows.map(entry => entry.course))) {
-        const teacherEmails = staffUsers.records.filter(user => ids(course.teachers).includes(user.id)).map(user => user.email);
+        const teacherEmails = staffUsers.records.filter(user => user.role === 'Teacher' && user.accessStatus === 'Active' && ids(user.courseAssignments).includes(course.id)).map(user => user.email).filter((email): email is string => Boolean(email));
         const names = validRows.filter(entry => entry.courseId === course.id).map(entry => `${entry.learnerName} · ${entry.grade}`).join('\n');
         if (teacherEmails.length && names) await Email.send({ to: teacherEmails, subject: `New students assigned to ${course.courseName}`, body: [{ type: 'text', content: `New learners have been assigned to your course:\n\n${names}` }], layout: 'plain' });
       }

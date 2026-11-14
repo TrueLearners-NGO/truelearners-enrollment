@@ -1,23 +1,23 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { requireStaff, ids } from '../lib/staffAccess';
+import { requireStaff, ids , withEntraToken} from '../lib/staffAccess';
 
-const inputSchema = z.object({ courseId: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), entries: z.array(z.object({ learnerId: z.string(), status: z.enum(['Present', 'Absent', 'Late', 'Excused']) })).max(500) });
+const inputSchema = withEntraToken(z.object({ courseId: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), entries: z.array(z.object({ learnerId: z.string(), status: z.enum(['Present', 'Absent', 'Late', 'Excused']) })).max(500) }));
 export default createEndpoint({
   description: 'Saves attendance for assigned course learners',
   inputSchema,
   outputSchema: z.object({ saved: z.number() }),
-  execute: async ({ input, context }) => {
-    const staff = requireStaff(context);
+  execute: async ({ input }) => {
+    const staff = await requireStaff(input.entraToken, true);
     const data = inputSchema.parse(input);
     const course = await zite.courses.findOne({ id: data.courseId });
-    if (!course || (!staff.isAdmin && !ids(course.teachers).includes(staff.id))) throw new Error('You can only save attendance for courses assigned to you.');
+    if (!course || (!staff.isAdmin && !staff.assignedCourseIds.includes(data.courseId))) throw new Error('You can only save attendance for courses assigned to you.');
     const [learnerResult, enrollments] = await Promise.all([zite.learners.findAll({ limit: 2000 }), zite.enrollments.findAll({ limit: 2000 })]);
     const activeEnrollmentIds = new Set(enrollments.records.filter(row => row.status !== 'Cancelled').map(row => row.id));
     const valid = new Set(learnerResult.records.filter(l => ids(l.course).includes(data.courseId) && ids(l.enrollment).some(id => activeEnrollmentIds.has(id))).map(l => l.id));
     if (data.entries.some(row => !valid.has(row.learnerId))) throw new Error('The roster changed. Reload the course before saving attendance.');
-    const records = data.entries.map(row => ({ attendanceRecord: `${data.date}|${data.courseId}|${row.learnerId}`, classDate: data.date, learner: row.learnerId, course: data.courseId, status: row.status, markedBy: staff.id, note: null }));
+    const records = data.entries.map(row => ({ attendanceRecord: `${data.date}|${data.courseId}|${row.learnerId}`, classDate: data.date, learner: row.learnerId, course: data.courseId, status: row.status, markedBy: null, markedByEmail: staff.email, note: null }));
     const prior = await zite.attendance.findAll({ limit: 2000 });
     const priorByKey = new Map(prior.records.map(row => [row.attendanceRecord, row.status ?? '']));
     const changed = records.filter(row => priorByKey.get(row.attendanceRecord) !== row.status);
@@ -25,7 +25,7 @@ export default createEndpoint({
     if (changed.length) {
       const learnerNames = new Map(learnerResult.records.map(row => [row.id, row.learnerName ?? row.id]));
       const summary = changed.map(row => `${learnerNames.get(row.learner as string) ?? row.learner}: ${priorByKey.get(row.attendanceRecord) || 'Unmarked'} → ${row.status}`).join('\\n');
-      await zite.auditLogs.create({ record: { action: 'Saved attendance changes', category: 'Attendance', entityType: 'Course attendance', entityId: data.courseId, details: `${data.date}\\n${summary}`, actor: staff.id } });
+      await zite.auditLogs.create({ record: { action: 'Saved attendance changes', category: 'Attendance', entityType: 'Course attendance', entityId: data.courseId, details: `${data.date}\\n${summary}`, actor: null, actorEmail: staff.email } });
     }
     return { saved: records.length };
   },

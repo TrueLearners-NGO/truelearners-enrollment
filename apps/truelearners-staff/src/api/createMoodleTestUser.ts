@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { requireStaff } from '../lib/staffAccess';
+import { requireStaff , withEntraToken} from '../lib/staffAccess';
 
 const MOODLE_URL = 'https://truelearners.org';
 type MoodleUser = { id: number; username?: string; email?: string; firstname?: string; lastname?: string; roles?: Array<{ roleid?: number; shortname?: string; name?: string }> };
@@ -27,10 +27,10 @@ function randomPassword() {
 
 export default createEndpoint({
   description: 'Creates a test Moodle learner and enrolls them in Intro to French',
-  inputSchema: z.object({ firstName: z.string().trim().min(1), lastName: z.string().trim().min(1), email: z.string().email() }),
+  inputSchema: withEntraToken(z.object({ firstName: z.string().trim().min(1), lastName: z.string().trim().min(1), email: z.string().email() })),
   outputSchema: z.object({ username: z.string(), temporaryPassword: z.string().nullable(), created: z.boolean(), enrolled: z.boolean(), alreadyEnrolled: z.boolean(), courseName: z.string() }),
-  execute: async ({ input, context }) => {
-    const staff = requireStaff(context);
+  execute: async ({ input }) => {
+    const staff = await requireStaff(input.entraToken);
     if (!staff.isAdmin) throw new Error('Only admin@truelearners.org can create a Moodle test learner.');
     const token = process.env.ZITE_MOODLE_REST_TOKEN;
     if (!token) throw new Error('Moodle is not configured. Add the shared Moodle token in Zite Secrets first.');
@@ -63,7 +63,7 @@ export default createEndpoint({
     if (!Array.isArray(current)) throw new Error('Moodle returned an invalid Intro to French roster.');
     const alreadyEnrolled = current.some(candidate => candidate.id === user!.id);
     if (!alreadyEnrolled) await moodleCall(token, 'enrol_manual_enrol_users', { 'enrolments[0][roleid]': '5', 'enrolments[0][userid]': String(user.id), 'enrolments[0][courseid]': String(course.moodleCourseId) });
-    await zite.auditLogs.create({ record: { action: 'Moodle test learner enrolled', category: 'Student', entityType: 'Moodle test user', entityId: String(user.id), details: `${email} · ${course.courseName} · ${created ? 'new account' : 'existing account'}`, actor: staff.id } });
+    await zite.auditLogs.create({ record: { action: 'Moodle test learner enrolled', category: 'Student', entityType: 'Moodle test user', entityId: String(user.id), details: `${email} · ${course.courseName} · ${created ? 'new account' : 'existing account'}`, actor: null, actorEmail: staff.email } });
     return { username: user.username || email, temporaryPassword, created, enrolled: true, alreadyEnrolled, courseName: course.courseName ?? 'Intro to French' };
   },
 });

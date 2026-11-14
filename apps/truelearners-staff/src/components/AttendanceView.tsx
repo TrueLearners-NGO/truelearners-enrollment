@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Check, Dices, LoaderCircle, Save } from 'lucide-react';
 import { format } from 'date-fns';
-import { getAttendanceRoster, saveAttendance, type GetAttendanceRosterOutputType, type GetStaffDataOutputType } from 'zitejs/api';
+import { getAttendanceRoster, saveAttendance, type GetAttendanceRosterOutputType, type GetStaffDataOutputType } from '../lib/staffApi';
 import { Button } from '@project/components/ui/button';
 import { DatePicker } from '@project/components/ui/date-picker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
@@ -10,11 +10,10 @@ import { toast } from 'sonner';
 type Mark = '' | 'Present' | 'Absent' | 'Late' | 'Excused';
 type Roster = GetAttendanceRosterOutputType['roster'];
 type Course = GetStaffDataOutputType['courses'][number];
-const teacherIds = (value?: string | string[]) => Array.isArray(value) ? value : value ? [value] : [];
 const today = () => format(new Date(), 'yyyy-MM-dd');
 
-export function AttendanceView({ data, currentUserId, isAdmin }: { data: GetStaffDataOutputType; currentUserId: string; isAdmin: boolean }) {
-  const available = useMemo(() => isAdmin ? data.courses : data.courses.filter(c => teacherIds(c.teachers).includes(currentUserId)), [data.courses, isAdmin, currentUserId]);
+export function AttendanceView({ data, assignedCourseIds, isAdmin }: { data: GetStaffDataOutputType; assignedCourseIds: string[]; isAdmin: boolean }) {
+  const available = useMemo(() => isAdmin ? data.courses : data.courses.filter(course => assignedCourseIds.includes(course.id)), [data.courses, isAdmin, assignedCourseIds]);
   const [courseId, setCourseId] = useState(''); const [date, setDate] = useState<Date | undefined>(new Date()); const [roster, setRoster] = useState<Roster>([]); const [marks, setMarks] = useState<Record<string, Mark>>({}); const [picked, setPicked] = useState<Roster[number] | null>(null); const [loading, setLoading] = useState(false); const [saving, setSaving] = useState(false);
   useEffect(() => { if (!courseId && available[0]) setCourseId(available[0].id); }, [available, courseId]);
   useEffect(() => {

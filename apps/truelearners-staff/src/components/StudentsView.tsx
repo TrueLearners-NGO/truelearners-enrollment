@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Download, History, Pencil, Search } from 'lucide-react';
-import { updateLearner, updateLmsStatus, type GetStaffDataOutputType } from 'zitejs/api';
+import { updateLearner, updateLmsStatus, type GetStaffDataOutputType } from '../lib/staffApi';
 import { Button } from '@project/components/ui/button';
 import { Checkbox } from '@project/components/ui/checkbox';
 import { Input } from '@project/components/ui/input';

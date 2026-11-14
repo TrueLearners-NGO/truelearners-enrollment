@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Mail, RefreshCw, Save, Send } from 'lucide-react';
-import { getCommunicationData, saveCommunicationTemplate, sendCommunication, type GetStaffDataOutputType } from 'zitejs/api';
+import { getCommunicationData, saveCommunicationTemplate, sendCommunication, type GetStaffDataOutputType } from '../lib/staffApi';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Textarea } from '@project/components/ui/textarea';

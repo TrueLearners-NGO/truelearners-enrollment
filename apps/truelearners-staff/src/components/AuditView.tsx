@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { History, RefreshCw, Search } from 'lucide-react';
-import { getAuditLogs } from 'zitejs/api';
+import { getAuditLogs } from '../lib/staffApi';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';

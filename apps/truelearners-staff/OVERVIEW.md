@@ -1,3 +1,3 @@
 # TrueLearners Staff
 
-A private workspace for the TrueLearners team to review and manage family applications, courses, student and attendance records, and LMS setup. Administrators configure Moodle course IDs and check the secure integration status; families’ enrollments can create Moodle accounts and enroll learners automatically, with the existing course key retained as a fallback. Staff can import rosters and email families or individual learners using reusable message templates, while administrators can review the recorded change history.
+A staff portal for TrueLearners administrators and teachers. The published portal can be embedded on the TrueLearners staff website and uses single-tenant Microsoft Entra sign-in: administrators manage staff roles and course assignments, while teachers see attendance for the courses assigned to them. Administrators manage family applications, learners, courses, Moodle setup, communications, and access records.
