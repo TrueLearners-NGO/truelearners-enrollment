@@ -11,7 +11,8 @@ async function getClient() {
     const { PublicClientApplication } = await import('@azure/msal-browser');
     const origin = window.location.origin;
     const redirectUri = `${origin}/redirect.html`;
-    client = new PublicClientApplication({ auth: { clientId: ENTRA_CLIENT_ID, authority, redirectUri, postLogoutRedirectUri: redirectUri, popupRelayUri: `${origin}/popup-relay.html` }, cache: { cacheLocation: 'sessionStorage' } });
+    const auth = { clientId: ENTRA_CLIENT_ID, authority, redirectUri, postLogoutRedirectUri: redirectUri, ...(window.self !== window.top ? { popupRelayUri: `${origin}/popup-relay.html` } : {}) };
+    client = new PublicClientApplication({ auth, cache: { cacheLocation: 'sessionStorage' } });
   }
   return client;
 }
