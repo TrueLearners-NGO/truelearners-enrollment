@@ -8,6 +8,10 @@
       "type": "email",
       "connectionId": "svc_579726",
       "provider": "outlookEmail"
+    },
+    "onedrive": {
+      "type": "onedrive",
+      "connectionId": "svc_584258"
     }
   },
   "envVars": {
