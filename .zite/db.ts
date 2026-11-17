@@ -201,6 +201,7 @@ export type LearnersRecordType = {
   /** "Moodle User ID". 0 decimal places, format: local (e.g. 1,000,000.50) */
   moodleUserId?: number;
   moodleRosterKey?: string;
+  studentFiles?: ZiteAttachment[];
 };
 
 /** What you may write when creating or updating a record in the "Learners" table. */
@@ -221,6 +222,7 @@ export type LearnersRecordInput = {
   attendance: string | string[] | null;
   moodleUserId: string | number | null;
   moodleRosterKey: string | null;
+  studentFiles: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
 };
 
 /** A record in the "Attendance" table, as it is read back. */
@@ -405,6 +407,40 @@ export type StaffAccessRecordInput = {
   addedByEmail: string | null;
 };
 
+/** A record in the "Agreement Signing Sessions" table, as it is read back. */
+export type AgreementSigningSessionsRecordType = {
+  id: string;
+  /** Primary field. "Session Name" */
+  sessionName?: string;
+  sessionToken?: string;
+  learnerName?: string;
+  guardianName?: string;
+  studentSignature?: string;
+  guardianSignature?: string;
+  status?: "Pending" | "Complete" | string;
+  /** "Expires At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  expiresAt?: string;
+  learnerDetails?: string;
+  studentSignatures?: string;
+  /** "Signed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  signedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Agreement Signing Sessions" table. */
+export type AgreementSigningSessionsRecordInput = {
+  sessionName: string | null;
+  sessionToken: string | null;
+  learnerName: string | null;
+  guardianName: string | null;
+  studentSignature: string | null;
+  guardianSignature: string | null;
+  status: "Pending" | "Complete" | string | null;
+  expiresAt: string | Date | null;
+  learnerDetails: string | null;
+  studentSignatures: string | null;
+  signedAt: string | Date | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -425,6 +461,7 @@ export const zite = {
   auditLogs: createTableClient<AuditLogsRecordType, AuditLogsRecordInput>('AuditLogs'), // "Audit Logs"
   enrollmentAccess: createTableClient<EnrollmentAccessRecordType, EnrollmentAccessRecordInput>('EnrollmentAccess'), // "Enrollment Access"
   staffAccess: createTableClient<StaffAccessRecordType, StaffAccessRecordInput>('StaffAccess'), // "Staff Access"
+  agreementSigningSessions: createTableClient<AgreementSigningSessionsRecordType, AgreementSigningSessionsRecordInput>('AgreementSigningSessions'), // "Agreement Signing Sessions"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

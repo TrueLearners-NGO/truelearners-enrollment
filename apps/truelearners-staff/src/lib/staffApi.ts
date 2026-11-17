@@ -31,6 +31,7 @@ export const saveStaffRole = (input: Input<typeof endpoints.saveStaffRole>) => c
 export const sendCommunication = (input: Input<typeof endpoints.sendCommunication>) => call(endpoints.sendCommunication, input);
 export const syncMoodleRoster = (input: Input<typeof endpoints.syncMoodleRoster>) => call(endpoints.syncMoodleRoster, input);
 export const testEmailTemplate = (input: Input<typeof endpoints.testEmailTemplate>) => call(endpoints.testEmailTemplate, input);
+export const addLearnerFile = (input: Input<typeof endpoints.addLearnerFile>) => call(endpoints.addLearnerFile, input);
 export const updateLearner = (input: Input<typeof endpoints.updateLearner>) => call(endpoints.updateLearner, input);
 export const updateLmsStatus = (input: Input<typeof endpoints.updateLmsStatus>) => call(endpoints.updateLmsStatus, input);
 export const updateRegistration = (input: Input<typeof endpoints.updateRegistration>) => call(endpoints.updateRegistration, input);

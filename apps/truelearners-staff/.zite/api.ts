@@ -2,6 +2,7 @@
 
 import { createCaller } from 'zitejs/caller';
 
+import type { default as _AddLearnerFileEp } from '../src/api/addLearnerFile';
 import type { default as _CreateMoodleTestUserEp } from '../src/api/createMoodleTestUser';
 import type { default as _DeleteRegistrationEp } from '../src/api/deleteRegistration';
 import type { default as _GetAttendanceRosterEp } from '../src/api/getAttendanceRoster';
@@ -27,6 +28,11 @@ import type { default as _TestEmailTemplateEp } from '../src/api/testEmailTempla
 import type { default as _UpdateLearnerEp } from '../src/api/updateLearner';
 import type { default as _UpdateLmsStatusEp } from '../src/api/updateLmsStatus';
 import type { default as _UpdateRegistrationEp } from '../src/api/updateRegistration';
+
+type _AddLearnerFileCfg = typeof _AddLearnerFileEp;
+export type AddLearnerFileInputType = NonNullable<_AddLearnerFileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AddLearnerFileCfg['execute']>[0]['input'];
+export type AddLearnerFileOutputType = Awaited<ReturnType<_AddLearnerFileCfg['execute']>>;
+export const addLearnerFile = createCaller<AddLearnerFileInputType, AddLearnerFileOutputType>('addLearnerFile');
 
 type _CreateMoodleTestUserCfg = typeof _CreateMoodleTestUserEp;
 export type CreateMoodleTestUserInputType = NonNullable<_CreateMoodleTestUserCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateMoodleTestUserCfg['execute']>[0]['input'];
@@ -155,6 +161,7 @@ export const updateRegistration = createCaller<UpdateRegistrationInputType, Upda
 
 
 export const api = {
+  addLearnerFile,
   createMoodleTestUser,
   deleteRegistration,
   getAttendanceRoster,

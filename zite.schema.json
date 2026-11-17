@@ -609,6 +609,15 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "fgEvn8VBVKE",
+          "sdkName": "studentFiles",
+          "definition": {
+            "name": "Student Files",
+            "type": "attachments",
+            "template": {}
+          }
         }
       ]
     },
@@ -1375,6 +1384,137 @@
             "name": "Added By Email",
             "type": "email",
             "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "ti839mP49ft",
+      "sdkName": "agreementSigningSessions",
+      "name": "Agreement Signing Sessions",
+      "primaryFieldId": "fdAK4JbfrY4",
+      "fields": [
+        {
+          "id": "fdAK4JbfrY4",
+          "sdkName": "sessionName",
+          "definition": {
+            "name": "Session Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3REU69CEZv",
+          "sdkName": "sessionToken",
+          "definition": {
+            "name": "Session Token",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1oopx4USr9",
+          "sdkName": "learnerName",
+          "definition": {
+            "name": "Learner Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdsmRjiepnH",
+          "sdkName": "guardianName",
+          "definition": {
+            "name": "Guardian Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdi9GQb4JdC",
+          "sdkName": "studentSignature",
+          "definition": {
+            "name": "Student Signature",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8ysrheJBrz",
+          "sdkName": "guardianSignature",
+          "definition": {
+            "name": "Guardian Signature",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fu29fcNzvrE",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "1D4H",
+                  "label": "Pending",
+                  "color": "purple"
+                },
+                {
+                  "value": "aBL7",
+                  "label": "Complete",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f1dUoY1Pn6t",
+          "sdkName": "expiresAt",
+          "definition": {
+            "name": "Expires At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fbn3mga17FG",
+          "sdkName": "learnerDetails",
+          "definition": {
+            "name": "Learner Details",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8ZEEZ4PNuB",
+          "sdkName": "studentSignatures",
+          "definition": {
+            "name": "Student Signatures",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fqTE2z8dcbn",
+          "sdkName": "signedAt",
+          "definition": {
+            "name": "Signed At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
           }
         }
       ]

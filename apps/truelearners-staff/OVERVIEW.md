@@ -1,3 +1,3 @@
 # TrueLearners Staff
 
-A staff portal for TrueLearners administrators and teachers. The published portal can be embedded on the TrueLearners staff website and uses single-tenant Microsoft Entra sign-in: administrators manage staff roles and course assignments, while teachers see attendance for the courses assigned to them. Administrators manage family applications, learners, courses, Moodle setup, communications, and access records.
+A staff portal for TrueLearners administrators and teachers. Administrators manage family applications, learners, courses, Moodle setup, communications, and access records, while teachers see attendance for their assigned courses. The Student SIS includes a per-learner Files area for the signed enrollment agreement PDF and other student documents. The portal uses single-tenant Microsoft Entra sign-in and can be embedded on the TrueLearners staff website.

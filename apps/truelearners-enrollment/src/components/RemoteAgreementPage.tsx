@@ -1,0 +1,22 @@
+import { useEffect, useState } from 'react';
+import { CheckCircle2, GraduationCap, LoaderCircle } from 'lucide-react';
+import { getAgreementSession, signAgreementSession, type GetAgreementSessionOutputType } from 'zitejs/api';
+import { Button } from '@project/components/ui/button';
+import { Checkbox } from '@project/components/ui/checkbox';
+import { Toaster } from '@project/components/ui/sonner';
+import { SignaturePad } from './SignaturePad';
+import { AgreementReader } from './AgreementReader';
+import { agreementTitle } from '../lib/agreementContent';
+
+type Session = GetAgreementSessionOutputType;
+export function RemoteAgreementPage({ token }: { token: string }) {
+  const [session, setSession] = useState<Session | null>(null); const [accepted, setAccepted] = useState(false); const [reachedEnd, setReachedEnd] = useState(false);
+  const [guardianSignature, setGuardianSignature] = useState(''); const [signatures, setSignatures] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false); const [error, setError] = useState('');
+  useEffect(() => { getAgreementSession({ token }).then(setSession).catch(err => setError(err instanceof Error ? err.message : 'This signing link is not available.')); }, [token]);
+  const submit = async () => { if (!session || !reachedEnd || !accepted || !guardianSignature || session.learners.some(row => !signatures[row.id])) return; setBusy(true); setError(''); try { await signAgreementSession({ token, guardianSignature, studentSignatures: session.learners.map(row => ({ id: row.id, name: row.name, signature: signatures[row.id] })) }); setDone(true); } catch (err) { setError(err instanceof Error ? err.message : 'Could not save the signatures. Please retry.'); } finally { setBusy(false); } };
+  if (!session) return <main className="grid min-h-screen place-items-center bg-background p-4"><Toaster/><div className="form-panel w-full max-w-xl text-center">{error ? <p role="alert" className="text-destructive">{error}</p> : <><LoaderCircle className="mx-auto h-6 w-6 animate-spin text-primary"/><p className="mt-3">Opening the secure signing page…</p></>}</div></main>;
+  if (done || session.complete) return <main className="grid min-h-screen place-items-center bg-background p-4"><Toaster/><section className="form-panel w-full max-w-xl text-center"><CheckCircle2 className="success-icon mx-auto h-16 w-16 p-3"/><h1 className="mt-4 text-2xl font-extrabold">Agreement signed</h1><p className="mt-2 text-muted-foreground">The signed agreement has been sent back to the enrollment form. You can return to that device now.</p></section></main>;
+  return <main className="mx-auto min-h-screen max-w-3xl space-y-5 bg-background px-4 py-6 sm:py-10"><Toaster/><header className="text-center"><GraduationCap className="mx-auto h-9 w-9 text-primary"/><p className="mt-2 text-xs font-bold uppercase tracking-widest text-secondary">TrueLearners</p><h1 className="mt-1 text-2xl font-extrabold">{agreementTitle}</h1><p className="mt-2 text-sm text-muted-foreground">Signing for {session.guardianName} and {session.learners.map(row => row.name).join(', ')}.</p></header>
+    <AgreementReader onReadToEnd={() => setReachedEnd(true)}/><div className="form-panel space-y-5"><h2 className="text-xl font-bold">Sign the agreement</h2>{session.learners.map(row => <SignaturePad key={row.id} label={`Student signature · ${row.name}`} value={signatures[row.id]} onChange={value => setSignatures(current => ({ ...current, [row.id]: value }))}/>)}<SignaturePad label={`Parent/guardian signature · ${session.guardianName}`} value={guardianSignature} onChange={setGuardianSignature}/><label className="flex items-start gap-3 rounded-xl bg-accent/35 p-4 text-sm"><Checkbox checked={accepted} disabled={!reachedEnd} onCheckedChange={value => setAccepted(value === true)}/><span>I confirm that the student(s) and I have read and agree to the complete TrueLearners Student Guidelines and Parent/Guardian Agreement.</span></label>{!reachedEnd && <p className="text-xs text-muted-foreground">Scroll to the end of the guidelines to enable agreement confirmation.</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button className="btn-playful w-full" disabled={busy || !accepted || !guardianSignature || session.learners.some(row => !signatures[row.id])} onClick={() => void submit()}>{busy ? <><LoaderCircle className="mr-2 h-4 w-4 animate-spin"/>Saving signatures…</> : 'Sign and return to enrollment'}</Button></div>
+  </main>;
+}

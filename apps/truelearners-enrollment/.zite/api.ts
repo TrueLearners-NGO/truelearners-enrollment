@@ -2,10 +2,23 @@
 
 import { createCaller } from 'zitejs/caller';
 
+import type { default as _CreateAgreementSessionEp } from '../src/api/createAgreementSession';
+import type { default as _GetAgreementSessionEp } from '../src/api/getAgreementSession';
 import type { default as _GetCoursesEp } from '../src/api/getCourses';
 import type { default as _GetSavedFamilyEp } from '../src/api/getSavedFamily';
 import type { default as _LinkSavedFamilyEp } from '../src/api/linkSavedFamily';
+import type { default as _SignAgreementSessionEp } from '../src/api/signAgreementSession';
 import type { default as _SubmitEnrollmentEp } from '../src/api/submitEnrollment';
+
+type _CreateAgreementSessionCfg = typeof _CreateAgreementSessionEp;
+export type CreateAgreementSessionInputType = NonNullable<_CreateAgreementSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateAgreementSessionCfg['execute']>[0]['input'];
+export type CreateAgreementSessionOutputType = Awaited<ReturnType<_CreateAgreementSessionCfg['execute']>>;
+export const createAgreementSession = createCaller<CreateAgreementSessionInputType, CreateAgreementSessionOutputType>('createAgreementSession');
+
+type _GetAgreementSessionCfg = typeof _GetAgreementSessionEp;
+export type GetAgreementSessionInputType = NonNullable<_GetAgreementSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetAgreementSessionCfg['execute']>[0]['input'];
+export type GetAgreementSessionOutputType = Awaited<ReturnType<_GetAgreementSessionCfg['execute']>>;
+export const getAgreementSession = createCaller<GetAgreementSessionInputType, GetAgreementSessionOutputType>('getAgreementSession');
 
 type _GetCoursesCfg = typeof _GetCoursesEp;
 export type GetCoursesInputType = NonNullable<_GetCoursesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetCoursesCfg['execute']>[0]['input'];
@@ -22,6 +35,11 @@ export type LinkSavedFamilyInputType = NonNullable<_LinkSavedFamilyCfg['inputSch
 export type LinkSavedFamilyOutputType = Awaited<ReturnType<_LinkSavedFamilyCfg['execute']>>;
 export const linkSavedFamily = createCaller<LinkSavedFamilyInputType, LinkSavedFamilyOutputType>('linkSavedFamily');
 
+type _SignAgreementSessionCfg = typeof _SignAgreementSessionEp;
+export type SignAgreementSessionInputType = NonNullable<_SignAgreementSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SignAgreementSessionCfg['execute']>[0]['input'];
+export type SignAgreementSessionOutputType = Awaited<ReturnType<_SignAgreementSessionCfg['execute']>>;
+export const signAgreementSession = createCaller<SignAgreementSessionInputType, SignAgreementSessionOutputType>('signAgreementSession');
+
 type _SubmitEnrollmentCfg = typeof _SubmitEnrollmentEp;
 export type SubmitEnrollmentInputType = NonNullable<_SubmitEnrollmentCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SubmitEnrollmentCfg['execute']>[0]['input'];
 export type SubmitEnrollmentOutputType = Awaited<ReturnType<_SubmitEnrollmentCfg['execute']>>;
@@ -29,8 +47,11 @@ export const submitEnrollment = createCaller<SubmitEnrollmentInputType, SubmitEn
 
 
 export const api = {
+  createAgreementSession,
+  getAgreementSession,
   getCourses,
   getSavedFamily,
   linkSavedFamily,
+  signAgreementSession,
   submitEnrollment,
 };
