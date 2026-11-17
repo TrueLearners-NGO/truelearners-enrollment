@@ -69,6 +69,10 @@
 //   "AttendanceCourses" — columns: "attendanceId", "coursesId" (joins "Attendance" and "Courses")
 //   "CoursesSentMessages" — columns: "coursesId", "sentMessagesId" (joins "Courses" and "Sent Messages")
 //   "CoursesStaffAccess" — columns: "coursesId", "staffAccessId" (joins "Courses" and "Staff Access")
+//   "LearnersParentMessages" — columns: "learnersId", "parentMessagesId" (joins "Learners" and "Parent Messages")
+//   "CoursesParentMessages" — columns: "coursesId", "parentMessagesId" (joins "Courses" and "Parent Messages")
+//   "MessageRepliesParentMessages" — columns: "messageRepliesId", "parentMessagesId" (joins "Message Replies" and "Parent Messages")
+//   "LearnersSystemIssues" — columns: "learnersId", "systemIssuesId" (joins "Learners" and "System Issues")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -117,6 +121,8 @@ export type CoursesRecordType = {
   moodleCourseId?: number;
   /** Links to staffAccess ("Staff Access"). "Staff Access" */
   staffAccess?: string | string[];
+  /** Links to parentMessages ("Parent Messages"). "Parent Messages" */
+  parentMessages?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Courses" table. */
@@ -134,6 +140,7 @@ export type CoursesRecordInput = {
   sentMessages: string | string[] | null;
   moodleCourseId: string | number | null;
   staffAccess: string | string[] | null;
+  parentMessages: string | string[] | null;
 };
 
 /** A record in the "Enrollments" table, as it is read back. */
@@ -202,6 +209,13 @@ export type LearnersRecordType = {
   moodleUserId?: number;
   moodleRosterKey?: string;
   studentFiles?: ZiteAttachment[];
+  /** Links to parentMessages ("Parent Messages"). "Parent Messages" */
+  parentMessages?: string | string[];
+  /** Links to systemIssues ("System Issues"). "System Issues" */
+  systemIssues?: string | string[];
+  agreementOneDriveLink?: string;
+  /** "Agreement Synced At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  agreementSyncedAt?: string;
 };
 
 /** What you may write when creating or updating a record in the "Learners" table. */
@@ -223,6 +237,10 @@ export type LearnersRecordInput = {
   moodleUserId: string | number | null;
   moodleRosterKey: string | null;
   studentFiles: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  parentMessages: string | string[] | null;
+  systemIssues: string | string[] | null;
+  agreementOneDriveLink: string | null;
+  agreementSyncedAt: string | Date | null;
 };
 
 /** A record in the "Attendance" table, as it is read back. */
@@ -236,12 +254,13 @@ export type AttendanceRecordType = {
   learner?: string | string[];
   /** Links to courses ("Courses"). "Course" */
   course?: string | string[];
-  status?: "Present" | "Absent" | "Late" | "Excused" | string;
+  status?: "Present" | "Absent" | "Late" | "Excused" | "Parent reported" | string;
   markedBy?: string | string[];
   note?: string;
   /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
   updatedAt?: string;
   markedByEmail?: string;
+  reportedByEmail?: string;
 };
 
 /** What you may write when creating or updating a record in the "Attendance" table. */
@@ -250,10 +269,11 @@ export type AttendanceRecordInput = {
   classDate: string | Date | null;
   learner: string | string[] | null;
   course: string | string[] | null;
-  status: "Present" | "Absent" | "Late" | "Excused" | string | null;
+  status: "Present" | "Absent" | "Late" | "Excused" | "Parent reported" | string | null;
   markedBy: string | string[] | null;
   note: string | null;
   markedByEmail: string | null;
+  reportedByEmail: string | null;
 };
 
 /** A record in the "Email Templates" table, as it is read back. */
@@ -441,6 +461,129 @@ export type AgreementSigningSessionsRecordInput = {
   signedAt: string | Date | null;
 };
 
+/** A record in the "Parent Messages" table, as it is read back. */
+export type ParentMessagesRecordType = {
+  id: string;
+  /** Primary field. "Subject" */
+  subject?: string;
+  message?: string;
+  senderEmail?: string;
+  recipientEmail?: string;
+  recipientType?: "Admin" | "Teacher" | string;
+  /** Links to learners ("Learners"). "Learner" */
+  learner?: string | string[];
+  /** Links to courses ("Courses"). "Course" */
+  course?: string | string[];
+  status?: "Open" | "Answered" | "Closed" | string;
+  unreadByStaff?: boolean;
+  unreadByParent?: boolean;
+  /** "Last Activity At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  lastActivityAt?: string;
+  /** Read-only. "Sent At". Auto-set when record was created (ISO 8601) */
+  sentAt?: string;
+  /** Links to messageReplies ("Message Replies"). "Message Replies" */
+  messageReplies?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Parent Messages" table. */
+export type ParentMessagesRecordInput = {
+  subject: string | null;
+  message: string | null;
+  senderEmail: string | null;
+  recipientEmail: string | null;
+  recipientType: "Admin" | "Teacher" | string | null;
+  learner: string | string[] | null;
+  course: string | string[] | null;
+  status: "Open" | "Answered" | "Closed" | string | null;
+  unreadByStaff: string | boolean | null;
+  unreadByParent: string | boolean | null;
+  lastActivityAt: string | Date | null;
+  messageReplies: string | string[] | null;
+};
+
+/** A record in the "Message Replies" table, as it is read back. */
+export type MessageRepliesRecordType = {
+  id: string;
+  /** Primary field. "Reply" */
+  reply?: string;
+  /** Links to parentMessages ("Parent Messages"). "Conversation" */
+  conversation?: string | string[];
+  authorEmail?: string;
+  authorRole?: "Parent" | "Admin" | "Teacher" | string;
+  /** Read-only. "Sent At". Auto-set when record was created (ISO 8601) */
+  sentAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Message Replies" table. */
+export type MessageRepliesRecordInput = {
+  reply: string | null;
+  conversation: string | string[] | null;
+  authorEmail: string | null;
+  authorRole: "Parent" | "Admin" | "Teacher" | string | null;
+};
+
+/** A record in the "System Issues" table, as it is read back. */
+export type SystemIssuesRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  source?: "Moodle fallback" | "Moodle error" | "Email failure" | "OneDrive sync" | "Parent portal" | "Staff SIS" | string;
+  app?: "Enrollment" | "Staff" | "Parent Portal" | string;
+  details?: string;
+  fingerprint?: string;
+  /** Links to learners ("Learners"). "Learner" */
+  learner?: string | string[];
+  /** "Occurrences". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  occurrences?: number;
+  jiraIssueKey?: string;
+  jiraLink?: string;
+  status?: "Open" | "Resolved" | string;
+  /** Read-only. "First Seen At". Auto-set when record was created (ISO 8601) */
+  firstSeenAt?: string;
+  /** "Last Seen At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  lastSeenAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "System Issues" table. */
+export type SystemIssuesRecordInput = {
+  title: string | null;
+  source: "Moodle fallback" | "Moodle error" | "Email failure" | "OneDrive sync" | "Parent portal" | "Staff SIS" | string | null;
+  app: "Enrollment" | "Staff" | "Parent Portal" | string | null;
+  details: string | null;
+  fingerprint: string | null;
+  learner: string | string[] | null;
+  occurrences: string | number | null;
+  jiraIssueKey: string | null;
+  jiraLink: string | null;
+  status: "Open" | "Resolved" | string | null;
+  lastSeenAt: string | Date | null;
+};
+
+/** A record in the "Parent Portal Sessions" table, as it is read back. */
+export type ParentPortalSessionsRecordType = {
+  id: string;
+  /** Primary field. "Session Label" */
+  sessionLabel?: string;
+  tokenHash?: string;
+  moodleUsername?: string;
+  familyEmail?: string;
+  /** "Expires At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  expiresAt?: string;
+  revoked?: boolean;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Parent Portal Sessions" table. */
+export type ParentPortalSessionsRecordInput = {
+  sessionLabel: string | null;
+  tokenHash: string | null;
+  moodleUsername: string | null;
+  familyEmail: string | null;
+  expiresAt: string | Date | null;
+  revoked: string | boolean | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -462,6 +605,10 @@ export const zite = {
   enrollmentAccess: createTableClient<EnrollmentAccessRecordType, EnrollmentAccessRecordInput>('EnrollmentAccess'), // "Enrollment Access"
   staffAccess: createTableClient<StaffAccessRecordType, StaffAccessRecordInput>('StaffAccess'), // "Staff Access"
   agreementSigningSessions: createTableClient<AgreementSigningSessionsRecordType, AgreementSigningSessionsRecordInput>('AgreementSigningSessions'), // "Agreement Signing Sessions"
+  parentMessages: createTableClient<ParentMessagesRecordType, ParentMessagesRecordInput>('ParentMessages'), // "Parent Messages"
+  messageReplies: createTableClient<MessageRepliesRecordType, MessageRepliesRecordInput>('MessageReplies'), // "Message Replies"
+  systemIssues: createTableClient<SystemIssuesRecordType, SystemIssuesRecordInput>('SystemIssues'), // "System Issues"
+  parentPortalSessions: createTableClient<ParentPortalSessionsRecordType, ParentPortalSessionsRecordInput>('ParentPortalSessions'), // "Parent Portal Sessions"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

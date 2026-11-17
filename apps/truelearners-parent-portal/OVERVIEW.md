@@ -1,0 +1,3 @@
+# TrueLearners Parent Portal
+
+A secure family portal for parents and guardians of enrolled TrueLearners students. Families can review courses, attendance and signed agreements, keep contact details current, report absences, and exchange messages with staff. Operational failures are tracked in Jira, and signed agreements are copied to the connected OneDrive account. The portal uses the same shared records as enrollment and the staff SIS.

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite, type LearnersRecordInput } from 'zitejs/db';
 import { requireStaff , withEntraToken} from '../lib/staffAccess';
+import { reportSystemIssue } from '../lib/issueReporter';
 
 const MOODLE_URL = 'https://truelearners.org';
 type MoodleRole = { roleid?: number; name?: string; shortname?: string };
@@ -43,9 +44,14 @@ export default createEndpoint({
       seenIds.add(id);
     }
     const courseRosters = await Promise.all(courses.map(async course => {
-      const result = await moodleCall(token, 'core_enrol_get_enrolled_users', { courseid: String(course.moodleCourseId) });
-      if (!Array.isArray(result)) throw new Error(`Moodle returned an invalid roster for ${course.courseName ?? 'a course'}.`);
-      return { course, users: result.filter(user => user.id > 0 && !user.suspended && isStudent(user)) };
+      try {
+        const result = await moodleCall(token, 'core_enrol_get_enrolled_users', { courseid: String(course.moodleCourseId) });
+        if (!Array.isArray(result)) throw new Error(`Moodle returned an invalid roster for ${course.courseName ?? 'a course'}.`);
+        return { course, users: result.filter(user => user.id > 0 && !user.suspended && isStudent(user)) };
+      } catch (error) {
+        await reportSystemIssue('Moodle roster synchronization failed', 'Moodle error', `${course.courseName ?? 'Course'}: ${error instanceof Error ? error.message : 'Moodle roster request failed.'}`);
+        throw error;
+      }
     }));
     const roster = new Map<string, { user: MoodleUser; course: (typeof courses)[number]; email: string; key: string }>();
     for (const { course, users } of courseRosters) for (const user of users) {
@@ -112,7 +118,7 @@ export default createEndpoint({
         await zite.learners.update({ id: matched.id, record });
         updated++;
       } else {
-        toCreate.push({ ...record, grade: null, dateOfBirth: null, gender: null, age: null, enrollmentCode: null, attendance: null, studentFiles: null });
+        toCreate.push({ ...record, grade: null, dateOfBirth: null, gender: null, age: null, enrollmentCode: null, attendance: null, studentFiles: null, parentMessages: null, systemIssues: null, agreementOneDriveLink: null, agreementSyncedAt: null });
         added++;
       }
     }

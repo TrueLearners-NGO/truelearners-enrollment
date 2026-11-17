@@ -1,7 +1,7 @@
 import * as endpoints from 'zitejs/api';
 import { getEntraToken } from './entraClient';
 
-export type { CreateMoodleTestUserOutputType, GetAttendanceRosterOutputType, GetAuditLogsOutputType, GetCommunicationDataOutputType, GetEmailTemplateOutputType, GetEnrollmentAccessOutputType, GetMoodleSetupStatusOutputType, GetStaffDataOutputType, GetStaffRolesOutputType, ImportCsvOutputType, SaveStaffRoleOutputType, SyncMoodleRosterOutputType } from 'zitejs/api';
+export type { CreateMoodleTestUserOutputType, GetAttendanceRosterOutputType, GetAuditLogsOutputType, GetCommunicationDataOutputType, GetEmailTemplateOutputType, GetEnrollmentAccessOutputType, GetMoodleSetupStatusOutputType, GetParentInboxOutputType, GetStaffDataOutputType, GetStaffRolesOutputType, ImportCsvOutputType, SaveStaffRoleOutputType, SyncAgreementFilesOutputType, SyncMoodleRosterOutputType } from 'zitejs/api';
 
 type Caller = (input: any) => Promise<any>;
 type Input<T extends Caller> = Omit<Parameters<T>[0], 'entraToken'>;
@@ -35,3 +35,7 @@ export const addLearnerFile = (input: Input<typeof endpoints.addLearnerFile>) =>
 export const updateLearner = (input: Input<typeof endpoints.updateLearner>) => call(endpoints.updateLearner, input);
 export const updateLmsStatus = (input: Input<typeof endpoints.updateLmsStatus>) => call(endpoints.updateLmsStatus, input);
 export const updateRegistration = (input: Input<typeof endpoints.updateRegistration>) => call(endpoints.updateRegistration, input);
+export const getParentInbox = (input: Input<typeof endpoints.getParentInbox>) => call(endpoints.getParentInbox, input);
+export const replyToParentConversation = (input: Input<typeof endpoints.replyToParentConversation>) => call(endpoints.replyToParentConversation, input);
+export const updateParentConversation = (input: Input<typeof endpoints.updateParentConversation>) => call(endpoints.updateParentConversation, input);
+export const syncAgreementFiles = (input: Input<typeof endpoints.syncAgreementFiles>) => call(endpoints.syncAgreementFiles, input);

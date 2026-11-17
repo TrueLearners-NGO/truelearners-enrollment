@@ -17,8 +17,11 @@ import type { Connected, NeedsConnect } from 'zitejs/runtime';
 
 export type { Connected, NeedsConnect };
 
-export type IntegrationName = never;
+export type IntegrationName = 'jira' | 'onedrive';
 
-export type IntegrationByName = {};
+export type IntegrationByName = {
+  'jira': Connected<{ cloudId: string; siteUrl?: string }>;
+  'onedrive': Connected;
+};
 
 export const integrations = createIntegrationsClient<IntegrationByName>();

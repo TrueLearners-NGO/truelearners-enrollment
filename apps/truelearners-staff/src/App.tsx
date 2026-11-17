@@ -14,6 +14,7 @@ import { CoursesView } from './components/CoursesView';
 import { CsvImportView } from './components/CsvImportView';
 import { EmailTemplateView } from './components/EmailTemplateView';
 import { CommunicationView } from './components/CommunicationView';
+import { ParentInbox } from './components/ParentInbox';
 import { AuditView } from './components/AuditView';
 import { MoodleSetupView } from './components/MoodleSetupView';
 import { EnrollmentAccessView } from './components/EnrollmentAccessView';
@@ -72,7 +73,7 @@ function StaffPortal() {
   if (error && !data) return <AccessMessage text={error} onLogout={logout} busy={authBusy}/>;
   if (!data) return <AccessMessage text="Your account could not be verified for this staff portal." onLogout={logout} busy={authBusy}/>;
   const isAdmin = data.access.role === 'Admin';
-  const visibleNav = isAdmin ? nav : nav.filter(item => item.id === 'attendance');
+  const visibleNav = isAdmin ? nav : nav.filter(item => item.id === 'attendance' || item.id === 'communications');
   const current = visibleNav.find(item => item.id === page) ?? visibleNav[0];
   return <div className="staff-shell min-h-screen w-full bg-background text-foreground"><Toaster/><aside className="staff-sidebar"><div className="sidebar-brand"><img src={LOGO} alt="TrueLearners"/><span>STUDENT INFORMATION SYSTEM</span></div><nav aria-label="Staff tools" className="space-y-1">{visibleNav.map(item => { const Icon = item.icon; return <button key={item.id} type="button" onClick={() => setPage(item.id)} className={`nav-item ${page === item.id ? 'nav-item-active' : ''}`}><Icon className="h-4 w-4"/><span>{item.label}</span></button>; })}</nav><div className="sidebar-user"><div className="user-avatar">{user.name[0]?.toUpperCase() ?? user.email[0].toUpperCase()}</div><div className="min-w-0"><p className="truncate text-sm font-bold">{user.name || user.email.split('@')[0]}</p><p className="truncate text-xs opacity-70">{user.email}</p></div></div></aside>
     <main className="staff-main"><header className="staff-topbar"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">TrueLearners · SIS</p><h1 className="mt-1 text-2xl font-bold">{current.label}</h1></div><div className="flex items-center gap-3"><span className="hidden rounded-full border bg-card px-3 py-1.5 text-xs font-semibold sm:inline-flex">{isAdmin ? 'Admin access' : 'Teacher access'}</span><Button variant="outline" size="sm" onClick={refresh}><BarChart3 className="mr-2 h-4 w-4"/>Refresh data</Button><Button variant="ghost" size="sm" onClick={() => void logout()} disabled={authBusy} aria-label="Sign out"><LogOut className="mr-2 h-4 w-4"/>Sign out</Button></div></header>
@@ -83,7 +84,7 @@ function StaffPortal() {
         {page === 'courses' && isAdmin && <CoursesView courses={data.courses} staffUsers={staffUsers} isAdmin={isAdmin} onRefresh={refresh}/>}
         {page === 'import' && isAdmin && <CsvImportView courses={data.courses} onRefresh={refresh}/>}
         {page === 'email' && isAdmin && <EmailTemplateView/>}
-        {page === 'communications' && isAdmin && <CommunicationView data={data}/>}
+        {page === 'communications' && isAdmin && <CommunicationView data={data}/>}{page === 'communications' && !isAdmin && <ParentInbox onBack={() => setPage('attendance')}/>}
         {page === 'audit' && isAdmin && <AuditView/>}
         {page === 'moodle' && isAdmin && <MoodleSetupView/>}
         {page === 'familyAccess' && isAdmin && <EnrollmentAccessView/>}

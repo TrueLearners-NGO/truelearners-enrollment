@@ -11,10 +11,12 @@ import type { default as _GetCommunicationDataEp } from '../src/api/getCommunica
 import type { default as _GetEmailTemplateEp } from '../src/api/getEmailTemplate';
 import type { default as _GetEnrollmentAccessEp } from '../src/api/getEnrollmentAccess';
 import type { default as _GetMoodleSetupStatusEp } from '../src/api/getMoodleSetupStatus';
+import type { default as _GetParentInboxEp } from '../src/api/getParentInbox';
 import type { default as _GetStaffDataEp } from '../src/api/getStaffData';
 import type { default as _GetStaffRolesEp } from '../src/api/getStaffRoles';
 import type { default as _ImportCsvEp } from '../src/api/importCsv';
 import type { default as _RecordStaffAccessEp } from '../src/api/recordStaffAccess';
+import type { default as _ReplyToParentConversationEp } from '../src/api/replyToParentConversation';
 import type { default as _RevokeEnrollmentAccessEp } from '../src/api/revokeEnrollmentAccess';
 import type { default as _SaveAttendanceEp } from '../src/api/saveAttendance';
 import type { default as _SaveCommunicationTemplateEp } from '../src/api/saveCommunicationTemplate';
@@ -23,10 +25,12 @@ import type { default as _SaveEmailTemplateEp } from '../src/api/saveEmailTempla
 import type { default as _SaveEnrollmentAccessEp } from '../src/api/saveEnrollmentAccess';
 import type { default as _SaveStaffRoleEp } from '../src/api/saveStaffRole';
 import type { default as _SendCommunicationEp } from '../src/api/sendCommunication';
+import type { default as _SyncAgreementFilesEp } from '../src/api/syncAgreementFiles';
 import type { default as _SyncMoodleRosterEp } from '../src/api/syncMoodleRoster';
 import type { default as _TestEmailTemplateEp } from '../src/api/testEmailTemplate';
 import type { default as _UpdateLearnerEp } from '../src/api/updateLearner';
 import type { default as _UpdateLmsStatusEp } from '../src/api/updateLmsStatus';
+import type { default as _UpdateParentConversationEp } from '../src/api/updateParentConversation';
 import type { default as _UpdateRegistrationEp } from '../src/api/updateRegistration';
 
 type _AddLearnerFileCfg = typeof _AddLearnerFileEp;
@@ -74,6 +78,11 @@ export type GetMoodleSetupStatusInputType = NonNullable<_GetMoodleSetupStatusCfg
 export type GetMoodleSetupStatusOutputType = Awaited<ReturnType<_GetMoodleSetupStatusCfg['execute']>>;
 export const getMoodleSetupStatus = createCaller<GetMoodleSetupStatusInputType, GetMoodleSetupStatusOutputType>('getMoodleSetupStatus');
 
+type _GetParentInboxCfg = typeof _GetParentInboxEp;
+export type GetParentInboxInputType = NonNullable<_GetParentInboxCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetParentInboxCfg['execute']>[0]['input'];
+export type GetParentInboxOutputType = Awaited<ReturnType<_GetParentInboxCfg['execute']>>;
+export const getParentInbox = createCaller<GetParentInboxInputType, GetParentInboxOutputType>('getParentInbox');
+
 type _GetStaffDataCfg = typeof _GetStaffDataEp;
 export type GetStaffDataInputType = NonNullable<_GetStaffDataCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetStaffDataCfg['execute']>[0]['input'];
 export type GetStaffDataOutputType = Awaited<ReturnType<_GetStaffDataCfg['execute']>>;
@@ -93,6 +102,11 @@ type _RecordStaffAccessCfg = typeof _RecordStaffAccessEp;
 export type RecordStaffAccessInputType = NonNullable<_RecordStaffAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RecordStaffAccessCfg['execute']>[0]['input'];
 export type RecordStaffAccessOutputType = Awaited<ReturnType<_RecordStaffAccessCfg['execute']>>;
 export const recordStaffAccess = createCaller<RecordStaffAccessInputType, RecordStaffAccessOutputType>('recordStaffAccess');
+
+type _ReplyToParentConversationCfg = typeof _ReplyToParentConversationEp;
+export type ReplyToParentConversationInputType = NonNullable<_ReplyToParentConversationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ReplyToParentConversationCfg['execute']>[0]['input'];
+export type ReplyToParentConversationOutputType = Awaited<ReturnType<_ReplyToParentConversationCfg['execute']>>;
+export const replyToParentConversation = createCaller<ReplyToParentConversationInputType, ReplyToParentConversationOutputType>('replyToParentConversation');
 
 type _RevokeEnrollmentAccessCfg = typeof _RevokeEnrollmentAccessEp;
 export type RevokeEnrollmentAccessInputType = NonNullable<_RevokeEnrollmentAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RevokeEnrollmentAccessCfg['execute']>[0]['input'];
@@ -134,6 +148,11 @@ export type SendCommunicationInputType = NonNullable<_SendCommunicationCfg['inpu
 export type SendCommunicationOutputType = Awaited<ReturnType<_SendCommunicationCfg['execute']>>;
 export const sendCommunication = createCaller<SendCommunicationInputType, SendCommunicationOutputType>('sendCommunication');
 
+type _SyncAgreementFilesCfg = typeof _SyncAgreementFilesEp;
+export type SyncAgreementFilesInputType = NonNullable<_SyncAgreementFilesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SyncAgreementFilesCfg['execute']>[0]['input'];
+export type SyncAgreementFilesOutputType = Awaited<ReturnType<_SyncAgreementFilesCfg['execute']>>;
+export const syncAgreementFiles = createCaller<SyncAgreementFilesInputType, SyncAgreementFilesOutputType>('syncAgreementFiles');
+
 type _SyncMoodleRosterCfg = typeof _SyncMoodleRosterEp;
 export type SyncMoodleRosterInputType = NonNullable<_SyncMoodleRosterCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SyncMoodleRosterCfg['execute']>[0]['input'];
 export type SyncMoodleRosterOutputType = Awaited<ReturnType<_SyncMoodleRosterCfg['execute']>>;
@@ -154,6 +173,11 @@ export type UpdateLmsStatusInputType = NonNullable<_UpdateLmsStatusCfg['inputSch
 export type UpdateLmsStatusOutputType = Awaited<ReturnType<_UpdateLmsStatusCfg['execute']>>;
 export const updateLmsStatus = createCaller<UpdateLmsStatusInputType, UpdateLmsStatusOutputType>('updateLmsStatus');
 
+type _UpdateParentConversationCfg = typeof _UpdateParentConversationEp;
+export type UpdateParentConversationInputType = NonNullable<_UpdateParentConversationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateParentConversationCfg['execute']>[0]['input'];
+export type UpdateParentConversationOutputType = Awaited<ReturnType<_UpdateParentConversationCfg['execute']>>;
+export const updateParentConversation = createCaller<UpdateParentConversationInputType, UpdateParentConversationOutputType>('updateParentConversation');
+
 type _UpdateRegistrationCfg = typeof _UpdateRegistrationEp;
 export type UpdateRegistrationInputType = NonNullable<_UpdateRegistrationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateRegistrationCfg['execute']>[0]['input'];
 export type UpdateRegistrationOutputType = Awaited<ReturnType<_UpdateRegistrationCfg['execute']>>;
@@ -170,10 +194,12 @@ export const api = {
   getEmailTemplate,
   getEnrollmentAccess,
   getMoodleSetupStatus,
+  getParentInbox,
   getStaffData,
   getStaffRoles,
   importCsv,
   recordStaffAccess,
+  replyToParentConversation,
   revokeEnrollmentAccess,
   saveAttendance,
   saveCommunicationTemplate,
@@ -182,9 +208,11 @@ export const api = {
   saveEnrollmentAccess,
   saveStaffRole,
   sendCommunication,
+  syncAgreementFiles,
   syncMoodleRoster,
   testEmailTemplate,
   updateLearner,
   updateLmsStatus,
+  updateParentConversation,
   updateRegistration,
 };

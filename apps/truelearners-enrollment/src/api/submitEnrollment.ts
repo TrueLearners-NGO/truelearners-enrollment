@@ -4,6 +4,8 @@ import { zite } from 'zitejs/db';
 import { Email } from 'zitejs/email';
 import { ZitePdf } from 'zitejs/pdf';
 import { agreementIntro, agreementSections } from '../lib/agreementContent';
+import { reportIssue } from '../lib/issueReporter';
+import { syncAgreement } from '../lib/onedriveAgreements';
 
 const signatureSchema = z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/).max(1_000_000);
 const learnerSchema = z.object({ id: z.string().min(1).max(80), firstName: z.string(), lastName: z.string(), grade: z.string(), courseId: z.string(), email: z.string().email(), studentSignature: signatureSchema });
@@ -146,11 +148,21 @@ export default createEndpoint({
     const enrollment = await zite.enrollments.create({ record: { guardianName: data.guardianName.trim(), familyEmail: data.familyEmail.toLowerCase(), phone: data.phone || null, emergencyContactName: data.emergencyContactName || null, emergencyContactPhone: data.emergencyContactPhone || null, agreementSigned: true, submissionId: data.submissionId, status: 'New', source: 'Form', confirmationEmailSent: false, familyAccount: accountId || null, staffNotes: null } });
     const learners = await zite.learners.bulkCreate({ records: checked.map(({ learner, course, enrollmentKey }, index) => ({ learnerName: `${learner.firstName.trim()} ${learner.lastName.trim()}`, firstName: learner.firstName.trim(), lastName: learner.lastName.trim(), learnerEmail: learner.email.trim().toLowerCase(), dateOfBirth: null, gender: null, age: null, grade: learner.grade, course: course.id, eligibilityResult: 'Eligible', enrollmentCode: enrollmentKey, inLms: false, enrollment: enrollment.id, studentFiles: [agreementPdfs[index]] })) });
     const agreementPdfUrls = agreementPdfs.map(file => file.url);
+    for (let index = 0; index < learners.records.length; index++) {
+      const learner = learners.records[index];
+      try {
+        const copied = await syncAgreement(learner, checked[index].course.courseName ?? 'Course');
+        await zite.learners.update({ id: learner.id, record: { agreementOneDriveLink: copied.url, agreementSyncedAt: new Date().toISOString() } });
+      } catch (error) {
+        await reportIssue('Signed agreement could not be copied to OneDrive', 'OneDrive sync', `${learner.learnerName ?? learner.id}: ${error instanceof Error ? error.message : 'OneDrive copy failed.'}`, learner.id);
+      }
+    }
     const moodleResults: Array<{ username: string; password?: string; enrolled: boolean; created: boolean; userId?: number }> = [];
     const token = process.env.ZITE_MOODLE_REST_TOKEN;
     for (const entry of checked) {
       const courseId = Number(entry.course.moodleCourseId);
       if (!token || !Number.isInteger(courseId) || courseId <= 0) {
+        await reportIssue('Moodle enrollment fell back to a course key', 'Moodle fallback', `${entry.learner.firstName} ${entry.learner.lastName} · ${entry.course.courseName ?? 'Course'} · ${!token ? 'Moodle service is not configured.' : 'No numeric Moodle course ID is configured.'}`, learners.records[checked.indexOf(entry)]?.id);
         moodleResults.push({ username: entry.learner.email.toLowerCase(), enrolled: false, created: false });
         continue;
       }
@@ -159,6 +171,7 @@ export default createEndpoint({
         moodleResults.push(result);
       } catch (error) {
         console.error(`Moodle provisioning failed for course ${entry.course.courseName}`, error);
+        await reportIssue('Moodle account or course setup failed', 'Moodle error', `${entry.learner.firstName} ${entry.learner.lastName} · ${entry.course.courseName ?? 'Course'} · ${error instanceof Error ? error.message : 'Moodle provisioning failed.'}`, learners.records[checked.indexOf(entry)]?.id);
         moodleResults.push({ username: entry.learner.email.toLowerCase(), enrolled: false, created: false });
       }
     }
@@ -174,7 +187,7 @@ export default createEndpoint({
     const resultLearners = learners.records.map((record, index) => ({ id: record.id, name: record.learnerName ?? '', grade: record.grade ?? '', courseName: checked[index].course.courseName ?? '', enrollmentCode: checked[index].enrollmentKey, moodleEnrolled: moodleResults[index]?.enrolled ?? false, agreementPdfUrl: agreementPdfUrls[index] }));
     const appSummary = resultLearners.map(learner => `${learner.name} · ${learner.grade} · ${learner.courseName}`).join('\n');
     try { await Email.send({ to: 'admin@truelearners.org', subject: 'New TrueLearners application received', body: [{ type: 'text', content: `A new family application was received for ${data.guardianName.trim()}.\n\n${appSummary}` }], layout: 'plain' }); }
-    catch (error) { console.error('Admin application notification failed', error); }
+    catch (error) { console.error('Admin application notification failed', error); await reportIssue('Admin enrollment notification email failed', 'Email failure', error instanceof Error ? error.message : 'Admin notification email failed.'); }
     try {
       const staffUsers = await zite.staffAccess.findAll({ limit: 2000 });
       for (const course of new Set(checked.map(entry => entry.course))) {
@@ -182,7 +195,7 @@ export default createEndpoint({
         const assigned = resultLearners.filter(learner => learner.courseName === course.courseName).map(learner => `${learner.name} · ${learner.grade}`).join('\n');
         if (teacherEmails.length && assigned) await Email.send({ to: teacherEmails, subject: `New students assigned to ${course.courseName}`, body: [{ type: 'text', content: `New learners have been assigned to your course:\n\n${assigned}` }], layout: 'plain' });
       }
-    } catch (error) { console.error('Teacher application notification failed', error); }
+    } catch (error) { console.error('Teacher application notification failed', error); await reportIssue('Teacher enrollment notification email failed', 'Email failure', error instanceof Error ? error.message : 'Teacher notification email failed.'); }
     const list = resultLearners.map((learner, index) => {
       const moodle = moodleResults[index];
       const account = moodle?.created
@@ -209,7 +222,7 @@ export default createEndpoint({
       await Email.send({ to: data.familyEmail.toLowerCase(), cc: [SUPPORT], subject, logo: { url: LOGO, width: 140, height: 100 }, body: [{ type: 'text', content: withLearnerDetails }, { type: 'button', label: 'Go to the main website', href: 'https://truelearners.org', alignment: 'center' }, { type: 'text', content: instructions }] });
       emailSent = true;
       await zite.enrollments.update({ id: enrollment.id, record: { confirmationEmailSent: true } });
-    } catch (error) { console.error('Enrollment confirmation email failed', error); }
+    } catch (error) { console.error('Enrollment confirmation email failed', error); await reportIssue('Family enrollment confirmation email failed', 'Email failure', `${data.familyEmail.toLowerCase()} · ${error instanceof Error ? error.message : 'Family confirmation email failed.'}`); }
     return { enrollmentId: enrollment.id, learners: resultLearners, emailSent };
   },
 });

@@ -1,0 +1,19 @@
+{
+  "id": "p5fpga8xkj",
+  "accessMode": "external",
+  "authentication": {
+    "signup": "disabled",
+    "authenticationMethods": {
+      "emailSignIn": true,
+      "googleSignIn": true,
+      "sso": false
+    }
+  },
+  "envVars": {
+    "ZITE_MOODLE_REST_TOKEN": {
+      "description": "Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps."
+    }
+  },
+  "brandKitId": "bk_2MkuSJRkQ4",
+  "brandKitThemeHash": "1w9xw3o"
+}

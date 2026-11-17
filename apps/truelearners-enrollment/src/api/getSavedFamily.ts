@@ -19,7 +19,7 @@ export default createEndpoint({
     const familyAccount = context.user?.id;
     if (!familyAccount) return { family: null };
     const records = await zite.enrollments.findAll({ filters: { familyAccount }, sort: [{ field: 'submittedAt', direction: 'desc' }], limit: 10 });
-    const latest = records.records.find(row => row.status !== 'Cancelled');
+    const latest = records.records.find(row => row.status !== 'Cancelled') ?? (await zite.enrollments.findAll({ sort: [{ field: 'submittedAt', direction: 'desc' }], limit: 2000 })).records.find(row => row.status !== 'Cancelled' && row.familyEmail?.trim().toLowerCase() === context.user.email.trim().toLowerCase());
     if (!latest) return { family: null };
     const learners = await zite.learners.findAll({ filters: { enrollment: latest.id }, limit: 100 });
     const names = new Set<string>();
