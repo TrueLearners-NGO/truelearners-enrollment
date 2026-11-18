@@ -15,5 +15,8 @@
     }
   },
   "brandKitId": "bk_2MkuSJRkQ4",
-  "brandKitThemeHash": "1w9xw3o"
+  "brandKitThemeHash": "1w9xw3o",
+  "pwaSettings": {
+    "enabled": true
+  }
 }
