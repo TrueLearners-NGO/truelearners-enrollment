@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -8,6 +8,14 @@
   :root {
     /* Theme variables */
     --shadow-rgb: 0 0 0;
+    --font-body: "Inter", system-ui, sans-serif;
+    --color-ink: 22 54% 7%;
+    --color-parchment: 45 54% 90%;
+    --color-clay: 17 86% 38%;
+    --color-saffron: 45 87% 61%;
+    --loader-fire: 16 100% 50%;
+    --loader-maroon: 0 100% 27%;
+    --loader-orange: 39 100% 50%;
 
     /* Auto-restored theme variables */
     --shadow-x: 0px;
@@ -136,3 +144,12 @@ h1, h2, h3 { font-family: 'Fredoka', 'Nunito', sans-serif; }
 @media (prefers-reduced-motion: reduce) { .btn-playful, .course-choice { transition: none; } .btn-playful:active { transform: none; } }
 .success-icon { display: flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; border-radius: 50%; background: hsl(var(--accent)); color: hsl(var(--secondary)); }
 .next-steps { border-radius: 1rem; background: hsl(var(--muted) / .7); padding: 1rem; }
+.tc-pill-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; border: 1.5px solid hsl(var(--color-ink)); border-radius: 999px; background: hsl(var(--color-ink)); color: hsl(var(--color-parchment)); font-family: var(--font-body, "Inter", system-ui, sans-serif); font-size: 1rem; font-weight: 600; letter-spacing: -.005em; line-height: 1; white-space: nowrap; cursor: pointer; transition: background 180ms cubic-bezier(.22,.61,.36,1), border-color 180ms cubic-bezier(.22,.61,.36,1), transform 140ms cubic-bezier(.22,.61,.36,1); }
+.tc-pill-btn:hover { background: hsl(var(--color-clay)); border-color: hsl(var(--color-clay)); }
+.tc-pill-btn:active { transform: translateY(1px); }
+.tc-pill-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--color-saffron)); }
+.tc-pill-btn__icon { display: block; width: 18px; height: 18px; fill: currentColor; transition: transform 180ms cubic-bezier(.22,.61,.36,1); }
+.tc-pill-btn:hover .tc-pill-btn__icon { transform: translate(2px,-2px); }
+.loader { width: 84px; aspect-ratio: 1; background: linear-gradient(hsl(var(--loader-fire)) 0 0) left/50% 100% no-repeat, conic-gradient(from -90deg at 32px 9.47px, hsl(var(--color-parchment)) 135deg, hsl(var(--loader-maroon)) 0 270deg, hsl(var(--loader-orange)) 0); background-blend-mode: multiply; -webkit-mask: linear-gradient(to bottom right, #0000 8px, #000 0 52px, #0000 0), conic-gradient(from -90deg at right 6px bottom 6px, #000 90deg, #0000 0); mask: linear-gradient(to bottom right, #0000 8px, #000 0 52px, #0000 0), conic-gradient(from -90deg at right 6px bottom 6px, #000 90deg, #0000 0); background-size: 50% 50%; -webkit-mask-size: 50% 50%; mask-size: 50% 50%; -webkit-mask-composite: source-in; mask-composite: intersect; animation: l9 1.8s infinite cubic-bezier(.5,.2,.5,1); box-shadow: 0 0 15px hsl(var(--loader-fire) / .6); transform: perspective(1000px) rotateY(15deg); }
+@keyframes l9 { 0% { background-position: 0% 0%, 0 0; transform: perspective(1000px) rotateY(15deg) scale(1); box-shadow: 0 0 15px hsl(var(--loader-fire) / .6); } 25% { background-position: 100% 0%, 0 0; } 50% { background-position: 100% 100%, 0 0; transform: perspective(1000px) rotateY(15deg) scale(1.08); box-shadow: 0 0 25px hsl(var(--loader-fire) / .8); } 75% { background-position: 0% 100%, 0 0; } 100% { background-position: 0% 0%, 0 0; transform: perspective(1000px) rotateY(15deg) scale(1); box-shadow: 0 0 15px hsl(var(--loader-fire) / .6); } }
+@media (prefers-reduced-motion: reduce) { .tc-pill-btn, .tc-pill-btn__icon { transition: none; } .tc-pill-btn:active { transform: none; } .loader { animation: none; } }

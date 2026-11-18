@@ -18,7 +18,7 @@ import type { Course } from '../lib/courses';
 const LOGO = 'https://images.fillout.com/orgid-920512/flowpublicid-account/widgetid-branding-kit-logo/wE6QJUzte8wxyAstA3cpBY/logo-primary.png';
 type Step = 'family' | 'student' | 'agreement' | 'addMore' | 'courses' | 'rules' | 'review';
 type Draft = { guardianName: string; guardianRelationship: string; familyEmail: string; phone: string; learners: LearnerDraft[]; activeIndex: number; step: Step; rulesAccepted: boolean; rulesReachedEnd: boolean };
-type Props = { onCompleted: () => void; onCancel?: () => void };
+type Props = { onCompleted: () => void; onCancel?: () => void; sessionToken?: string; familyEmail?: string };
 const freshId = () => globalThis.crypto?.randomUUID?.() ?? `tl-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const newLearner = (): LearnerDraft => ({ id: freshId(), firstName: '', lastName: '', email: '', grade: '', courseId: '', studentSignature: '', guardianSignature: '', agreementAccepted: false, agreementReachedEnd: false, signingSessionToken: '' });
 const familySchema = z.object({ guardianName: z.string().trim().min(2, 'Enter the parent or guardian’s full name.'), guardianRelationship: z.string().trim().min(2, 'Enter your relationship to the student(s).'), phone: z.string().trim().max(40) });
@@ -32,13 +32,14 @@ function readDraft(key: string, email: string): Draft {
   return { guardianName: '', guardianRelationship: '', familyEmail: email, phone: '', learners: [newLearner()], activeIndex: 0, step: 'family', rulesAccepted: false, rulesReachedEnd: false };
 }
 
-export function EnrollmentFlow({ onCompleted, onCancel }: Props) {
+export function EnrollmentFlow({ onCompleted, onCancel, sessionToken, familyEmail = '' }: Props) {
   const { user } = useAuth();
   const idempotencyKey = useRef(freshId());
-  const key = user ? storageKey(user.id) : '';
-  const [draft, setDraft] = useState(() => readDraft(key, user?.email ?? ''));
+  const key = user ? storageKey(user.id) : sessionToken ? storageKey(familyEmail) : '';
+  const [draft, setDraft] = useState(() => readDraft(key, user?.email ?? familyEmail));
   const [courses, setCourses] = useState<Course[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  const [loadingFamily, setLoadingFamily] = useState(true);
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -51,18 +52,21 @@ export function EnrollmentFlow({ onCompleted, onCancel }: Props) {
   useEffect(() => { getCourses({}).then((result: GetCoursesOutputType) => setCourses(result.courses as Course[])).catch(() => setError('We couldn’t load course options. Please refresh and try again.')).finally(() => setLoadingCourses(false)); }, []);
   useEffect(() => { if (key) localStorage.setItem(key, JSON.stringify(draft)); }, [key, draft]);
   useEffect(() => {
-    if (!user || profileLoaded.current) return;
+    if ((!user && !sessionToken) || profileLoaded.current) {
+      if (!user && !sessionToken) setLoadingFamily(false);
+      return;
+    }
     profileLoaded.current = true;
-    getSavedFamily({}).then(({ family }) => {
+    getSavedFamily({ sessionToken: sessionToken || undefined }).then(({ family }) => {
       if (!family) return;
       setDraft(current => {
         if (current.guardianName || current.learners.some(row => row.firstName || row.lastName)) return current;
         const existing = family.learners.map(row => ({ ...newLearner(), id: row.id, recordId: row.id, firstName: row.firstName, lastName: row.lastName, email: row.email, grade: row.grade, agreementOnFile: row.agreementOnFile }));
-        return { ...current, guardianName: family.guardianName, familyEmail: user.email, phone: family.phone, learners: existing.length ? existing : current.learners };
+        return { ...current, guardianName: family.guardianName, familyEmail: user?.email ?? familyEmail, phone: family.phone, learners: existing.length ? existing : current.learners };
       });
       toast.success('Welcome back — we loaded your family details and updated student grades for this year.');
-    }).catch(() => {});
-  }, [user]);
+    }).catch(() => {}).finally(() => setLoadingFamily(false));
+  }, [user, sessionToken, familyEmail]);
 
   const setStep = (step: Step) => setDraft(current => ({ ...current, step }));
   const updateLearner = (index: number, next: LearnerDraft) => setDraft(current => {
@@ -94,6 +98,7 @@ export function EnrollmentFlow({ onCompleted, onCancel }: Props) {
     setBusy(true);
     try {
       await submitEnrollment({
+        sessionToken: sessionToken || undefined,
         submissionId: idempotencyKey.current,
         guardianName: draft.guardianName.trim(), guardianRelationship: draft.guardianRelationship.trim(),
         familyEmail: user?.email ?? draft.familyEmail, phone: draft.phone.trim() || undefined,
@@ -115,7 +120,8 @@ export function EnrollmentFlow({ onCompleted, onCancel }: Props) {
 
   const progress = draft.step === 'family' ? 1 : ['student', 'agreement', 'addMore'].includes(draft.step) ? 2 : draft.step === 'courses' ? 3 : draft.step === 'rules' ? 4 : 5;
   const selectedLearners = draft.learners.map(item => ({ ...item }));
-  if (!user) return <div className="grid min-h-screen place-items-center p-6 text-center">Please sign in to start a family registration.</div>;
+  if (!user && !sessionToken) return <div className="grid min-h-screen place-items-center p-6 text-center">Please sign in to start a family registration.</div>;
+  if (loadingCourses || loadingFamily) return <EnrollmentLoading/>;
 
   return <div className="min-h-screen bg-background text-foreground"><Toaster/><header className="brand-header"><div className="container mx-auto flex items-center justify-between gap-4 px-4 py-3 sm:px-6"><img src={LOGO} alt="TrueLearners" className="brand-logo"/><div className="flex items-center gap-3"><span className="hidden items-center gap-2 text-sm font-medium text-foreground sm:flex"><Heart className="h-4 w-4 text-primary"/>A joyful start to learning</span>{onCancel && <Button variant="ghost" size="sm" onClick={onCancel}><X className="mr-1 h-4 w-4"/>Dashboard</Button>}<Button variant="ghost" size="sm" onClick={() => void logout()}>Sign out</Button></div></div></header>
     <main className="container mx-auto max-w-3xl px-4 pb-12 pt-7 sm:px-6 sm:pt-10">
@@ -142,4 +148,5 @@ function FamilyStep({ draft, setDraft, showErrors, validation, onNext }: { draft
 function Field({ id, label, value, error, onChange }: { id: string; label: string; value: string; error: string; onChange: (value: string) => void }) { return <div><Label htmlFor={id}>{label} <span aria-hidden="true">*</span></Label><Input id={id} value={value} onChange={event => onChange(event.target.value)} aria-invalid={Boolean(error) || undefined}/>{error && <p className="field-error">{error}</p>}</div>; }
 function Progress({ step }: { step: number }) { const labels = ['Family', 'Student & agreement', 'Add students', 'Courses', 'Rules', 'Review']; return <div className="mb-7 rounded-2xl bg-card px-5 py-4 shadow-sm"><div className="mb-3 flex justify-between gap-2 text-[10px] font-semibold text-muted-foreground sm:text-sm">{labels.map((label, index) => <span key={label} aria-current={index + 1 === step ? 'step' : undefined} className={index + 1 <= step ? 'text-primary' : ''}>{index + 1}. {label}</span>)}</div><div role="progressbar" aria-label={`Step ${step} of 6`} aria-valuemin={1} aria-valuemax={6} aria-valuenow={step} className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${step / 6 * 100}%` }}/></div></div>; }
 function ReviewStep({ draft, courses, busy, onEdit, onSubmit }: { draft: Draft; courses: Course[]; busy: boolean; onEdit: (step: Step) => void; onSubmit: () => void }) { return <section className="form-panel"><div className="mb-5"><h2 className="text-2xl font-bold">Review your registration</h2><p className="mt-1 text-sm text-muted-foreground">Each signed agreement is stored once on that student’s record.</p></div><div className="summary-card"><div><p className="font-semibold">{draft.guardianName}</p><p className="text-sm text-muted-foreground">{draft.guardianRelationship} · {draft.familyEmail}{draft.phone && ` · ${draft.phone}`}</p></div><Button type="button" variant="ghost" onClick={() => onEdit('family')}>Edit</Button></div><div className="space-y-3">{draft.learners.map(item => { const course = courses.find(row => row.id === item.courseId); return <div key={item.id} className="summary-card"><div><p className="font-semibold">{item.firstName} {item.lastName} · {item.grade}</p><p className="text-sm text-muted-foreground">{course?.courseName ?? 'Course not selected'}</p><p className="mt-1 text-xs font-semibold text-secondary">{item.agreementOnFile ? 'Existing signed agreement on file' : 'Student and guardian agreement signed'}</p></div><Button type="button" variant="ghost" onClick={() => onEdit('courses')}>Edit</Button></div>; })}</div><p className="mt-4 text-sm text-muted-foreground">By completing registration, you confirm the rules and regulations have been accepted.</p><div className="mt-6 flex flex-col-reverse justify-between gap-3 sm:flex-row"><Button type="button" variant="ghost" onClick={() => onEdit('rules')}><ArrowLeft className="mr-2 h-4 w-4"/>Back to rules</Button><Button type="button" className="btn-playful" disabled={busy} onClick={onSubmit}>{busy ? <><LoaderCircle className="mr-2 h-4 w-4 animate-spin"/>Enrolling…</> : <>Complete registration<ArrowRight className="ml-2 h-4 w-4"/></>}</Button></div></section>; }
+function EnrollmentLoading() { return <div className="grid min-h-screen place-items-center bg-background p-6 text-center"><div role="status" className="flex flex-col items-center gap-5"><div className="loader" aria-hidden="true"/><p className="font-semibold text-foreground">Preparing your family enrollment…</p><span className="sr-only">Loading courses and saved family details.</span></div></div>; }
 function gradeNumber(value: string) { return value === 'Kindergarten' ? 0 : Number(value.replace('Grade ', '')); }

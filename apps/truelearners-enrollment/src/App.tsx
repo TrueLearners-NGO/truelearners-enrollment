@@ -21,6 +21,7 @@ function FamilyApp() {
   const { user, isLoading } = useAuth();
   const [familyState, setFamilyState] = useState<'checking' | 'new' | 'family'>('checking');
   const [enrolling, setEnrolling] = useState(false);
+  const [enrollmentIdentity, setEnrollmentIdentity] = useState<{ sessionToken?: string; familyEmail: string } | null>(null);
   const [sessionToken, setSessionToken] = useState(() => localStorage.getItem('tl-parent-session') ?? '');
 
   useEffect(() => {
@@ -34,15 +35,21 @@ function FamilyApp() {
   }, [user, isLoading]);
 
   if (isLoading || (user && familyState === 'checking')) return <LoadingScreen/>;
-  if (user && (enrolling || familyState === 'new')) {
-    return <EnrollmentFlow onCompleted={() => { setEnrolling(false); setFamilyState('family'); }} onCancel={familyState === 'family' ? () => setEnrolling(false) : undefined}/>;
+  if ((enrolling && (Boolean(user) || Boolean(enrollmentIdentity?.sessionToken))) || (user && familyState === 'new')) {
+    return <EnrollmentFlow
+      sessionToken={enrollmentIdentity?.sessionToken}
+      familyEmail={user?.email ?? enrollmentIdentity?.familyEmail ?? ''}
+      onCompleted={() => { setEnrolling(false); setEnrollmentIdentity(null); setFamilyState('family'); }}
+      onCancel={familyState === 'family' ? () => { setEnrolling(false); setEnrollmentIdentity(null); } : undefined}
+    />;
   }
-  const startEnrollment = () => {
-    if (!user) {
-      toast.error('Sign in with Google or email first to connect this family to an account.');
+  const startEnrollment = (familyEmail: string, portalSessionToken: string) => {
+    if (!user && !portalSessionToken) {
+      toast.error('Your family portal session has expired. Please sign in again.');
       loginWithRedirect();
       return;
     }
+    setEnrollmentIdentity({ sessionToken: portalSessionToken || undefined, familyEmail: user?.email ?? familyEmail });
     setEnrolling(true);
   };
   return <FamilyDashboard key={`${user?.id ?? 'moodle'}-${sessionToken}`} onEnroll={startEnrollment}/>;

@@ -6,6 +6,7 @@ import { ZitePdf } from 'zitejs/pdf';
 import { agreementIntro, agreementSections } from '../lib/agreementContent';
 import { reportIssue } from '../lib/issueReporter';
 import { syncAgreement } from '../lib/onedriveAgreements';
+import { requirePortalIdentity } from '../lib/portalAccess';
 
 const signatureSchema = z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/).max(1_000_000);
 const learnerSchema = z.object({
@@ -16,6 +17,7 @@ const learnerSchema = z.object({
   signingSessionToken: z.string().regex(/^[a-f0-9]{64}$/).optional(),
 });
 const inputSchema = z.object({
+  sessionToken: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   submissionId: z.string().min(8), guardianName: z.string().trim().min(2).max(120),
   guardianRelationship: z.string().trim().min(2).max(100), familyEmail: z.string().email(),
   phone: z.string().max(40).optional(), agreementAccepted: z.boolean(),
@@ -80,18 +82,23 @@ function signedPdf(row?: { studentFiles?: Array<{ url: string; filename?: string
 
 export default createEndpoint({
   description: 'Enrolls students, reuses family and Moodle accounts, and saves one signed agreement per student',
-  authenticated: true,
+  authenticated: false,
   inputSchema,
   outputSchema,
   execute: async ({ input, context }) => {
     const data = inputSchema.parse(input);
     const user = context.user;
-    const familyEmail = user.email.trim().toLowerCase();
+    const portalFamily = data.sessionToken ? await requirePortalIdentity(user, data.sessionToken) : null;
+    if (!user && !portalFamily) throw new Error('Please sign in to start a family registration.');
+    const familyEmail = (portalFamily?.familyEmail ?? user!.email).trim().toLowerCase();
+    if (user && portalFamily && user.email.trim().toLowerCase() !== familyEmail) throw new Error('This portal session belongs to a different family account.');
     if (data.familyEmail.trim().toLowerCase() !== familyEmail) throw new Error('Use the verified email on your family portal account for this registration.');
+    const familyAccountId = user?.id ?? portalFamily?.enrollments.flatMap(row => ids(row.familyAccount)).find(Boolean);
     if (!data.agreementAccepted) throw new Error('Please confirm the guidelines and rules before enrolling.');
 
     const alreadySubmitted = await zite.enrollments.findOne({ filters: { submissionId: data.submissionId } });
     if (alreadySubmitted) {
+      if (alreadySubmitted.familyEmail?.trim().toLowerCase() !== familyEmail) throw new Error('This registration does not belong to the signed-in family.');
       const linked = await zite.learners.findAll({ filters: { enrollment: alreadySubmitted.id }, limit: 100 });
       const courseResult = await zite.courses.findAll({ limit: 100 });
       const courseNames = new Map(courseResult.records.map(course => [course.id, course.courseName ?? 'Course']));
@@ -102,8 +109,8 @@ export default createEndpoint({
       zite.courses.findAll({ limit: 2000 }), zite.learners.findAll({ limit: 2000 }), zite.enrollments.findAll({ limit: 2000 }),
     ]);
     const courses = new Map(courseResult.records.map(course => [course.id, course]));
-    const familyEnrollmentIds = new Set(allEnrollments.records.filter(row => row.familyEmail?.trim().toLowerCase() === familyEmail || ids(row.familyAccount).includes(user.id)).map(row => row.id));
-    const belongsToFamily = (row: typeof allLearners.records[number]) => ids(row.parentAccount).includes(user.id) || ids(row.enrollment).some(id => familyEnrollmentIds.has(id));
+    const familyEnrollmentIds = new Set(allEnrollments.records.filter(row => row.familyEmail?.trim().toLowerCase() === familyEmail || Boolean(familyAccountId && ids(row.familyAccount).includes(familyAccountId))).map(row => row.id));
+    const belongsToFamily = (row: typeof allLearners.records[number]) => Boolean(familyAccountId && ids(row.parentAccount).includes(familyAccountId)) || ids(row.enrollment).some(id => familyEnrollmentIds.has(id));
     const checked = data.learners.map(item => {
       const course = courses.get(item.courseId);
       const grade = item.grade.trim().toLowerCase() === 'kindergarten' ? 0 : Number(item.grade.replace(/^Grade\s*/i, ''));
@@ -135,7 +142,7 @@ export default createEndpoint({
     const enrollment = await zite.enrollments.create({ record: {
       guardianName: data.guardianName, familyEmail, phone: data.phone || null, emergencyContactName: null, emergencyContactPhone: null,
       agreementSigned: true, submissionId: data.submissionId, status: 'Enrolled', source: 'Form', confirmationEmailSent: false,
-      familyAccount: user.id, staffNotes: null,
+      familyAccount: familyAccountId ?? null, staffNotes: null,
     } });
     const learnerRecords: Array<typeof allLearners.records[number]> = [];
     const agreementFiles: Array<{ url: string; filename: string }> = [];
@@ -151,7 +158,7 @@ export default createEndpoint({
         learnerName: `${entry.input.firstName} ${entry.input.lastName}`.trim(), firstName: entry.input.firstName, lastName: entry.input.lastName,
         learnerEmail: entry.input.email.trim().toLowerCase(), grade: entry.input.grade,
         course: [...new Set([...currentCourses, entry.course.id])], enrollment: [...new Set([...currentEnrollments, enrollment.id])],
-        parentAccount: user.id, enrollmentCode: entry.enrollmentKey, eligibilityResult: 'Eligible',
+        parentAccount: familyAccountId ?? null, enrollmentCode: entry.enrollmentKey, eligibilityResult: 'Eligible',
         agreementSignedAt: row?.agreementSignedAt ?? signedAt,
         ...(agreement?.url && !files.some(file => file.url === agreement.url) ? { studentFiles: [...files, agreement] } : {}),
       };
@@ -164,7 +171,7 @@ export default createEndpoint({
         row = await zite.learners.create({ record: {
           learnerName: patch.learnerName, firstName: patch.firstName, lastName: patch.lastName, learnerEmail: patch.learnerEmail,
           dateOfBirth: null, gender: null, age: null, grade: patch.grade, course: patch.course, eligibilityResult: patch.eligibilityResult,
-          enrollmentCode: patch.enrollmentCode, inLms: false, enrollment: patch.enrollment, parentAccount: user.id,
+          enrollmentCode: patch.enrollmentCode, inLms: false, enrollment: patch.enrollment, parentAccount: familyAccountId ?? null,
           studentFiles: agreement?.url ? [agreement] : [], agreementSignedAt: signedAt,
         } });
       }
@@ -219,7 +226,7 @@ export default createEndpoint({
     await zite.auditLogs.bulkCreate({ records: learnerRecords.map((row, index) => ({
       action: checked[index].existing ? 'Student re-enrolled by family' : 'Student registration received', category: 'Student', entityType: 'Learner', entityId: row.id,
       details: `${row.learnerName ?? ''} · ${row.grade ?? ''} · ${checked[index].courseName} · Moodle ${moodleResults[index]?.enrolled ? 'enrolled' : 'fallback key required'}`,
-      actor: user.id, actorEmail: familyEmail,
+      actor: familyAccountId ?? null, actorEmail: familyEmail,
     })) });
 
     const resultLearners = learnerRecords.map((row, index) => ({
