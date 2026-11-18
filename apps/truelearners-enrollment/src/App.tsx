@@ -15,18 +15,9 @@ export default function App() {
 
 function FamilyApp() {
   const { user, isLoading } = useAuth();
-  const shouldStartSignIn = new URLSearchParams(window.location.search).get('startSignIn') === '1';
   const [familyState, setFamilyState] = useState<'checking' | 'new' | 'family'>('checking');
   const [enrolling, setEnrolling] = useState(false);
   const [sessionToken, setSessionToken] = useState(() => localStorage.getItem('tl-parent-session') ?? '');
-
-  useEffect(() => {
-    if (!shouldStartSignIn || isLoading) return;
-    const cleanUrl = new URL(window.location.href);
-    cleanUrl.searchParams.delete('startSignIn');
-    window.history.replaceState({}, '', cleanUrl);
-    if (!user) loginWithRedirect();
-  }, [shouldStartSignIn, isLoading, user]);
 
   useEffect(() => {
     if (isLoading) return;

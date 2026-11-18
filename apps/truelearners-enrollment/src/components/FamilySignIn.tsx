@@ -19,15 +19,8 @@ export default function FamilySignIn({ error, onMoodle, onClear }: { error: stri
   const [localError, setLocalError] = useState('');
   const startAccountSignIn = () => {
     onClear(); setLocalError('');
-    if (window.self !== window.top) {
-      const url = new URL(window.location.href);
-      for (const key of [...url.searchParams.keys()]) if (key.startsWith('fillout-embed-')) url.searchParams.delete(key);
-      url.searchParams.set('startSignIn', '1');
-      const opened = window.open(url.toString(), '_blank');
-      if (!opened) { setLocalError('Allow pop-ups for student.truelearners.org, then choose sign-in again.'); return; }
-      opened.opener = null;
-      return;
-    }
+    // Keep the outer student.truelearners.org page and this iframe in place.
+    // Zite's auth screen runs inside the iframe and returns here after sign-in.
     loginWithRedirect();
   };
   const submitMoodle = async (event: React.FormEvent) => {
