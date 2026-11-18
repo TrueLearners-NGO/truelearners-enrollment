@@ -2,7 +2,7 @@
   "id": "p5fpga8xkj",
   "accessMode": "external",
   "authentication": {
-    "signup": "disabled",
+    "signup": "open",
     "authenticationMethods": {
       "emailSignIn": true,
       "googleSignIn": true,
