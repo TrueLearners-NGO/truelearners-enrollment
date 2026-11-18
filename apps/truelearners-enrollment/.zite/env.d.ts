@@ -5,6 +5,12 @@ declare namespace NodeJS {
   interface ProcessEnv {
     /** Public URL of the current app. */
     ZITE_APP_URL: string;
+    /** onedrive access token (onedrive) */
+    ZITE_ONEDRIVE_ACCESS_TOKEN: string;
+    /** jira access token (jira) */
+    ZITE_JIRA_ACCESS_TOKEN: string;
+    ZITE_JIRA_CLOUD_ID: string;
+    ZITE_JIRA_SITE_URL: string;
     /** Moodle web-service token used by the enrollment workflow to create student accounts and enroll them in configured courses. */
     ZITE_MOODLE_REST_TOKEN: string;
     [key: string]: string | undefined;
