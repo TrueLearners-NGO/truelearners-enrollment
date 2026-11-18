@@ -17,7 +17,19 @@ export default function FamilySignIn({ error, onMoodle, onClear }: { error: stri
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState('');
-  const startAccountSignIn = () => { onClear(); setLocalError(''); loginWithRedirect(); };
+  const startAccountSignIn = () => {
+    onClear(); setLocalError('');
+    if (window.self !== window.top) {
+      const url = new URL(window.location.href);
+      for (const key of [...url.searchParams.keys()]) if (key.startsWith('fillout-embed-')) url.searchParams.delete(key);
+      url.searchParams.set('startSignIn', '1');
+      const opened = window.open(url.toString(), '_blank');
+      if (!opened) { setLocalError('Allow pop-ups for student.truelearners.org, then choose sign-in again.'); return; }
+      opened.opener = null;
+      return;
+    }
+    loginWithRedirect();
+  };
   const submitMoodle = async (event: React.FormEvent) => {
     event.preventDefault(); setLocalError(''); setBusy(true);
     try { const result = await signInWithMoodle({ username: username.trim(), password }); onMoodle(result.sessionToken); }
