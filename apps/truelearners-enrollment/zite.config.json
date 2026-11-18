@@ -24,5 +24,8 @@
   "seoSettings": {
     "title": "TrueLearners Family Portal",
     "description": "Create a family account, enroll students, and manage learning with TrueLearners."
+  },
+  "pwaSettings": {
+    "enabled": true
   }
 }
