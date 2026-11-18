@@ -6,9 +6,13 @@ import { toast } from 'sonner';
 import { EnrollmentFlow } from './components/EnrollmentFlow';
 import FamilyDashboard from './components/FamilyDashboard';
 import { RemoteAgreementPage } from './components/RemoteAgreementPage';
+import FamilyAuthRelay from './components/FamilyAuthRelay';
 
 export default function App() {
-  const agreementToken = new URLSearchParams(window.location.search).get('agreementToken');
+  const params = new URLSearchParams(window.location.search);
+  const relayNonce = params.get('familyAuthRelay');
+  if (relayNonce) return <FamilyAuthRelay/>;
+  const agreementToken = params.get('agreementToken');
   if (agreementToken) return <RemoteAgreementPage token={agreementToken}/>;
   return <FamilyApp/>;
 }

@@ -3,6 +3,7 @@
 import { createCaller } from 'zitejs/caller';
 
 import type { default as _CreateAgreementSessionEp } from '../src/api/createAgreementSession';
+import type { default as _CreateFamilyPortalSessionEp } from '../src/api/createFamilyPortalSession';
 import type { default as _GetAgreementSessionEp } from '../src/api/getAgreementSession';
 import type { default as _GetCoursesEp } from '../src/api/getCourses';
 import type { default as _GetFamilyDataEp } from '../src/api/getFamilyData';
@@ -22,6 +23,11 @@ type _CreateAgreementSessionCfg = typeof _CreateAgreementSessionEp;
 export type CreateAgreementSessionInputType = NonNullable<_CreateAgreementSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateAgreementSessionCfg['execute']>[0]['input'];
 export type CreateAgreementSessionOutputType = Awaited<ReturnType<_CreateAgreementSessionCfg['execute']>>;
 export const createAgreementSession = createCaller<CreateAgreementSessionInputType, CreateAgreementSessionOutputType>('createAgreementSession');
+
+type _CreateFamilyPortalSessionCfg = typeof _CreateFamilyPortalSessionEp;
+export type CreateFamilyPortalSessionInputType = NonNullable<_CreateFamilyPortalSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateFamilyPortalSessionCfg['execute']>[0]['input'];
+export type CreateFamilyPortalSessionOutputType = Awaited<ReturnType<_CreateFamilyPortalSessionCfg['execute']>>;
+export const createFamilyPortalSession = createCaller<CreateFamilyPortalSessionInputType, CreateFamilyPortalSessionOutputType>('createFamilyPortalSession');
 
 type _GetAgreementSessionCfg = typeof _GetAgreementSessionEp;
 export type GetAgreementSessionInputType = NonNullable<_GetAgreementSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetAgreementSessionCfg['execute']>[0]['input'];
@@ -96,6 +102,7 @@ export const uploadStudentFile = createCaller<UploadStudentFileInputType, Upload
 
 export const api = {
   createAgreementSession,
+  createFamilyPortalSession,
   getAgreementSession,
   getCourses,
   getFamilyData,
