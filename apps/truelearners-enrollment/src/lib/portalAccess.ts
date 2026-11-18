@@ -43,8 +43,8 @@ export async function requireFamily(emailOrToken?: string, sessionToken?: string
   const enrollmentIds = new Set(enrollments.map(row => row.id));
   const learners = learnerResult.records.filter(row => {
     const linkedParents = ids(row.parentAccount);
-    if (linkedParents.length) return Boolean(accountId && linkedParents.includes(accountId));
-    return ids(row.enrollment).some(id => enrollmentIds.has(id)) || enrollments.some(enrollment => ids(enrollment.learners).includes(row.id));
+    const linkedToFamilyEnrollment = ids(row.enrollment).some(id => enrollmentIds.has(id)) || enrollments.some(enrollment => ids(enrollment.learners).includes(row.id));
+    return Boolean((accountId && linkedParents.includes(accountId)) || linkedToFamilyEnrollment);
   });
   if (!learners.length) throw new Error('No students are currently linked to this family. Start registration or contact support@truelearners.org.');
   const familyEmail = email || normalize(enrollments[0]?.familyEmail);
