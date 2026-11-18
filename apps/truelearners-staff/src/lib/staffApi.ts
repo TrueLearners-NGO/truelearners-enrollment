@@ -18,6 +18,7 @@ export const getEmailTemplate = (input: Input<typeof endpoints.getEmailTemplate>
 export const getEnrollmentAccess = (input: Input<typeof endpoints.getEnrollmentAccess>) => call(endpoints.getEnrollmentAccess, input);
 export const getMoodleSetupStatus = (input: Input<typeof endpoints.getMoodleSetupStatus>) => call(endpoints.getMoodleSetupStatus, input);
 export const getStaffData = (input: Input<typeof endpoints.getStaffData>) => call(endpoints.getStaffData, input);
+export const linkParentAccount = (input: Input<typeof endpoints.linkParentAccount>) => call(endpoints.linkParentAccount, input);
 export const getStaffRoles = (input: Input<typeof endpoints.getStaffRoles>) => call(endpoints.getStaffRoles, input);
 export const importCsv = (input: Input<typeof endpoints.importCsv>) => call(endpoints.importCsv, input);
 export const recordStaffAccess = (input: Input<typeof endpoints.recordStaffAccess>) => call(endpoints.recordStaffAccess, input);

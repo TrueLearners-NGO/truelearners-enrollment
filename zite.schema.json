@@ -683,6 +683,33 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "f9PkZKYnAw9",
+          "sdkName": "parentAccount",
+          "definition": {
+            "name": "Parent Account",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        },
+        {
+          "id": "fkY8KqLCtuN",
+          "sdkName": "agreementSignedAt",
+          "definition": {
+            "name": "Agreement Signed At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
         }
       ]
     },

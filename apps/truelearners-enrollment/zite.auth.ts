@@ -1,33 +1,29 @@
 import { ziteAuth } from 'zitejs/auth/server';
 import { zite } from 'zitejs/db';
 
-async function isFamilyAllowed(email: string) {
+async function isRevoked(email: string) {
   const normalized = email.trim().toLowerCase();
-  const access = await zite.enrollmentAccess.findOne({ filters: { familyEmail: normalized } });
-  if (access?.accessStatus === 'Revoked') return false;
-  if (access?.accessStatus === 'Active') return true;
-  const legacy = await zite.sql({
-    query: 'SELECT id FROM "Enrollments" WHERE LOWER("familyEmail") = $1 LIMIT 1',
-    params: [normalized],
-  });
-  return legacy.rows.length > 0;
+  if (!normalized) return true;
+  const { records } = await zite.enrollmentAccess.findAll({ limit: 2000 });
+  return records.some(row => row.accessStatus === 'Revoked' && row.familyEmail?.trim().toLowerCase() === normalized);
 }
 
 export default ziteAuth({
   hooks: {
     async beforeSignUp({ email }) {
-      return await isFamilyAllowed(email)
-        ? { allow: true }
-        : { deny: true, reason: 'Family sign-in is available only to families approved by TrueLearners staff.' };
+      return await isRevoked(email)
+        ? { deny: true, reason: 'This family email has been blocked by TrueLearners staff. Please contact support@truelearners.org.' }
+        : { allow: true };
     },
     async beforeSignIn({ email }) {
-      return await isFamilyAllowed(email)
-        ? { allow: true }
-        : { deny: true, reason: 'This email is not approved for family sign-in. Contact support@truelearners.org.' };
+      return await isRevoked(email)
+        ? { deny: true, reason: 'This family email has been blocked by TrueLearners staff. Please contact support@truelearners.org.' }
+        : { allow: true };
     },
     async verifySession({ user }) {
-      const allowed = await isFamilyAllowed(user.email);
-      return allowed ? { active: true, user: {} } : { active: false };
+      return await isRevoked(user.email)
+        ? { active: false }
+        : { active: true, user: {} };
     },
   },
 });

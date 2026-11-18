@@ -2,32 +2,52 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 
-const outputSchema = z.object({ family: z.object({ guardianName: z.string(), familyEmail: z.string(), phone: z.string(), learners: z.array(z.object({ firstName: z.string(), lastName: z.string(), email: z.string(), grade: z.string() })) }).nullable() });
+const outputSchema = z.object({ family: z.object({
+  guardianName: z.string(), familyEmail: z.string(), phone: z.string(),
+  learners: z.array(z.object({ id: z.string(), firstName: z.string(), lastName: z.string(), email: z.string(), grade: z.string(), agreementOnFile: z.boolean() })),
+}).nullable() });
 function nextGrade(value?: string) {
   const text = (value ?? '').trim().toLowerCase();
   if (text === 'kindergarten' || text === 'k') return 'Grade 1';
   const match = text.match(/^(?:grade\s*)?(\d{1,2})/);
-  if (!match) return '';
-  return `Grade ${Math.min(12, Number(match[1]) + 1)}`;
+  return match ? `Grade ${Math.min(12, Number(match[1]) + 1)}` : '';
 }
+const ids = (value?: string | string[]) => Array.isArray(value) ? value : value ? [value] : [];
 export default createEndpoint({
-  description: 'Loads a returning family profile for next year’s enrollment',
+  description: 'Loads the signed-in family profile and linked students for registration or returning visits',
   authenticated: true,
   inputSchema: z.object({}),
   outputSchema,
   execute: async ({ context }) => {
-    const familyAccount = context.user?.id;
-    if (!familyAccount) return { family: null };
-    const records = await zite.enrollments.findAll({ filters: { familyAccount }, sort: [{ field: 'submittedAt', direction: 'desc' }], limit: 10 });
-    const latest = records.records.find(row => row.status !== 'Cancelled') ?? (await zite.enrollments.findAll({ sort: [{ field: 'submittedAt', direction: 'desc' }], limit: 2000 })).records.find(row => row.status !== 'Cancelled' && row.familyEmail?.trim().toLowerCase() === context.user.email.trim().toLowerCase());
-    if (!latest) return { family: null };
-    const learners = await zite.learners.findAll({ filters: { enrollment: latest.id }, limit: 100 });
-    const names = new Set<string>();
-    const children = learners.records.filter(row => {
-      const key = `${row.firstName ?? ''}|${row.lastName ?? ''}`;
-      if (names.has(key)) return false;
-      names.add(key); return true;
-    }).map(row => ({ firstName: row.firstName ?? '', lastName: row.lastName ?? '', email: row.learnerEmail ?? '', grade: nextGrade(row.grade) }));
-    return { family: { guardianName: latest.guardianName ?? '', familyEmail: latest.familyEmail ?? context.user.email, phone: latest.phone ?? '', learners: children } };
+    const user = context.user;
+    const [enrollmentResult, learnerResult] = await Promise.all([
+      zite.enrollments.findAll({ limit: 2000 }),
+      zite.learners.findAll({ limit: 2000 }),
+    ]);
+    const email = user.email.trim().toLowerCase();
+    const directlyLinkedLearners = learnerResult.records.filter(row => ids(row.parentAccount).includes(user.id));
+    const linkedEnrollmentIds = new Set(directlyLinkedLearners.flatMap(row => ids(row.enrollment)));
+    const enrollments = enrollmentResult.records.filter(row => row.status !== 'Cancelled' && (
+      ids(row.familyAccount).includes(user.id) || row.familyEmail?.trim().toLowerCase() === email || linkedEnrollmentIds.has(row.id)
+    )).sort((a, b) => (b.submittedAt ?? '').localeCompare(a.submittedAt ?? ''));
+    const enrollmentIds = new Set(enrollments.map(row => row.id));
+    const learners = learnerResult.records.filter(row => {
+      const linkedParents = ids(row.parentAccount);
+      if (linkedParents.length) return linkedParents.includes(user.id);
+      return ids(row.enrollment).some(id => enrollmentIds.has(id)) || enrollments.some(enrollment => ids(enrollment.learners).includes(row.id));
+    });
+    if (!enrollments.length && !learners.length) return { family: null };
+    const latest = enrollments[0];
+    const uniqueLearners = [...new Map(learners.map(row => [row.id, row])).values()];
+    return { family: {
+      guardianName: latest?.guardianName ?? [user.firstName, user.lastName].filter(Boolean).join(' '),
+      familyEmail: email,
+      phone: latest?.phone ?? '',
+      learners: uniqueLearners.map(row => ({
+        id: row.id, firstName: row.firstName ?? '', lastName: row.lastName ?? '',
+        email: row.learnerEmail ?? '', grade: nextGrade(row.grade),
+        agreementOnFile: Boolean(row.agreementSignedAt || (row.studentFiles ?? []).some(file => /signed-agreement/i.test(file.filename || file.originalName || ''))),
+      })),
+    } };
   },
 });

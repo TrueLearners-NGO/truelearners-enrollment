@@ -7,6 +7,7 @@ function token() { const bytes = crypto.getRandomValues(new Uint8Array(32)); ret
 
 export default createEndpoint({
   description: 'Creates a short-lived QR signing session for a family agreement',
+  authenticated: true,
   inputSchema: schema,
   outputSchema: z.object({ token: z.string(), expiresAt: z.string() }),
   execute: async ({ input }) => {

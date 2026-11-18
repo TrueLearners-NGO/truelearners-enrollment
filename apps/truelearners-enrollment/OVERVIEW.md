@@ -1,3 +1,3 @@
-# TrueLearners Enrollment
+# TrueLearners Family Portal
 
-A public family enrollment flow for TrueLearners courses. Parents first add their learners, then students and a parent/guardian read and sign the full Student Guidelines & Parent/Guardian Agreement—either on the same device or through a secure QR link on a phone or tablet—before course choices unlock. Each learner’s signed agreement is generated as a downloadable PDF and saved as the first file on that student’s SIS record. The flow also handles grade-eligible course selection, confirmation emails, saved returning-family details, and Moodle account/course setup when available.
+A single family-facing app for TrueLearners. Parents create an account, register one or more students, review and sign each student's agreement once (including secure QR signing), and enroll them in grade-appropriate courses. Returning families use the same account and linked student records. The family dashboard includes courses, attendance, absences, documents, announcements, contact updates, and staff conversations, all backed by the shared TrueLearners SIS and Moodle setup.

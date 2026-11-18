@@ -5,10 +5,18 @@ import { createCaller } from 'zitejs/caller';
 import type { default as _CreateAgreementSessionEp } from '../src/api/createAgreementSession';
 import type { default as _GetAgreementSessionEp } from '../src/api/getAgreementSession';
 import type { default as _GetCoursesEp } from '../src/api/getCourses';
+import type { default as _GetFamilyDataEp } from '../src/api/getFamilyData';
 import type { default as _GetSavedFamilyEp } from '../src/api/getSavedFamily';
 import type { default as _LinkSavedFamilyEp } from '../src/api/linkSavedFamily';
+import type { default as _ReplyToConversationEp } from '../src/api/replyToConversation';
+import type { default as _ReportAbsenceEp } from '../src/api/reportAbsence';
+import type { default as _SendParentMessageEp } from '../src/api/sendParentMessage';
 import type { default as _SignAgreementSessionEp } from '../src/api/signAgreementSession';
+import type { default as _SignInWithMoodleEp } from '../src/api/signInWithMoodle';
 import type { default as _SubmitEnrollmentEp } from '../src/api/submitEnrollment';
+import type { default as _UpdateFamilyEp } from '../src/api/updateFamily';
+import type { default as _UpdateLearnerEp } from '../src/api/updateLearner';
+import type { default as _UploadStudentFileEp } from '../src/api/uploadStudentFile';
 
 type _CreateAgreementSessionCfg = typeof _CreateAgreementSessionEp;
 export type CreateAgreementSessionInputType = NonNullable<_CreateAgreementSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateAgreementSessionCfg['execute']>[0]['input'];
@@ -25,6 +33,11 @@ export type GetCoursesInputType = NonNullable<_GetCoursesCfg['inputSchema']> ext
 export type GetCoursesOutputType = Awaited<ReturnType<_GetCoursesCfg['execute']>>;
 export const getCourses = createCaller<GetCoursesInputType, GetCoursesOutputType>('getCourses');
 
+type _GetFamilyDataCfg = typeof _GetFamilyDataEp;
+export type GetFamilyDataInputType = NonNullable<_GetFamilyDataCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetFamilyDataCfg['execute']>[0]['input'];
+export type GetFamilyDataOutputType = Awaited<ReturnType<_GetFamilyDataCfg['execute']>>;
+export const getFamilyData = createCaller<GetFamilyDataInputType, GetFamilyDataOutputType>('getFamilyData');
+
 type _GetSavedFamilyCfg = typeof _GetSavedFamilyEp;
 export type GetSavedFamilyInputType = NonNullable<_GetSavedFamilyCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetSavedFamilyCfg['execute']>[0]['input'];
 export type GetSavedFamilyOutputType = Awaited<ReturnType<_GetSavedFamilyCfg['execute']>>;
@@ -35,23 +48,66 @@ export type LinkSavedFamilyInputType = NonNullable<_LinkSavedFamilyCfg['inputSch
 export type LinkSavedFamilyOutputType = Awaited<ReturnType<_LinkSavedFamilyCfg['execute']>>;
 export const linkSavedFamily = createCaller<LinkSavedFamilyInputType, LinkSavedFamilyOutputType>('linkSavedFamily');
 
+type _ReplyToConversationCfg = typeof _ReplyToConversationEp;
+export type ReplyToConversationInputType = NonNullable<_ReplyToConversationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ReplyToConversationCfg['execute']>[0]['input'];
+export type ReplyToConversationOutputType = Awaited<ReturnType<_ReplyToConversationCfg['execute']>>;
+export const replyToConversation = createCaller<ReplyToConversationInputType, ReplyToConversationOutputType>('replyToConversation');
+
+type _ReportAbsenceCfg = typeof _ReportAbsenceEp;
+export type ReportAbsenceInputType = NonNullable<_ReportAbsenceCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ReportAbsenceCfg['execute']>[0]['input'];
+export type ReportAbsenceOutputType = Awaited<ReturnType<_ReportAbsenceCfg['execute']>>;
+export const reportAbsence = createCaller<ReportAbsenceInputType, ReportAbsenceOutputType>('reportAbsence');
+
+type _SendParentMessageCfg = typeof _SendParentMessageEp;
+export type SendParentMessageInputType = NonNullable<_SendParentMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendParentMessageCfg['execute']>[0]['input'];
+export type SendParentMessageOutputType = Awaited<ReturnType<_SendParentMessageCfg['execute']>>;
+export const sendParentMessage = createCaller<SendParentMessageInputType, SendParentMessageOutputType>('sendParentMessage');
+
 type _SignAgreementSessionCfg = typeof _SignAgreementSessionEp;
 export type SignAgreementSessionInputType = NonNullable<_SignAgreementSessionCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SignAgreementSessionCfg['execute']>[0]['input'];
 export type SignAgreementSessionOutputType = Awaited<ReturnType<_SignAgreementSessionCfg['execute']>>;
 export const signAgreementSession = createCaller<SignAgreementSessionInputType, SignAgreementSessionOutputType>('signAgreementSession');
+
+type _SignInWithMoodleCfg = typeof _SignInWithMoodleEp;
+export type SignInWithMoodleInputType = NonNullable<_SignInWithMoodleCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SignInWithMoodleCfg['execute']>[0]['input'];
+export type SignInWithMoodleOutputType = Awaited<ReturnType<_SignInWithMoodleCfg['execute']>>;
+export const signInWithMoodle = createCaller<SignInWithMoodleInputType, SignInWithMoodleOutputType>('signInWithMoodle');
 
 type _SubmitEnrollmentCfg = typeof _SubmitEnrollmentEp;
 export type SubmitEnrollmentInputType = NonNullable<_SubmitEnrollmentCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SubmitEnrollmentCfg['execute']>[0]['input'];
 export type SubmitEnrollmentOutputType = Awaited<ReturnType<_SubmitEnrollmentCfg['execute']>>;
 export const submitEnrollment = createCaller<SubmitEnrollmentInputType, SubmitEnrollmentOutputType>('submitEnrollment');
 
+type _UpdateFamilyCfg = typeof _UpdateFamilyEp;
+export type UpdateFamilyInputType = NonNullable<_UpdateFamilyCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateFamilyCfg['execute']>[0]['input'];
+export type UpdateFamilyOutputType = Awaited<ReturnType<_UpdateFamilyCfg['execute']>>;
+export const updateFamily = createCaller<UpdateFamilyInputType, UpdateFamilyOutputType>('updateFamily');
+
+type _UpdateLearnerCfg = typeof _UpdateLearnerEp;
+export type UpdateLearnerInputType = NonNullable<_UpdateLearnerCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateLearnerCfg['execute']>[0]['input'];
+export type UpdateLearnerOutputType = Awaited<ReturnType<_UpdateLearnerCfg['execute']>>;
+export const updateLearner = createCaller<UpdateLearnerInputType, UpdateLearnerOutputType>('updateLearner');
+
+type _UploadStudentFileCfg = typeof _UploadStudentFileEp;
+export type UploadStudentFileInputType = NonNullable<_UploadStudentFileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UploadStudentFileCfg['execute']>[0]['input'];
+export type UploadStudentFileOutputType = Awaited<ReturnType<_UploadStudentFileCfg['execute']>>;
+export const uploadStudentFile = createCaller<UploadStudentFileInputType, UploadStudentFileOutputType>('uploadStudentFile');
+
 
 export const api = {
   createAgreementSession,
   getAgreementSession,
   getCourses,
+  getFamilyData,
   getSavedFamily,
   linkSavedFamily,
+  replyToConversation,
+  reportAbsence,
+  sendParentMessage,
   signAgreementSession,
+  signInWithMoodle,
   submitEnrollment,
+  updateFamily,
+  updateLearner,
+  uploadStudentFile,
 };

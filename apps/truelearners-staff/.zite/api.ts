@@ -15,6 +15,7 @@ import type { default as _GetParentInboxEp } from '../src/api/getParentInbox';
 import type { default as _GetStaffDataEp } from '../src/api/getStaffData';
 import type { default as _GetStaffRolesEp } from '../src/api/getStaffRoles';
 import type { default as _ImportCsvEp } from '../src/api/importCsv';
+import type { default as _LinkParentAccountEp } from '../src/api/linkParentAccount';
 import type { default as _RecordStaffAccessEp } from '../src/api/recordStaffAccess';
 import type { default as _ReplyToParentConversationEp } from '../src/api/replyToParentConversation';
 import type { default as _RevokeEnrollmentAccessEp } from '../src/api/revokeEnrollmentAccess';
@@ -97,6 +98,11 @@ type _ImportCsvCfg = typeof _ImportCsvEp;
 export type ImportCsvInputType = NonNullable<_ImportCsvCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ImportCsvCfg['execute']>[0]['input'];
 export type ImportCsvOutputType = Awaited<ReturnType<_ImportCsvCfg['execute']>>;
 export const importCsv = createCaller<ImportCsvInputType, ImportCsvOutputType>('importCsv');
+
+type _LinkParentAccountCfg = typeof _LinkParentAccountEp;
+export type LinkParentAccountInputType = NonNullable<_LinkParentAccountCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LinkParentAccountCfg['execute']>[0]['input'];
+export type LinkParentAccountOutputType = Awaited<ReturnType<_LinkParentAccountCfg['execute']>>;
+export const linkParentAccount = createCaller<LinkParentAccountInputType, LinkParentAccountOutputType>('linkParentAccount');
 
 type _RecordStaffAccessCfg = typeof _RecordStaffAccessEp;
 export type RecordStaffAccessInputType = NonNullable<_RecordStaffAccessCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RecordStaffAccessCfg['execute']>[0]['input'];
@@ -198,6 +204,7 @@ export const api = {
   getStaffData,
   getStaffRoles,
   importCsv,
+  linkParentAccount,
   recordStaffAccess,
   replyToParentConversation,
   revokeEnrollmentAccess,

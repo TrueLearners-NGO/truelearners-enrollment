@@ -216,6 +216,9 @@ export type LearnersRecordType = {
   agreementOneDriveLink?: string;
   /** "Agreement Synced At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   agreementSyncedAt?: string;
+  parentAccount?: string | string[];
+  /** "Agreement Signed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  agreementSignedAt?: string;
 };
 
 /** What you may write when creating or updating a record in the "Learners" table. */
@@ -241,6 +244,8 @@ export type LearnersRecordInput = {
   systemIssues: string | string[] | null;
   agreementOneDriveLink: string | null;
   agreementSyncedAt: string | Date | null;
+  parentAccount: string | string[] | null;
+  agreementSignedAt: string | Date | null;
 };
 
 /** A record in the "Attendance" table, as it is read back. */

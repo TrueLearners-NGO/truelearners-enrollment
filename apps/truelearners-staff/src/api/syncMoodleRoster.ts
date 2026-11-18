@@ -118,7 +118,7 @@ export default createEndpoint({
         await zite.learners.update({ id: matched.id, record });
         updated++;
       } else {
-        toCreate.push({ ...record, grade: null, dateOfBirth: null, gender: null, age: null, enrollmentCode: null, attendance: null, studentFiles: null, parentMessages: null, systemIssues: null, agreementOneDriveLink: null, agreementSyncedAt: null });
+        toCreate.push({ ...record, grade: null, dateOfBirth: null, gender: null, age: null, enrollmentCode: null, attendance: null, studentFiles: null, parentMessages: null, systemIssues: null, parentAccount: null, agreementSignedAt: null, agreementOneDriveLink: null, agreementSyncedAt: null });
         added++;
       }
     }
