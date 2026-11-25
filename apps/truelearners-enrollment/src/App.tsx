@@ -9,6 +9,11 @@ import { RemoteAgreementPage } from './components/RemoteAgreementPage';
 import FamilyAuthRelay from './components/FamilyAuthRelay';
 
 export default function App() {
+  useEffect(() => {
+    const embedded = window.self !== window.top;
+    document.documentElement.classList.toggle('tl-embedded', embedded);
+    return () => document.documentElement.classList.remove('tl-embedded');
+  }, []);
   const params = new URLSearchParams(window.location.search);
   const relayNonce = params.get('familyAuthRelay');
   if (relayNonce) return <FamilyAuthRelay/>;

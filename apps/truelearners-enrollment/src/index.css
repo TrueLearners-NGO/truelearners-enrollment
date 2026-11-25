@@ -165,3 +165,20 @@ h1, h2, h3 { font-family: 'Roboto', system-ui, sans-serif; letter-spacing: -0.02
 .portal-content footer { background: hsl(var(--card) / .62); }
 @media (prefers-reduced-motion: reduce) { .portal-sidebar nav button, .portal-sidebar a, .portal-sidebar > div button, .portal-stat, .portal-panel, .portal-student-card { transition: none; } .portal-sidebar nav button:hover, .portal-sidebar a:hover, .portal-student-card:hover, .portal-panel:hover { transform: none; } }
 
+/* Embedded portal: let action labels wrap instead of clipping inside a narrow iframe. */
+html.tl-embedded, html.tl-embedded body, html.tl-embedded #root { max-width: 100%; overflow-x: clip; }
+html.tl-embedded button, html.tl-embedded a.inline-flex { box-sizing: border-box; min-width: 0; max-width: 100%; height: auto; min-height: 2.25rem; padding-inline: .7rem; font-size: .875rem; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+html.tl-embedded button { flex-wrap: wrap; }
+html.tl-embedded button > svg, html.tl-embedded a.inline-flex > svg { flex: 0 0 auto; }
+html.tl-embedded .justify-between, html.tl-embedded .justify-end { flex-wrap: wrap; }
+html.tl-embedded .tc-pill-btn { min-height: 2.5rem; padding-inline: .9rem; font-size: .875rem; }
+html.tl-embedded .brand-header .container { flex-wrap: wrap; gap: .5rem; }
+html.tl-embedded .brand-logo { width: 148px; height: 64px; }
+html.tl-embedded main { min-width: 0; }
+@media (max-width: 480px) {
+  html.tl-embedded button, html.tl-embedded a.inline-flex { padding-inline: .55rem; font-size: .8125rem; }
+  html.tl-embedded .tc-pill-btn { min-height: 2.35rem; padding-inline: .75rem; font-size: .8125rem; }
+  html.tl-embedded .brand-header .container { padding-inline: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) { html.tl-embedded button { transition: none; } }
+
