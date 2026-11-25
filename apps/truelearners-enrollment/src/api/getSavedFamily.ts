@@ -3,7 +3,7 @@ import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { requirePortalIdentity, ids } from '../lib/portalAccess';
 
-const outputSchema = z.object({ family: z.object({
+const outputSchema = z.object({ studentAccount: z.boolean(), family: z.object({
   guardianName: z.string(), familyEmail: z.string(), phone: z.string(),
   learners: z.array(z.object({ id: z.string(), firstName: z.string(), lastName: z.string(), email: z.string(), grade: z.string(), agreementOnFile: z.boolean() })),
 }).nullable() });
@@ -22,7 +22,7 @@ export default createEndpoint({
   execute: async ({ input, context }) => {
     if (!context.user && input.sessionToken) {
       const family = await requirePortalIdentity(undefined, input.sessionToken);
-      return { family: {
+      return { studentAccount: false, family: {
         guardianName: family.guardianName,
         familyEmail: family.familyEmail,
         phone: family.enrollments[0]?.phone ?? '',
@@ -33,7 +33,7 @@ export default createEndpoint({
         })),
       } };
     }
-    if (!context.user) return { family: null };
+    if (!context.user) return { studentAccount: false, family: null };
     const user = context.user;
     const [enrollmentResult, learnerResult] = await Promise.all([
       zite.enrollments.findAll({ limit: 2000 }),
@@ -51,10 +51,13 @@ export default createEndpoint({
       const linkedToEnrollment = ids(row.enrollment).some(id => enrollmentIds.has(id)) || enrollments.some(enrollment => ids(enrollment.learners).includes(row.id));
       return linkedParents.includes(user.id) || linkedToEnrollment;
     });
-    if (!enrollments.length && !learners.length) return { family: null };
+    if (!enrollments.length && !learners.length) {
+      const studentAccount = learnerResult.records.some(row => row.learnerEmail?.trim().toLowerCase() === email);
+      return { studentAccount, family: null };
+    }
     const latest = enrollments[0];
     const uniqueLearners = [...new Map(learners.map(row => [row.id, row])).values()];
-    return { family: {
+    return { studentAccount: false, family: {
       guardianName: latest?.guardianName ?? [user.firstName, user.lastName].filter(Boolean).join(' '),
       familyEmail: email,
       phone: latest?.phone ?? '',

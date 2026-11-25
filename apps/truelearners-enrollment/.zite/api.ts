@@ -9,6 +9,7 @@ import type { default as _GetCoursesEp } from '../src/api/getCourses';
 import type { default as _GetFamilyDataEp } from '../src/api/getFamilyData';
 import type { default as _GetSavedFamilyEp } from '../src/api/getSavedFamily';
 import type { default as _LinkSavedFamilyEp } from '../src/api/linkSavedFamily';
+import type { default as _MarkConversationReadEp } from '../src/api/markConversationRead';
 import type { default as _ReplyToConversationEp } from '../src/api/replyToConversation';
 import type { default as _ReportAbsenceEp } from '../src/api/reportAbsence';
 import type { default as _SendParentMessageEp } from '../src/api/sendParentMessage';
@@ -53,6 +54,11 @@ type _LinkSavedFamilyCfg = typeof _LinkSavedFamilyEp;
 export type LinkSavedFamilyInputType = NonNullable<_LinkSavedFamilyCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LinkSavedFamilyCfg['execute']>[0]['input'];
 export type LinkSavedFamilyOutputType = Awaited<ReturnType<_LinkSavedFamilyCfg['execute']>>;
 export const linkSavedFamily = createCaller<LinkSavedFamilyInputType, LinkSavedFamilyOutputType>('linkSavedFamily');
+
+type _MarkConversationReadCfg = typeof _MarkConversationReadEp;
+export type MarkConversationReadInputType = NonNullable<_MarkConversationReadCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_MarkConversationReadCfg['execute']>[0]['input'];
+export type MarkConversationReadOutputType = Awaited<ReturnType<_MarkConversationReadCfg['execute']>>;
+export const markConversationRead = createCaller<MarkConversationReadInputType, MarkConversationReadOutputType>('markConversationRead');
 
 type _ReplyToConversationCfg = typeof _ReplyToConversationEp;
 export type ReplyToConversationInputType = NonNullable<_ReplyToConversationCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ReplyToConversationCfg['execute']>[0]['input'];
@@ -108,6 +114,7 @@ export const api = {
   getFamilyData,
   getSavedFamily,
   linkSavedFamily,
+  markConversationRead,
   replyToConversation,
   reportAbsence,
   sendParentMessage,

@@ -3,7 +3,8 @@ import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { requirePortalIdentity } from '../lib/portalAccess';
 import { reportIssue } from '../lib/reportIssue';
-const schema = z.object({ sessionToken: z.string().optional(), guardianName: z.string().trim().min(2).max(120), phone: z.string().trim().max(40), emergencyContactName: z.string().trim().max(120), emergencyContactPhone: z.string().trim().max(40) });
+const phoneSchema = z.string().trim().max(40).refine(value => !value || (/^\+?[\d\s().-]{7,40}$/.test(value) && (value.match(/\d/g)?.length ?? 0) >= 7), 'Enter a valid phone number.');
+const schema = z.object({ sessionToken: z.string().optional(), guardianName: z.string().trim().min(2).max(120), phone: phoneSchema, emergencyContactName: z.string().trim().max(120), emergencyContactPhone: phoneSchema });
 export default createEndpoint({ description: 'Updates family contact details on active enrollment records', inputSchema: schema, outputSchema: z.object({ success: z.boolean() }), execute: async ({ input, context }) => {
   const data = schema.parse(input); const family = await requirePortalIdentity(context.user, data.sessionToken);
   try {

@@ -11,7 +11,8 @@
   },
   "integrationSettings": {
     "email": {
-      "fromName": "TrueLearners"
+      "fromName": "No Reply: TrueLearners",
+      "fromEmail": "noreply@truelearners.org"
     }
   },
   "envVars": {

@@ -31,12 +31,7 @@ export async function requireFamily(emailOrToken?: string, sessionToken?: string
   ));
   const matchingLearners = learnerResult.records.filter(row => normalize(row.learnerEmail) === email);
   if (!enrollments.length && !accountId && matchingLearners.length) {
-    const matchingLearnerIds = new Set(matchingLearners.map(row => row.id));
-    const enrollmentIds = new Set(matchingLearners.flatMap(row => ids(row.enrollment)));
-    enrollments = enrollmentResult.records.filter(row => row.status !== 'Cancelled' && (
-      enrollmentIds.has(row.id) || ids(row.learners).some(id => matchingLearnerIds.has(id))
-    ));
-    email = normalize(enrollments[0]?.familyEmail) || email;
+    throw new Error('This portal is for parents and guardians. Students can open Moodle to access their courses.');
   }
   if (!enrollments.length) throw new Error('No active TrueLearners family record is linked to this sign-in. Start registration or contact support@truelearners.org.');
 

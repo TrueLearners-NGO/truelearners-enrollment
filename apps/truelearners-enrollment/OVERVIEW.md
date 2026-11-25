@@ -1,3 +1,3 @@
 # TrueLearners Family Portal
 
-A single family-facing app for TrueLearners. Parents create an account, register one or more students, review and sign each student's agreement once (including secure QR signing), and enroll them in grade-appropriate courses. Returning families use the same account and linked student records. The family dashboard includes courses, attendance, absences, documents, announcements, contact updates, and staff conversations, all backed by the shared TrueLearners SIS and Moodle setup.
+A parent- and guardian-facing portal for TrueLearners. Families register students, complete enrollment agreements, manage contact details, view staff-recorded attendance and announcements, upload documents, and message their teachers or the TrueLearners team. It shares the TrueLearners SIS records with the Staff dashboard and keeps enrollment and course access connected to Moodle. Student accounts are directed to Moodle rather than the family portal.
