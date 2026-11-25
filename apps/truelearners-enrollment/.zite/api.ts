@@ -16,6 +16,7 @@ import type { default as _SendParentMessageEp } from '../src/api/sendParentMessa
 import type { default as _SignAgreementSessionEp } from '../src/api/signAgreementSession';
 import type { default as _SignInWithMoodleEp } from '../src/api/signInWithMoodle';
 import type { default as _SubmitEnrollmentEp } from '../src/api/submitEnrollment';
+import type { default as _TestPortalHealthEp } from '../src/api/testPortalHealth';
 import type { default as _UpdateFamilyEp } from '../src/api/updateFamily';
 import type { default as _UpdateLearnerEp } from '../src/api/updateLearner';
 import type { default as _UploadStudentFileEp } from '../src/api/uploadStudentFile';
@@ -90,6 +91,11 @@ export type SubmitEnrollmentInputType = NonNullable<_SubmitEnrollmentCfg['inputS
 export type SubmitEnrollmentOutputType = Awaited<ReturnType<_SubmitEnrollmentCfg['execute']>>;
 export const submitEnrollment = createCaller<SubmitEnrollmentInputType, SubmitEnrollmentOutputType>('submitEnrollment');
 
+type _TestPortalHealthCfg = typeof _TestPortalHealthEp;
+export type TestPortalHealthInputType = NonNullable<_TestPortalHealthCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_TestPortalHealthCfg['execute']>[0]['input'];
+export type TestPortalHealthOutputType = Awaited<ReturnType<_TestPortalHealthCfg['execute']>>;
+export const testPortalHealth = createCaller<TestPortalHealthInputType, TestPortalHealthOutputType>('testPortalHealth');
+
 type _UpdateFamilyCfg = typeof _UpdateFamilyEp;
 export type UpdateFamilyInputType = NonNullable<_UpdateFamilyCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateFamilyCfg['execute']>[0]['input'];
 export type UpdateFamilyOutputType = Awaited<ReturnType<_UpdateFamilyCfg['execute']>>;
@@ -121,6 +127,7 @@ export const api = {
   signAgreementSession,
   signInWithMoodle,
   submitEnrollment,
+  testPortalHealth,
   updateFamily,
   updateLearner,
   uploadStudentFile,
