@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Search, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Search } from 'lucide-react';
+import { BrandLockup } from '../components/BrandLockup';
 import { listPublishedJobs } from '../functions/jobs.functions';
 import { ApplicantSignIn } from '../components/ApplicantSignIn';
 import { useApplicantAuth } from '../hooks/useApplicantAuth';
@@ -22,7 +23,7 @@ function JobBoard() {
   const groups = [...new Set(visible.map(job => job.team))].map(name => [name, visible.filter(job => job.team === name)] as const);
   return <main className="min-h-screen bg-background text-foreground">
     <header className="border-b border-border/70 bg-card/80"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
-      <Link to="/" className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm"><Sparkles className="h-5 w-5"/></span><span><span className="block text-xs font-bold tracking-[.18em] text-muted-foreground">TRUELEARNERS</span><span className="text-lg font-bold tracking-tight">Opportunities</span></span></Link>
+      <Link to="/" aria-label="TrueLearners Opportunities home" className="flex items-center"><BrandLockup/></Link>
       <nav className="flex flex-wrap items-center gap-2 sm:gap-4">{auth.identity ? <><span className="hidden text-sm text-muted-foreground sm:inline">{auth.identity.name}</span><Link to="/my-applications" className="rounded-full px-3 py-2 text-sm font-medium hover:bg-muted">My applications</Link><button onClick={auth.clear} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Sign out</button></> : <><Link to="/my-applications" className="rounded-full px-3 py-2 text-sm font-medium hover:bg-muted">My applications</Link><ApplicantSignIn onSuccess={auth.accept} label="Sign in"/></>}</nav>
     </div></header>
     <section className="relative overflow-hidden border-b border-border/70 bg-card"><div className="pointer-events-none absolute -right-28 -top-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl"/><div className="pointer-events-none absolute -bottom-44 left-1/4 h-80 w-80 rounded-full bg-accent/20 blur-3xl"/><div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
