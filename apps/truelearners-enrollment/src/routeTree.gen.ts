@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SignInReturnRouteImport } from './routes/sign-in-return'
 import { Route as ApiEndpointRouteImport } from './routes/api/$endpoint'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInReturnRoute = SignInReturnRouteImport.update({
+  id: '/sign-in-return',
+  path: '/sign-in-return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEndpointRoute = ApiEndpointRouteImport.update({
@@ -25,27 +31,31 @@ const ApiEndpointRoute = ApiEndpointRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/sign-in-return': typeof SignInReturnRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sign-in-return': typeof SignInReturnRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/sign-in-return': typeof SignInReturnRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/$endpoint'
+  fullPaths: '/' | '/sign-in-return' | '/api/$endpoint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/$endpoint'
-  id: '__root__' | '/' | '/api/$endpoint'
+  to: '/' | '/sign-in-return' | '/api/$endpoint'
+  id: '__root__' | '/' | '/sign-in-return' | '/api/$endpoint'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SignInReturnRoute: typeof SignInReturnRoute
   ApiEndpointRoute: typeof ApiEndpointRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in-return': {
+      id: '/sign-in-return'
+      path: '/sign-in-return'
+      fullPath: '/sign-in-return'
+      preLoaderRoute: typeof SignInReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/$endpoint': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SignInReturnRoute: SignInReturnRoute,
   ApiEndpointRoute: ApiEndpointRoute,
 }
 export const routeTree = rootRouteImport

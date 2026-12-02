@@ -13,5 +13,8 @@
     "ZITE_OPPORTUNITIES_CLERK_CLIENT_SECRET": {
       "description": "OAuth client secret for the TrueLearners Opportunities Clerk application."
     }
+  },
+  "integrationSettings": {
+    "email": {}
   }
 }

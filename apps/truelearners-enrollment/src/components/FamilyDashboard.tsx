@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { useAuth, logout } from 'zitejs/auth';
 import { getFamilyData, type GetFamilyDataOutputType } from '../functions/getFamilyData.functions';
+import { getSavedFamily } from '../functions/getSavedFamily.functions';
+import { revokeFamilyPortalSession } from '../functions/revokeFamilyPortalSession.functions';
 import { updateFamily } from '../functions/updateFamily.functions';
 import { updateLearner } from '../functions/updateLearner.functions';
 import { reportAbsence } from '../functions/reportAbsence.functions';
@@ -35,20 +37,25 @@ export default function FamilyDashboard({ onEnroll }: { onEnroll: (familyEmail: 
   const [data, setData] = useState<PortalData | null>(null); const [loading, setLoading] = useState(false); const [error, setError] = useState('');
   const [section, setSection] = useState<'home' | 'messages' | 'family'>('home'); const [studentId, setStudentId] = useState(''); const [refreshKey, setRefreshKey] = useState(0);
   const refresh = () => setRefreshKey(value => value + 1);
+  const onEnrollRef = useRef(onEnroll); onEnrollRef.current = onEnroll;
   useEffect(() => {
     if (isLoading || (!user && !sessionToken)) { setData(null); setLoading(false); return; }
     let cancelled = false; setLoading(true); setError('');
     getFamilyData({ data: { sessionToken: sessionToken || undefined } }).then(result => { if (!cancelled) { setData(result); setStudentId(current => result.students.some(student => student.id === current) ? current : ''); } }).catch(async err => {
       if (cancelled) return;
-      if (sessionToken && user) { localStorage.removeItem('tl-parent-session'); setSessionToken(''); try { const result = await getFamilyData({ data: {} }); if (!cancelled) setData(result); } catch (second) { if (!cancelled) setError(second instanceof Error ? second.message : 'Your account could not be verified.'); } }
-      else { if (sessionToken) { localStorage.removeItem('tl-parent-session'); setSessionToken(''); } setError(err instanceof Error ? err.message : 'Your account could not be verified.'); }
+      if (sessionToken && user) { localStorage.removeItem('tl-parent-session'); localStorage.removeItem('tl-parent-email'); setSessionToken(''); try { const result = await getFamilyData({ data: {} }); if (!cancelled) setData(result); } catch (second) { if (!cancelled) setError(second instanceof Error ? second.message : 'Your account could not be verified.'); } }
+      else if (sessionToken) {
+        try { const saved = await getSavedFamily({ data: { sessionToken } }); if (!saved.family && !saved.studentAccount) { onEnrollRef.current(saved.familyEmail, sessionToken); return; } }
+        catch { /* The message below will ask the family to sign in again. */ }
+        localStorage.removeItem('tl-parent-session'); localStorage.removeItem('tl-parent-email'); setSessionToken(''); setError(err instanceof Error ? err.message : 'Your account could not be verified.');
+      } else setError(err instanceof Error ? err.message : 'Your account could not be verified.');
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [user, isLoading, sessionToken, refreshKey]);
   const selected = data?.students.find(student => student.id === studentId);
-  const signOut = async () => { localStorage.removeItem('tl-parent-session'); setSessionToken(''); setData(null); if (user) await logout(); };
+  const signOut = async () => { const token = sessionToken; localStorage.removeItem('tl-parent-session'); localStorage.removeItem('tl-parent-email'); setSessionToken(''); setData(null); if (token) void revokeFamilyPortalSession({ data: { sessionToken: token } }).catch(() => {}); if (user) await logout(); };
   if (isLoading || (loading && !data)) return <Loading/>;
-  if (!data) return <FamilySignIn error={error} onMoodle={token => { localStorage.setItem('tl-parent-session', token); setSessionToken(token); }} onSession={token => { localStorage.setItem('tl-parent-session', token); setSessionToken(token); }} onClear={() => setError('')}/>;
+  if (!data) return <FamilySignIn error={error} onSession={(token, email) => { localStorage.setItem('tl-parent-session', token); localStorage.setItem('tl-parent-email', email); setSessionToken(token); if (!user) void getSavedFamily({ data: { sessionToken: token } }).then(saved => { if (!saved.family && !saved.studentAccount) onEnrollRef.current(saved.familyEmail || email, token); }).catch(() => {}); }} onClear={() => setError('')}/>;
   const unreadCount = data.conversations.filter(item => item.unreadByParent).length;
   const isTestAccount = user?.email?.trim().toLowerCase() === 'test@truelearners.org';
   const setPage = (page: 'home' | 'messages' | 'family') => { setSection(page); setStudentId(''); };

@@ -28,23 +28,24 @@ function FamilyApp() {
   const [enrolling, setEnrolling] = useState(false);
   const [enrollmentIdentity, setEnrollmentIdentity] = useState<{ sessionToken?: string; familyEmail: string } | null>(null);
   const [sessionToken, setSessionToken] = useState(() => localStorage.getItem('tl-parent-session') ?? '');
+  const [sessionEmail, setSessionEmail] = useState(() => localStorage.getItem('tl-parent-email') ?? '');
 
   useEffect(() => {
     if (isLoading) return;
-    if (!user) { setFamilyState('checking'); return; }
+    if (!user && !sessionToken) { setFamilyState('checking'); return; }
     let cancelled = false;
-    getSavedFamily({ data: {} }).then(({ family, studentAccount }) => {
-      if (!cancelled) setFamilyState(family?.learners.length ? 'family' : studentAccount ? 'student' : 'new');
+    getSavedFamily({ data: { sessionToken: user ? undefined : sessionToken } }).then(({ family, studentAccount, familyEmail }) => {
+      if (!cancelled) { setSessionEmail(familyEmail ?? user?.email ?? ''); setFamilyState(family?.learners.length ? 'family' : studentAccount ? 'student' : 'new'); }
     }).catch(() => { if (!cancelled) setFamilyState('new'); });
     return () => { cancelled = true; };
-  }, [user, isLoading]);
+  }, [user, isLoading, sessionToken]);
 
-  if (isLoading || (user && familyState === 'checking')) return <LoadingScreen/>;
-  if (user && familyState === 'student') return <StudentOnlyNotice/>;
-  if ((enrolling && (Boolean(user) || Boolean(enrollmentIdentity?.sessionToken))) || (user && familyState === 'new')) {
+  if (isLoading || ((user || sessionToken) && familyState === 'checking')) return <LoadingScreen/>;
+  if ((user || sessionToken) && familyState === 'student') return <StudentOnlyNotice/>;
+  if ((enrolling && (Boolean(user) || Boolean(enrollmentIdentity?.sessionToken))) || ((user || sessionToken) && familyState === 'new')) {
     return <EnrollmentFlow
-      sessionToken={enrollmentIdentity?.sessionToken}
-      familyEmail={user?.email ?? enrollmentIdentity?.familyEmail ?? ''}
+      sessionToken={enrollmentIdentity?.sessionToken ?? (!user ? sessionToken : undefined)}
+      familyEmail={user?.email ?? enrollmentIdentity?.familyEmail ?? sessionEmail}
       onCompleted={() => { setEnrolling(false); setEnrollmentIdentity(null); setFamilyState('family'); }}
       onCancel={familyState === 'family' ? () => { setEnrolling(false); setEnrollmentIdentity(null); } : undefined}
     />;
@@ -55,7 +56,9 @@ function FamilyApp() {
       loginWithRedirect();
       return;
     }
-    setEnrollmentIdentity({ sessionToken: portalSessionToken || undefined, familyEmail: user?.email ?? familyEmail });
+    const verifiedEmail = user?.email ?? familyEmail;
+    if (portalSessionToken) { localStorage.setItem('tl-parent-session', portalSessionToken); localStorage.setItem('tl-parent-email', verifiedEmail); setSessionToken(portalSessionToken); setSessionEmail(verifiedEmail); }
+    setEnrollmentIdentity({ sessionToken: portalSessionToken || undefined, familyEmail: verifiedEmail });
     setEnrolling(true);
   };
   return <FamilyDashboard key={`${user?.id ?? 'moodle'}-${sessionToken}`} onEnroll={startEnrollment}/>;

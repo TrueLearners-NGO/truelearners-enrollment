@@ -4,7 +4,7 @@
   "authentication": {
     "signup": "open",
     "authenticationMethods": {
-      "emailSignIn": true,
+      "emailSignIn": false,
       "googleSignIn": true,
       "sso": false
     }

@@ -74,6 +74,11 @@
 //   "CoursesParentMessages" — columns: "coursesId", "parentMessagesId" (joins "Courses" and "Parent Messages")
 //   "MessageRepliesParentMessages" — columns: "messageRepliesId", "parentMessagesId" (joins "Message Replies" and "Parent Messages")
 //   "LearnersSystemIssues" — columns: "learnersId", "systemIssuesId" (joins "Learners" and "System Issues")
+//   "ApplicationQuestionsJobs" — columns: "applicationQuestionsId", "jobsId" (joins "Application Questions" and "Jobs")
+//   "ApplicationsJobs" — columns: "applicationsId", "jobsId" (joins "Applications" and "Jobs")
+//   "ApplicantsApplications" — columns: "applicantsId", "applicationsId" (joins "Applicants" and "Applications")
+//   "ApplicationActivityApplications" — columns: "applicationActivityId", "applicationsId" (joins "Application Activity" and "Applications")
+//   "ApplicantSessionsApplicants" — columns: "applicantSessionsId", "applicantsId" (joins "Applicant Sessions" and "Applicants")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -220,6 +225,7 @@ export type LearnersRecordType = {
   parentAccount?: string | string[];
   /** "Agreement Signed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   agreementSignedAt?: string;
+  clerkUserId?: string;
 };
 
 /** What you may write when creating or updating a record in the "Learners" table. */
@@ -247,6 +253,7 @@ export type LearnersRecordInput = {
   agreementSyncedAt: string | Date | null;
   parentAccount: string | string[] | null;
   agreementSignedAt: string | Date | null;
+  clerkUserId: string | null;
 };
 
 /** A record in the "Attendance" table, as it is read back. */
@@ -590,6 +597,234 @@ export type ParentPortalSessionsRecordInput = {
   revoked: string | boolean | null;
 };
 
+/** A record in the "Jobs" table, as it is read back. */
+export type JobsRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  jobType?: "Volunteer" | "Paid" | "Internship" | string;
+  team?: string;
+  location?: string;
+  commitment?: string;
+  summary?: string;
+  description?: string;
+  /** "Openings". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  openings?: number;
+  status?: "Draft" | "Published" | "Closed" | string;
+  /** "Closes On". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  closesOn?: string;
+  /** "Published At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  publishedAt?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+  /** Links to applicationQuestions ("Application Questions"). "Application Questions" */
+  applicationQuestions?: string | string[];
+  /** Links to applications ("Applications"). "Applications" */
+  applications?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Jobs" table. */
+export type JobsRecordInput = {
+  title: string | null;
+  jobType: "Volunteer" | "Paid" | "Internship" | string | null;
+  team: string | null;
+  location: string | null;
+  commitment: string | null;
+  summary: string | null;
+  description: string | null;
+  openings: string | number | null;
+  status: "Draft" | "Published" | "Closed" | string | null;
+  closesOn: string | Date | null;
+  publishedAt: string | Date | null;
+  applicationQuestions: string | string[] | null;
+  applications: string | string[] | null;
+};
+
+/** A record in the "Application Questions" table, as it is read back. */
+export type ApplicationQuestionsRecordType = {
+  id: string;
+  /** Primary field. "Label" */
+  label?: string;
+  /** Links to jobs ("Jobs"). "Job" */
+  job?: string | string[];
+  questionType?: "Short Answer" | "Long Answer" | "Single Choice" | "Multiple Choice" | "Yes/No" | "Number" | "Date" | "Link" | "File Upload" | "Weekly Availability" | string;
+  options?: string;
+  helpText?: string;
+  required?: boolean;
+  /** "Sort Order". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  sortOrder?: number;
+};
+
+/** What you may write when creating or updating a record in the "Application Questions" table. */
+export type ApplicationQuestionsRecordInput = {
+  label: string | null;
+  job: string | string[] | null;
+  questionType: "Short Answer" | "Long Answer" | "Single Choice" | "Multiple Choice" | "Yes/No" | "Number" | "Date" | "Link" | "File Upload" | "Weekly Availability" | string | null;
+  options: string | null;
+  helpText: string | null;
+  required: string | boolean | null;
+  sortOrder: string | number | null;
+};
+
+/** A record in the "Applicants" table, as it is read back. */
+export type ApplicantsRecordType = {
+  id: string;
+  /** Primary field. "Full Name" */
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  clerkUserId?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+  /** Links to applications ("Applications"). "Applications" */
+  applications?: string | string[];
+  /** Links to applicantSessions ("Applicant Sessions"). "Applicant Sessions" */
+  applicantSessions?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Applicants" table. */
+export type ApplicantsRecordInput = {
+  fullName: string | null;
+  email: string | null;
+  phone: string | null;
+  clerkUserId: string | null;
+  applications: string | string[] | null;
+  applicantSessions: string | string[] | null;
+};
+
+/** A record in the "Applications" table, as it is read back. */
+export type ApplicationsRecordType = {
+  id: string;
+  /** Primary field. Read-only. "Application Number" */
+  applicationNumber?: number;
+  /** Links to jobs ("Jobs"). "Job" */
+  job?: string | string[];
+  /** Links to applicants ("Applicants"). "Applicant" */
+  applicant?: string | string[];
+  stage?: "New" | "Reviewing" | "Interview" | "Offered" | "Hired" | "Rejected" | "Withdrawn" | string;
+  answers?: string;
+  availabilitySummary?: string;
+  attachments?: ZiteAttachment[];
+  /** "Rating". Max rating: 5 */
+  rating?: number;
+  /** "Stage Updated At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  stageUpdatedAt?: string;
+  /** Read-only. "Submitted At". Auto-set when record was created (ISO 8601) */
+  submittedAt?: string;
+  /** Links to applicationActivity ("Application Activity"). "Application Activity" */
+  applicationActivity?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Applications" table. */
+export type ApplicationsRecordInput = {
+  job: string | string[] | null;
+  applicant: string | string[] | null;
+  stage: "New" | "Reviewing" | "Interview" | "Offered" | "Hired" | "Rejected" | "Withdrawn" | string | null;
+  answers: string | null;
+  availabilitySummary: string | null;
+  attachments: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  rating: string | number | null;
+  stageUpdatedAt: string | Date | null;
+  applicationActivity: string | string[] | null;
+};
+
+/** A record in the "Application Activity" table, as it is read back. */
+export type ApplicationActivityRecordType = {
+  id: string;
+  /** Primary field. "Message" */
+  message?: string;
+  /** Links to applications ("Applications"). "Application" */
+  application?: string | string[];
+  kind?: "Private Note" | "Stage Change" | "Applicant Update" | "Answer Edit" | string;
+  visibleToApplicant?: boolean;
+  fromStage?: string;
+  toStage?: string;
+  authorEmail?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Application Activity" table. */
+export type ApplicationActivityRecordInput = {
+  message: string | null;
+  application: string | string[] | null;
+  kind: "Private Note" | "Stage Change" | "Applicant Update" | "Answer Edit" | string | null;
+  visibleToApplicant: string | boolean | null;
+  fromStage: string | null;
+  toStage: string | null;
+  authorEmail: string | null;
+};
+
+/** A record in the "Applicant Sessions" table, as it is read back. */
+export type ApplicantSessionsRecordType = {
+  id: string;
+  /** Primary field. "Session Label" */
+  sessionLabel?: string;
+  tokenHash?: string;
+  /** Links to applicants ("Applicants"). "Applicant" */
+  applicant?: string | string[];
+  /** "Expires At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  expiresAt?: string;
+  revoked?: boolean;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Applicant Sessions" table. */
+export type ApplicantSessionsRecordInput = {
+  sessionLabel: string | null;
+  tokenHash: string | null;
+  applicant: string | string[] | null;
+  expiresAt: string | Date | null;
+  revoked: string | boolean | null;
+};
+
+/** A record in the "Hiring Admins" table, as it is read back. */
+export type HiringAdminsRecordType = {
+  id: string;
+  /** Primary field. "Email" */
+  email?: string;
+  name?: string;
+  microsoftObjectId?: string;
+  accessStatus?: "Active" | "Inactive" | string;
+  addedBy?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Hiring Admins" table. */
+export type HiringAdminsRecordInput = {
+  email: string | null;
+  name: string | null;
+  microsoftObjectId: string | null;
+  accessStatus: "Active" | "Inactive" | string | null;
+  addedBy: string | null;
+};
+
+/** A record in the "Signup Verifications" table, as it is read back. */
+export type SignupVerificationsRecordType = {
+  id: string;
+  /** Primary field. "Email" */
+  email?: string;
+  codeHash?: string;
+  /** "Expires At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  expiresAt?: string;
+  /** "Attempts". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  attempts?: number;
+  used?: boolean;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Signup Verifications" table. */
+export type SignupVerificationsRecordInput = {
+  email: string | null;
+  codeHash: string | null;
+  expiresAt: string | Date | null;
+  attempts: string | number | null;
+  used: string | boolean | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -615,6 +850,14 @@ export const zite = {
   messageReplies: createTableClient<MessageRepliesRecordType, MessageRepliesRecordInput>('MessageReplies'), // "Message Replies"
   systemIssues: createTableClient<SystemIssuesRecordType, SystemIssuesRecordInput>('SystemIssues'), // "System Issues"
   parentPortalSessions: createTableClient<ParentPortalSessionsRecordType, ParentPortalSessionsRecordInput>('ParentPortalSessions'), // "Parent Portal Sessions"
+  jobs: createTableClient<JobsRecordType, JobsRecordInput>('Jobs'), // "Jobs"
+  applicationQuestions: createTableClient<ApplicationQuestionsRecordType, ApplicationQuestionsRecordInput>('ApplicationQuestions'), // "Application Questions"
+  applicants: createTableClient<ApplicantsRecordType, ApplicantsRecordInput>('Applicants'), // "Applicants"
+  applications: createTableClient<ApplicationsRecordType, ApplicationsRecordInput>('Applications'), // "Applications"
+  applicationActivity: createTableClient<ApplicationActivityRecordType, ApplicationActivityRecordInput>('ApplicationActivity'), // "Application Activity"
+  applicantSessions: createTableClient<ApplicantSessionsRecordType, ApplicantSessionsRecordInput>('ApplicantSessions'), // "Applicant Sessions"
+  hiringAdmins: createTableClient<HiringAdminsRecordType, HiringAdminsRecordInput>('HiringAdmins'), // "Hiring Admins"
+  signupVerifications: createTableClient<SignupVerificationsRecordType, SignupVerificationsRecordInput>('SignupVerifications'), // "Signup Verifications"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

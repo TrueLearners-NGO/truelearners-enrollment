@@ -1,0 +1,45 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, LoaderCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { listMyApplications, withdrawMyApplication } from '../functions/jobs.functions';
+import { useApplicantAuth } from '../hooks/useApplicantAuth';
+import { ApplicantSignIn } from '../components/ApplicantSignIn';
+import { Button } from '@project/components/ui/button';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@project/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
+
+type Application = { id: string; stage: string; submittedAt: string; jobTitle: string; jobId: string; answersJson: string; updates: { message: string; createdAt: string }[] };
+const stages = ['New', 'Reviewing', 'Interview', 'Offered', 'Hired'];
+export const Route = createFileRoute('/my-applications')({ component: MyApplications });
+function MyApplications() {
+  const auth = useApplicantAuth();
+  const [rows, setRows] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [viewing, setViewing] = useState<Application | null>(null);
+  useEffect(() => { if (!auth.sessionToken) return; setLoading(true); listMyApplications({ data: { sessionToken: auth.sessionToken } }).then(setRows).catch(error => toast.error(error instanceof Error ? error.message : 'Could not load applications.')).finally(() => setLoading(false)); }, [auth.sessionToken, refresh]);
+  const withdraw = async (id: string) => { try { await withdrawMyApplication({ data: { id, sessionToken: auth.sessionToken } }); toast.success('Application withdrawn.'); setRefresh(value => value + 1); } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not withdraw application.'); } };
+  return <main className="min-h-screen bg-background"><header className="border-b bg-card"><div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4"><Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeft className="h-4 w-4"/>All opportunities</Link>{auth.identity ? <div className="flex items-center gap-3 text-sm"><span className="hidden text-muted-foreground sm:inline">{auth.identity.name}</span><Button variant="outline" size="sm" onClick={auth.clear}>Sign out</Button></div> : <span className="text-xs text-muted-foreground">Applicant portal</span>}</div></header><section className="mx-auto max-w-5xl px-5 py-9 sm:py-14"><div className="mb-8"><p className="text-xs font-bold uppercase tracking-[.16em] text-primary">Your journey</p><h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">My applications</h1><p className="mt-2 text-muted-foreground">See where things stand and read updates from the hiring team.</p></div>
+    {!auth.identity ? <div className="rounded-2xl border bg-card p-6"><h2 className="font-semibold">Sign in to see your applications</h2><p className="mb-4 mt-1 text-sm text-muted-foreground">Use the TrueLearners account you applied with.</p><ApplicantSignIn onSuccess={auth.accept}/></div> : loading ? <div className="flex items-center gap-3 rounded-2xl border bg-card p-8 text-muted-foreground"><LoaderCircle className="h-5 w-5 animate-spin text-primary"/>Loading your applications…</div> : !rows.length ? <div className="rounded-2xl border border-dashed bg-card px-6 py-16 text-center"><Circle className="mx-auto h-8 w-8 text-muted-foreground"/><h2 className="mt-4 text-lg font-semibold">Nothing submitted yet</h2><p className="mt-1 text-sm text-muted-foreground">Find an opportunity that feels right and apply when you’re ready.</p><Link to="/" className="mt-5 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Explore open roles</Link></div> : <div className="space-y-4">{rows.map(row => { const current = stages.indexOf(row.stage); return <article key={row.id} className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6"><div className="flex flex-col justify-between gap-3 sm:flex-row"><div><h2 className="text-lg font-bold">{row.jobTitle}</h2><p className="mt-1 text-sm text-muted-foreground">Applied {row.submittedAt ? new Date(row.submittedAt).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }) : 'recently'}</p></div><span className={`h-fit w-fit rounded-full px-3 py-1 text-xs font-bold ${row.stage === 'Rejected' || row.stage === 'Withdrawn' ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'}`}>{row.stage}</span></div>
+      {row.stage !== 'Rejected' && row.stage !== 'Withdrawn' && <div className="mt-6 grid grid-cols-5 gap-2">{stages.map((stage, index) => <div key={stage}><div className={`mb-2 h-1.5 rounded-full ${index <= current ? 'bg-primary' : 'bg-muted'}`}/><span className={`text-[10px] sm:text-xs ${index <= current ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{stage}</span></div>)}</div>}
+      {!!row.updates.length && <div className="mt-5 space-y-2">{row.updates.map((update, index) => <div key={`${update.createdAt}-${index}`} className="rounded-xl bg-muted/70 p-4"><p className="flex items-center gap-2 text-xs font-bold"><CheckCircle2 className="h-4 w-4 text-primary"/>Team update{update.createdAt ? ` · ${new Date(update.createdAt).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })}` : ''}</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{update.message}</p></div>)}</div>}
+      <div className="mt-4 flex flex-wrap gap-2 border-t pt-4"><Button variant="ghost" size="sm" onClick={() => setViewing(row)}>View my answers</Button>{row.stage !== 'Withdrawn' && row.stage !== 'Hired' && <AlertDialog><AlertDialogTrigger asChild><Button variant="ghost" size="sm" className="text-muted-foreground"><AlertTriangle className="mr-2 h-4 w-4"/>Withdraw application</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Withdraw this application?</AlertDialogTitle><AlertDialogDescription>The hiring team will see it marked as withdrawn. You can’t undo this action.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep application</AlertDialogCancel><AlertDialogAction onClick={() => void withdraw(row.id)}>Withdraw</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>}</div></article>; })}</div>}
+    <AnswerDialog application={viewing} onClose={() => setViewing(null)}/>
+  </section></main>;
+}
+function AnswerDialog({ application, onClose }: { application: Application | null; onClose: () => void }) {
+  const answers = application ? JSON.parse(application.answersJson || '{}') as Record<string, unknown> : {};
+  const questions = Array.isArray(answers._questionSnapshots) ? answers._questionSnapshots as { id: string; label: string; type: string }[] : [];
+  return <Dialog open={Boolean(application)} onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl"><DialogHeader><DialogTitle>Your answers · {application?.jobTitle}</DialogTitle><DialogDescription>Only your submitted responses are shown here.</DialogDescription></DialogHeader><div className="space-y-4">{questions.map(question => <div key={question.id} className="border-b pb-3"><p className="text-sm font-semibold">{question.label}</p><AnswerValue value={answers[question.id]} type={question.type}/></div>)}{!questions.length && <p className="text-sm text-muted-foreground">No answer details are available for this application.</p>}</div></DialogContent></Dialog>;
+}
+function AnswerValue({ value, type }: { value: unknown; type: string }) {
+  if (value == null || value === '') return <p className="mt-1 text-sm text-muted-foreground">No response</p>;
+  if (Array.isArray(value)) return <p className="mt-1 whitespace-pre-wrap text-sm">{value.map(String).join(', ')}</p>;
+  if (typeof value === 'object' && 'url' in value && typeof value.url === 'string') return <a className="mt-1 inline-block text-sm font-semibold text-primary underline" href={value.url} target="_blank" rel="noreferrer">{String('filename' in value ? value.filename : 'Open attachment')}</a>;
+  if (type === 'Weekly Availability' && typeof value === 'object' && 'days' in value && Array.isArray(value.days)) {
+    const slots = 'slots' in value && typeof value.slots === 'object' && value.slots ? value.slots as Record<string, string[]> : {};
+    return <p className="mt-1 whitespace-pre-wrap text-sm">{value.days.map(day => `${String(day)}: ${(slots[String(day)] ?? []).join(', ')}`).join('\n')}</p>;
+  }
+  return <p className="mt-1 whitespace-pre-wrap text-sm">{typeof value === 'object' ? JSON.stringify(value) : String(value)}</p>;
+}

@@ -10,33 +10,149 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as MyApplicationsRouteImport } from './routes/my-applications'
+import { Route as SignInReturnRouteImport } from './routes/sign-in-return'
+import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
+import { Route as AdminTeamRouteImport } from './routes/admin.team'
+import { Route as JobsIdRouteImport } from './routes/jobs.$id'
+import { Route as AdminApplicationsIdRouteImport } from './routes/admin.applications.$id'
+import { Route as AdminJobsJobIdRouteImport } from './routes/admin.jobs.$jobId'
+import { Route as AdminPipelineJobIdRouteImport } from './routes/admin.pipeline.$jobId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyApplicationsRoute = MyApplicationsRouteImport.update({
+  id: '/my-applications',
+  path: '/my-applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInReturnRoute = SignInReturnRouteImport.update({
+  id: '/sign-in-return',
+  path: '/sign-in-return',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCandidatesRoute = AdminCandidatesRouteImport.update({
+  id: '/candidates',
+  path: '/candidates',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTeamRoute = AdminTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AdminRoute,
+} as any)
+const JobsIdRoute = JobsIdRouteImport.update({
+  id: '/jobs/$id',
+  path: '/jobs/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminApplicationsIdRoute = AdminApplicationsIdRouteImport.update({
+  id: '/applications/$id',
+  path: '/applications/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminJobsJobIdRoute = AdminJobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPipelineJobIdRoute = AdminPipelineJobIdRouteImport.update({
+  id: '/pipeline/$jobId',
+  path: '/pipeline/$jobId',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/my-applications': typeof MyApplicationsRoute
+  '/sign-in-return': typeof SignInReturnRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/team': typeof AdminTeamRoute
+  '/jobs/$id': typeof JobsIdRoute
+  '/admin/applications/$id': typeof AdminApplicationsIdRoute
+  '/admin/jobs/$jobId': typeof AdminJobsJobIdRoute
+  '/admin/pipeline/$jobId': typeof AdminPipelineJobIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/my-applications': typeof MyApplicationsRoute
+  '/sign-in-return': typeof SignInReturnRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/team': typeof AdminTeamRoute
+  '/jobs/$id': typeof JobsIdRoute
+  '/admin/applications/$id': typeof AdminApplicationsIdRoute
+  '/admin/jobs/$jobId': typeof AdminJobsJobIdRoute
+  '/admin/pipeline/$jobId': typeof AdminPipelineJobIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/my-applications': typeof MyApplicationsRoute
+  '/sign-in-return': typeof SignInReturnRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/team': typeof AdminTeamRoute
+  '/jobs/$id': typeof JobsIdRoute
+  '/admin/applications/$id': typeof AdminApplicationsIdRoute
+  '/admin/jobs/$jobId': typeof AdminJobsJobIdRoute
+  '/admin/pipeline/$jobId': typeof AdminPipelineJobIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/my-applications'
+    | '/sign-in-return'
+    | '/admin/candidates'
+    | '/admin/team'
+    | '/jobs/$id'
+    | '/admin/applications/$id'
+    | '/admin/jobs/$jobId'
+    | '/admin/pipeline/$jobId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/my-applications'
+    | '/sign-in-return'
+    | '/admin/candidates'
+    | '/admin/team'
+    | '/jobs/$id'
+    | '/admin/applications/$id'
+    | '/admin/jobs/$jobId'
+    | '/admin/pipeline/$jobId'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/my-applications'
+    | '/sign-in-return'
+    | '/admin/candidates'
+    | '/admin/team'
+    | '/jobs/$id'
+    | '/admin/applications/$id'
+    | '/admin/jobs/$jobId'
+    | '/admin/pipeline/$jobId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  MyApplicationsRoute: typeof MyApplicationsRoute
+  SignInReturnRoute: typeof SignInReturnRoute
+  JobsIdRoute: typeof JobsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +164,96 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-applications': {
+      id: '/my-applications'
+      path: '/my-applications'
+      fullPath: '/my-applications'
+      preLoaderRoute: typeof MyApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in-return': {
+      id: '/sign-in-return'
+      path: '/sign-in-return'
+      fullPath: '/sign-in-return'
+      preLoaderRoute: typeof SignInReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/candidates': {
+      id: '/admin/candidates'
+      path: '/candidates'
+      fullPath: '/admin/candidates'
+      preLoaderRoute: typeof AdminCandidatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/team': {
+      id: '/admin/team'
+      path: '/team'
+      fullPath: '/admin/team'
+      preLoaderRoute: typeof AdminTeamRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/jobs/$id': {
+      id: '/jobs/$id'
+      path: '/jobs/$id'
+      fullPath: '/jobs/$id'
+      preLoaderRoute: typeof JobsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/applications/$id': {
+      id: '/admin/applications/$id'
+      path: '/applications/$id'
+      fullPath: '/admin/applications/$id'
+      preLoaderRoute: typeof AdminApplicationsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/jobs/$jobId': {
+      id: '/admin/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/admin/jobs/$jobId'
+      preLoaderRoute: typeof AdminJobsJobIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pipeline/$jobId': {
+      id: '/admin/pipeline/$jobId'
+      path: '/pipeline/$jobId'
+      fullPath: '/admin/pipeline/$jobId'
+      preLoaderRoute: typeof AdminPipelineJobIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminCandidatesRoute: typeof AdminCandidatesRoute
+  AdminTeamRoute: typeof AdminTeamRoute
+  AdminApplicationsIdRoute: typeof AdminApplicationsIdRoute
+  AdminJobsJobIdRoute: typeof AdminJobsJobIdRoute
+  AdminPipelineJobIdRoute: typeof AdminPipelineJobIdRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminCandidatesRoute: AdminCandidatesRoute,
+  AdminTeamRoute: AdminTeamRoute,
+  AdminApplicationsIdRoute: AdminApplicationsIdRoute,
+  AdminJobsJobIdRoute: AdminJobsJobIdRoute,
+  AdminPipelineJobIdRoute: AdminPipelineJobIdRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  MyApplicationsRoute: MyApplicationsRoute,
+  SignInReturnRoute: SignInReturnRoute,
+  JobsIdRoute: JobsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

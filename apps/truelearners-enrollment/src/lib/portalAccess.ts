@@ -46,6 +46,14 @@ export async function requireFamily(emailOrToken?: string, sessionToken?: string
   return { familyEmail, enrollments, learners, guardianName: enrollments[0].guardianName ?? '' };
 }
 
+export async function getPortalEmailFromSession(sessionToken: string) {
+  const session = await zite.parentPortalSessions.findOne({ filters: { tokenHash: await tokenHash(sessionToken) } });
+  if (!session || session.revoked || !session.expiresAt || Date.parse(session.expiresAt) <= Date.now()) throw new Error('Your portal sign-in expired. Please sign in again.');
+  const email = normalize(session.familyEmail);
+  if (!email) throw new Error('Please sign in to the family portal.');
+  return email;
+}
+
 export async function requirePortalIdentity(user: { id: string; email: string } | null | undefined, sessionToken?: string) {
   return requireFamily(user?.email, sessionToken, user?.id);
 }

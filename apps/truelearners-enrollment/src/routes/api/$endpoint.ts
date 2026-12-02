@@ -13,7 +13,6 @@ import { replyToConversation } from '../../functions/replyToConversation.functio
 import { reportAbsence } from '../../functions/reportAbsence.functions';
 import { sendParentMessage } from '../../functions/sendParentMessage.functions';
 import { signAgreementSession } from '../../functions/signAgreementSession.functions';
-import { signInWithMoodle } from '../../functions/signInWithMoodle.functions';
 import { submitEnrollment } from '../../functions/submitEnrollment.functions';
 import { testPortalHealth } from '../../functions/testPortalHealth.functions';
 import { updateFamily } from '../../functions/updateFamily.functions';
@@ -35,7 +34,6 @@ const functions = {
   reportAbsence,
   sendParentMessage,
   signAgreementSession,
-  signInWithMoodle,
   submitEnrollment,
   testPortalHealth,
   updateFamily,

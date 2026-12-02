@@ -6,7 +6,7 @@ import { ZitePdf } from 'zitejs/pdf';
 import { agreementIntro, agreementSections } from '../lib/agreementContent';
 import { reportIssue } from '../lib/issueReporter';
 import { syncAgreement } from '../lib/onedriveAgreements';
-import { requirePortalIdentity } from '../lib/portalAccess';
+import { getPortalEmailFromSession } from '../lib/portalAccess';
 
 const signatureSchema = z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/).max(1_000_000);
 const learnerSchema = z.object({
@@ -32,18 +32,10 @@ const SUPPORT = 'support@truelearners.org';
 const MOODLE_URL = 'https://truelearners.org';
 const LOGO = 'https://images.fillout.com/orgid-920512/flowpublicid-default/widgetid-default/mkGfN3y1ri1bRfoSxw5Anu/pasted-image-1794282609501-x6hbb4qj.png';
 type MoodleUser = { id: number; username?: string; email?: string };
-type MoodleAccess = { username: string; userId?: number; password?: string; created: boolean; enrolled: boolean };
+type MoodleAccess = { username: string; userId?: number; created: boolean; enrolled: boolean };
 const ids = (value?: string | string[]) => Array.isArray(value) ? value : value ? [value] : [];
 function escapeHtml(value: unknown) { return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function escapeMarkdown(value: string) { return value.replace(/[\\`*_{}\[\]()#+\-.!|>]/g, '\\$&'); }
-function randomPassword() {
-  const groups = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@%&'];
-  const all = groups.join(''); const bytes = crypto.getRandomValues(new Uint8Array(40));
-  const password = groups.map((group, index) => group[bytes[index] % group.length]);
-  for (let index = 4; index < 20; index++) password.push(all[bytes[index] % all.length]);
-  for (let index = password.length - 1; index > 0; index--) { const other = bytes[20 + index] % (index + 1); [password[index], password[other]] = [password[other], password[index]]; }
-  return password.join('');
-}
 async function moodleCall(token: string, functionName: string, fields: Record<string, string>) {
   const response = await fetch(`${MOODLE_URL}/webservice/rest/server.php`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ wstoken: token, wsfunction: functionName, moodlewsrestformat: 'json', ...fields }) });
   if (!response.ok) throw new Error(`Moodle returned HTTP ${response.status}`);
@@ -56,16 +48,14 @@ async function getOrCreateMoodleUser(learner: z.infer<typeof learnerSchema>, tok
   const found = await moodleCall(token, 'core_user_get_users_by_field', { field: 'email', 'values[0]': email }) as MoodleUser[];
   const existing = Array.isArray(found) ? found.find(row => row.email?.trim().toLowerCase() === email) : undefined;
   if (existing?.id) return { username: existing.username || email, userId: existing.id, created: false, enrolled: false };
-  const password = randomPassword();
   const created = await moodleCall(token, 'core_user_create_users', {
-    'users[0][username]': email, 'users[0][password]': password,
+    'users[0][username]': email,
     'users[0][firstname]': learner.firstName, 'users[0][lastname]': learner.lastName,
-    'users[0][email]': email, 'users[0][auth]': 'manual',
-    'users[0][preferences][0][type]': 'auth_forcepasswordchange', 'users[0][preferences][0][value]': '1',
+    'users[0][email]': email, 'users[0][auth]': 'oauth2',
   }) as MoodleUser[];
   const user = Array.isArray(created) ? created[0] : undefined;
-  if (!user?.id) throw new Error('Moodle did not return the new student account.');
-  return { username: user.username || email, userId: user.id, password, created: true, enrolled: false };
+  if (!user?.id) throw new Error('Moodle did not return the new TrueLearners sign-in profile.');
+  return { username: user.username || email, userId: user.id, created: true, enrolled: false };
 }
 async function createAgreementPdf(input: z.infer<typeof learnerSchema>, parent: { name: string; relationship: string }, courseName: string, signedAt: string) {
   const learnerName = `${input.firstName} ${input.lastName}`.trim();
@@ -88,12 +78,12 @@ export const submitEnrollment = publicFn({
   .handler(async ({ data: input, context }) => {
     const data = inputSchema.parse(input);
     const user = context.user;
-    const portalFamily = data.sessionToken ? await requirePortalIdentity(user, data.sessionToken) : null;
-    if (!user && !portalFamily) throw new Error('Please sign in to start a family registration.');
-    const familyEmail = (portalFamily?.familyEmail ?? user!.email).trim().toLowerCase();
-    if (user && portalFamily && user.email.trim().toLowerCase() !== familyEmail) throw new Error('This portal session belongs to a different family account.');
+    const sessionEmail = data.sessionToken ? await getPortalEmailFromSession(data.sessionToken) : null;
+    if (!user && !sessionEmail) throw new Error('Please sign in to start a family registration.');
+    const familyEmail = (sessionEmail ?? user!.email).trim().toLowerCase();
+    if (user && sessionEmail && user.email.trim().toLowerCase() !== familyEmail) throw new Error('This portal session belongs to a different family account.');
     if (data.familyEmail.trim().toLowerCase() !== familyEmail) throw new Error('Use the verified email on your family portal account for this registration.');
-    const familyAccountId = user?.id ?? portalFamily?.enrollments.flatMap(row => ids(row.familyAccount)).find(Boolean);
+    const familyAccountId = user?.id;
     if (!data.agreementAccepted) throw new Error('Please confirm the guidelines and rules before enrolling.');
 
     const alreadySubmitted = await zite.enrollments.findOne({ filters: { submissionId: data.submissionId } });
@@ -249,8 +239,8 @@ export const submitEnrollment = publicFn({
       const result = moodleResults[index]; const courseName = resultLearners[index].courseName;
       if (!result) return '';
       if (!result.enrolled) return `Moodle enrollment for ${courseName} could not be completed. Use the fallback course key ${checked[index].enrollmentKey}, or contact ${SUPPORT}.`;
-      if (result.created) return `A new Moodle account was created and enrolled in ${courseName}.\nUsername: ${result.username}\nTemporary password: ${result.password}\nSet a new password after the first login.`;
-      return `A Moodle account was already found and has been enrolled in ${courseName}.\nUsername: ${result.username}\nUse the password already associated with this account.`;
+      if (result.created) return `A Moodle profile was prepared and enrolled in ${courseName}. Sign in with your TrueLearners Account at the TrueLearners sign-in page; no Moodle password was issued.`;
+      return `An existing Moodle profile was enrolled in ${courseName}. Sign in with your TrueLearners Account.`;
     };
     const learnerSummary = resultLearners.map((row, index) => `${row.name} — ${row.grade} · ${row.courseName}\n${accountText(index)}\nSigned agreement PDF: ${row.agreementPdfUrl || 'Saved to your student record.'}`).join('\n\n');
     let emailSent = false;

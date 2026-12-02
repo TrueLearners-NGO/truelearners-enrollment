@@ -16,8 +16,8 @@ export default function FamilyAuthRelay() {
     if (!validNonce || isLoading || !user || sent.current) return;
     sent.current = true;
     setBusy(true);
-    void createFamilyPortalSession({ data: {} }).then(({ sessionToken }) => {
-      const message = { type: 'truelearners-family-session', nonce, sessionToken };
+    void createFamilyPortalSession({ data: {} }).then(({ sessionToken, email }) => {
+      const message = { type: 'truelearners-family-session', nonce, sessionToken, email };
       if (typeof BroadcastChannel !== 'undefined') {
         const channel = new BroadcastChannel(`tl-family-auth:${nonce}`);
         channel.postMessage(message);
@@ -34,7 +34,7 @@ export default function FamilyAuthRelay() {
   return <main className="grid min-h-screen place-items-center bg-background p-5 text-foreground"><section className="w-full max-w-md space-y-4 rounded-3xl border bg-card p-7 text-center shadow-xl">
     <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent text-primary"><ShieldCheck className="h-6 w-6"/></div>
     <h1 className="text-2xl font-extrabold">Secure family portal sign-in</h1>
-    {!validNonce ? <p className="text-sm text-destructive">This sign-in link is incomplete. Close this window and try again from the family portal.</p> : isLoading || busy ? <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin"/>Linking your family portal securely…</p> : user ? <p className="text-sm text-muted-foreground">Finishing sign-in. This window will close when you’re returned to the portal.</p> : <><p className="text-sm text-muted-foreground">Sign in here. When it’s complete, your family portal will open without leaving the embedded page.</p><Button className="w-full" onClick={() => { setError(''); loginWithRedirect(); }}>Continue with Google or email</Button></>}
+    {!validNonce ? <p className="text-sm text-destructive">This sign-in link is incomplete. Close this window and try again from the family portal.</p> : isLoading || busy ? <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin"/>Linking your family portal securely…</p> : user ? <p className="text-sm text-muted-foreground">Finishing sign-in. This window will close when you’re returned to the portal.</p> : <><p className="text-sm text-muted-foreground">Sign in here. When it’s complete, your family portal will open without leaving the embedded page.</p><Button className="w-full" onClick={() => { setError(''); loginWithRedirect(); }}>Continue with Google</Button></>}
     {error && <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</p>}
   </section></main>;
 }
