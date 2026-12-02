@@ -19,6 +19,9 @@
     "ZITE_FAMILY_PORTAL_CLERK_CLIENT_ID": {
       "description": "OAuth client ID for the TrueLearners Family Portal Clerk application."
     },
+    "ZITE_FAMILY_PORTAL_CLERK_CLIENT_SECRET": {
+      "description": "OAuth client secret for the TrueLearners Family Portal Clerk application."
+    },
     "ZITE_MOODLE_REST_TOKEN": {
       "description": "Moodle web-service token used by the enrollment workflow to create student accounts and enroll them in configured courses."
     }

@@ -13,6 +13,8 @@ declare namespace NodeJS {
     ZITE_JIRA_SITE_URL: string;
     /** OAuth client ID for the TrueLearners Family Portal Clerk application. */
     ZITE_FAMILY_PORTAL_CLERK_CLIENT_ID: string;
+    /** OAuth client secret for the TrueLearners Family Portal Clerk application. */
+    ZITE_FAMILY_PORTAL_CLERK_CLIENT_SECRET: string;
     /** Moodle web-service token used by the enrollment workflow to create student accounts and enroll them in configured courses. */
     ZITE_MOODLE_REST_TOKEN: string;
     [key: string]: string | undefined;
