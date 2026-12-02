@@ -15,6 +15,8 @@ declare namespace NodeJS {
     ZITE_MOODLE_REST_TOKEN: string;
     /** OAuth client ID for the TrueLearners Opportunities Clerk application. */
     ZITE_OPPORTUNITIES_CLERK_CLIENT_ID: string;
+    /** OAuth client secret for the TrueLearners Opportunities Clerk application. */
+    ZITE_OPPORTUNITIES_CLERK_CLIENT_SECRET: string;
     [key: string]: string | undefined;
   }
 }
