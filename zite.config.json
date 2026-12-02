@@ -16,6 +16,10 @@
     "jira": {
       "type": "jira",
       "connectionId": "svc_584259"
+    },
+    "brevo": {
+      "type": "brevo",
+      "connectionId": "svc_593474"
     }
   },
   "envVars": {
