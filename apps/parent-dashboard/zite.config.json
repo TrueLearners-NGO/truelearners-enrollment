@@ -1,0 +1,11 @@
+{
+  "accessMode": "external",
+  "brandKitId": "bk_2MkuSJRkQ4",
+  "brandKitThemeHash": "1w9xw3o",
+  "id": "2lt4ahtws9",
+  "envVars": {
+    "ZITE_MOODLE_REST_TOKEN": {
+      "description": "Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps."
+    }
+  }
+}
