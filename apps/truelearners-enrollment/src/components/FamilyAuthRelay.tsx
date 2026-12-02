@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth, loginWithRedirect } from 'zitejs/auth';
-import { createFamilyPortalSession } from 'zitejs/api';
+import { createFamilyPortalSession } from '../functions/createFamilyPortalSession.functions';
 import { Button } from '@project/components/ui/button';
 import { LoaderCircle, ShieldCheck } from 'lucide-react';
 
@@ -16,7 +16,7 @@ export default function FamilyAuthRelay() {
     if (!validNonce || isLoading || !user || sent.current) return;
     sent.current = true;
     setBusy(true);
-    void createFamilyPortalSession({}).then(({ sessionToken }) => {
+    void createFamilyPortalSession({ data: {} }).then(({ sessionToken }) => {
       const message = { type: 'truelearners-family-session', nonce, sessionToken };
       if (typeof BroadcastChannel !== 'undefined') {
         const channel = new BroadcastChannel(`tl-family-auth:${nonce}`);

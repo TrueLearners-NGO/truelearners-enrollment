@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BookOpen, CalendarDays, ExternalLink, MessageSquareText, UsersRound } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/components/ui/sheet';
-import type { GetFamilyDataOutputType } from 'zitejs/api';
+import type { GetFamilyDataOutputType } from '../functions/getFamilyData.functions';
 
 type Data = GetFamilyDataOutputType;
 type Student = Data['students'][number];

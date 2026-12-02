@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, CircleHelp, FlaskConical, LoaderCircle, XCircle } from 'lucide-react';
-import { testPortalHealth, type TestPortalHealthOutputType } from 'zitejs/api';
+import { testPortalHealth, type TestPortalHealthOutputType } from '../functions/testPortalHealth.functions';
 import { Button } from '@project/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
 import { toast } from 'sonner';
@@ -13,7 +13,7 @@ export function PortalTestButton({ compact = false }: { compact?: boolean }) {
   const [checks, setChecks] = useState<CheckResult[]>([]);
   const run = async () => {
     setOpen(true); setRunning(true); setChecks([]);
-    try { const result = await testPortalHealth({}); setChecks(result.checks); }
+    try { const result = await testPortalHealth({ data: {} }); setChecks(result.checks); }
     catch (error) { toast.error(error instanceof Error ? error.message : 'Could not run the portal checks.'); }
     finally { setRunning(false); }
   };

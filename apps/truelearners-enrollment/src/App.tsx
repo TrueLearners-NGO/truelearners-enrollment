@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { useAuth, loginWithRedirect } from 'zitejs/auth';
-import { getSavedFamily } from 'zitejs/api';
+import { getSavedFamily } from './functions/getSavedFamily.functions';
 import { toast } from 'sonner';
 import { EnrollmentFlow } from './components/EnrollmentFlow';
 import FamilyDashboard from './components/FamilyDashboard';
@@ -33,7 +33,7 @@ function FamilyApp() {
     if (isLoading) return;
     if (!user) { setFamilyState('checking'); return; }
     let cancelled = false;
-    getSavedFamily({}).then(({ family, studentAccount }) => {
+    getSavedFamily({ data: {} }).then(({ family, studentAccount }) => {
       if (!cancelled) setFamilyState(family?.learners.length ? 'family' : studentAccount ? 'student' : 'new');
     }).catch(() => { if (!cancelled) setFamilyState('new'); });
     return () => { cancelled = true; };

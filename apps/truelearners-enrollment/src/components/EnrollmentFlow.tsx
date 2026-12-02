@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { z } from 'zod';
+import { z } from 'zod/v3';
 import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, Heart, LoaderCircle, Plus, Sparkles, X } from 'lucide-react';
 import { useAuth, logout } from 'zitejs/auth';
-import { getCourses, getSavedFamily, submitEnrollment, type GetCoursesOutputType } from 'zitejs/api';
+import { getCourses, type GetCoursesOutputType } from '../functions/getCourses.functions';
+import { getSavedFamily } from '../functions/getSavedFamily.functions';
+import { submitEnrollment } from '../functions/submitEnrollment.functions';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
@@ -12,7 +14,7 @@ import { toast } from 'sonner';
 import { AgreementStep } from './AgreementStep';
 import { AgreementReader } from './AgreementReader';
 import { CourseSelectionCard, LearnerDetailsCard, type LearnerDraft } from './LearnerCard';
-import type { GetAgreementSessionOutputType } from 'zitejs/api';
+import type { GetAgreementSessionOutputType } from '../functions/getAgreementSession.functions';
 import type { Course } from '../lib/courses';
 
 const LOGO = 'https://images.fillout.com/orgid-920512/flowpublicid-account/widgetid-branding-kit-logo/wE6QJUzte8wxyAstA3cpBY/logo-primary.png';
@@ -49,7 +51,7 @@ export function EnrollmentFlow({ onCompleted, onCancel, sessionToken, familyEmai
   const studentValidation = learner ? studentSchema.safeParse(learner) : { success: false as const };
   const coursesValid = useMemo(() => draft.learners.length > 0 && draft.learners.every(item => courses.some(course => course.id === item.courseId && course.availability === 'Open' && gradeNumber(item.grade) >= course.minimumGrade)), [draft.learners, courses]);
 
-  useEffect(() => { getCourses({}).then((result: GetCoursesOutputType) => setCourses(result.courses as Course[])).catch(() => setError('We couldn’t load course options. Please refresh and try again.')).finally(() => setLoadingCourses(false)); }, []);
+  useEffect(() => { getCourses({ data: {} }).then((result: GetCoursesOutputType) => setCourses(result.courses as Course[])).catch(() => setError('We couldn’t load course options. Please refresh and try again.')).finally(() => setLoadingCourses(false)); }, []);
   useEffect(() => { if (key) localStorage.setItem(key, JSON.stringify(draft)); }, [key, draft]);
   useEffect(() => {
     if ((!user && !sessionToken) || profileLoaded.current) {
@@ -57,7 +59,7 @@ export function EnrollmentFlow({ onCompleted, onCancel, sessionToken, familyEmai
       return;
     }
     profileLoaded.current = true;
-    getSavedFamily({ sessionToken: sessionToken || undefined }).then(({ family }) => {
+    getSavedFamily({ data: { sessionToken: sessionToken || undefined } }).then(({ family }) => {
       if (!family) return;
       setDraft(current => {
         if (current.guardianName || current.learners.some(row => row.firstName || row.lastName)) return current;
@@ -97,7 +99,7 @@ export function EnrollmentFlow({ onCompleted, onCancel, sessionToken, familyEmai
     if (!coursesValid || !draft.rulesAccepted) return;
     setBusy(true);
     try {
-      await submitEnrollment({
+      await submitEnrollment({ data: {
         sessionToken: sessionToken || undefined,
         submissionId: idempotencyKey.current,
         guardianName: draft.guardianName.trim(), guardianRelationship: draft.guardianRelationship.trim(),
@@ -109,7 +111,7 @@ export function EnrollmentFlow({ onCompleted, onCancel, sessionToken, familyEmai
           studentSignature: item.studentSignature || undefined, guardianSignature: item.guardianSignature || undefined,
           signingSessionToken: item.signingSessionToken || undefined,
         })),
-      });
+      } });
       if (key) localStorage.removeItem(key);
       toast.success('Registration complete — opening your family dashboard.');
       onCompleted();

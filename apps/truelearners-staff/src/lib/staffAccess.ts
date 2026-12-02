@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { z } from 'zod';
+import { z } from 'zod/v3';
 import { zite } from 'zitejs/db';
 import { BOOTSTRAP_ADMIN_EMAIL, ENTRA_CLIENT_ID, ENTRA_TENANT_ID } from './entraConfig';
 

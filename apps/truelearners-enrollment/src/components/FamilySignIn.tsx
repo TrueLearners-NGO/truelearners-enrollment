@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { signInWithMoodle } from 'zitejs/api';
+import { signInWithMoodle } from '../functions/signInWithMoodle.functions';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
@@ -57,7 +57,7 @@ export default function FamilySignIn({ error, onMoodle, onSession, onClear }: { 
 
   const submitMoodle = async (event: React.FormEvent) => {
     event.preventDefault(); setLocalError(''); setBusy(true);
-    try { const result = await signInWithMoodle({ username: username.trim(), password }); onMoodle(result.sessionToken); }
+    try { const result = await signInWithMoodle({ data: { username: username.trim(), password } }); onMoodle(result.sessionToken); }
     catch (err) { setLocalError(err instanceof Error ? err.message : 'Sign-in did not work.'); }
     finally { setBusy(false); setPassword(''); }
   };
