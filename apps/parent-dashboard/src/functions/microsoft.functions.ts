@@ -8,14 +8,34 @@ const redirectUri = z.string().url().refine(value => {
   try { return new URL(value).origin === new URL(process.env.ZITE_APP_URL).origin; } catch { return false; }
 }, 'Redirect must stay on this app’s domain.');
 
+type MicrosoftTokenError = { error?: string; error_description?: string };
+
 export const getOpportunitiesMicrosoftConfig = publicFn({ method: 'GET', description: 'Returns the public Microsoft sign-in settings for hiring administrators' })
   .handler(async () => ({ tenantId: TENANT_ID, clientId: CLIENT_ID }));
 
 export const exchangeOpportunitiesMicrosoftCode = publicFn({ method: 'POST', description: 'Exchanges an Opportunities Microsoft sign-in code and checks hiring-admin access' })
   .validator(z.object({ code: z.string().min(1).max(4000), verifier: z.string().min(43).max(128), redirectUri }))
   .handler(async ({ data }) => {
-    const response = await fetch(`https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: CLIENT_ID, grant_type: 'authorization_code', code: data.code, redirect_uri: data.redirectUri, code_verifier: data.verifier, scope: 'openid profile email' }) });
-    if (!response.ok) { console.error('Microsoft code exchange failed', response.status); throw new ZiteError('UNAUTHORIZED', 'Microsoft sign-in did not finish. Please try again.'); }
+    const response = await fetch(`https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: CLIENT_ID, grant_type: 'authorization_code', code: data.code, redirect_uri: data.redirectUri, code_verifier: data.verifier, scope: 'openid profile email' }),
+    });
+    if (!response.ok) {
+      const providerError = await response.json().catch(() => ({})) as MicrosoftTokenError;
+      const aadCode = providerError.error_description?.match(/AADSTS\d+/)?.[0];
+      const diagnosticCode = aadCode ?? providerError.error ?? `HTTP_${response.status}`;
+      console.error('Microsoft authorization-code exchange was rejected', {
+        status: response.status,
+        code: diagnosticCode,
+        description: providerError.error_description?.slice(0, 700),
+      });
+      throw new ZiteError({
+        code: 'UNAUTHORIZED',
+        message: `Microsoft authorization-code exchange failed (${diagnosticCode}).`,
+        userFacingMessage: `Microsoft sign-in couldn't finish (code ${diagnosticCode}). Please try again. If it happens again, share this code with the app owner.`,
+      });
+    }
     const token = await response.json() as { access_token?: string };
     if (!token.access_token) throw new ZiteError('UNAUTHORIZED', 'Microsoft did not return a sign-in token.');
     const identity = await requireHiringAdmin(token.access_token);
