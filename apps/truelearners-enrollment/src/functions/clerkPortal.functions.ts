@@ -2,6 +2,7 @@ import { z } from 'zod/v3';
 import { publicFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { sendTransactionalEmail } from '../lib/email.server';
+import { tokenHash } from '../lib/portalAccess';
 
 const ISSUER = 'https://clerk.truelearners.org';
 const redirectSchema = z.string().url().refine(value => {
@@ -42,8 +43,23 @@ export const exchangeFamilyPortalClerkCode = publicFn({ method: 'POST', descript
     const sessionToken = [...raw].map(byte => byte.toString(16).padStart(2, '0')).join('');
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sessionToken));
     const tokenHash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-    await zite.parentPortalSessions.create({ record: { sessionLabel: `Clerk family portal · ${email}`, tokenHash, moodleUsername: '', familyEmail: email, expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), revoked: false } });
+    await zite.parentPortalSessions.create({ record: { sessionLabel: `Clerk family portal · ${email}`, tokenHash, moodleUsername: '', familyEmail: email, clerkUserId: profile.sub, expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), revoked: false } });
     return { sessionToken, email, name: profile.name ?? email };
+  });
+
+export const refreshFamilyPortalClerkProfile = publicFn({ method: 'POST', description: 'Refreshes the Family Portal account name and profile photo from Clerk' })
+  .validator(z.object({ sessionToken: z.string().regex(/^[a-f0-9]{64}$/) }))
+  .handler(async ({ data }) => {
+    const session = await zite.parentPortalSessions.findOne({ filters: { tokenHash: await tokenHash(data.sessionToken) } });
+    if (!session || session.revoked || !session.expiresAt || Date.parse(session.expiresAt) <= Date.now()) throw new ZiteError('UNAUTHORIZED', 'Please sign in to the Family Portal again.');
+    if (!session.clerkUserId) return null;
+    const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(session.clerkUserId)}`, { headers: { authorization: `Bearer ${process.env.ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY}` } });
+    if (!response.ok) { console.error('Family Portal Clerk profile refresh failed', response.status); throw new ZiteError('BAD_REQUEST', 'Your TrueLearners profile could not be refreshed. Try again shortly.'); }
+    const user = await response.json() as { id?: string; first_name?: string | null; last_name?: string | null; image_url?: string | null };
+    if (user.id !== session.clerkUserId) throw new ZiteError('UNAUTHORIZED', 'This TrueLearners profile could not be verified. Please sign in again.');
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+    const profileImageUrl = user.image_url?.startsWith('https://') ? user.image_url : '';
+    return { name, profileImageUrl };
   });
 
 async function hashSignupCode(email: string, code: string) {
@@ -52,8 +68,10 @@ async function hashSignupCode(email: string, code: string) {
 }
 
 const signupIdentity = z.object({
+  firstName: z.string().trim().min(1).max(100),
+  lastName: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(320).toLowerCase(),
-  username: z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_-]+$/).toLowerCase(),
+  username: z.string().trim().min(4).max(64).regex(/^[a-zA-Z0-9_-]+$/).toLowerCase(),
 });
 
 export const startFamilyPortalSignup = publicFn({ method: 'POST', description: 'Sends an email verification code to begin Family Portal account creation' })
@@ -66,7 +84,7 @@ export const startFamilyPortalSignup = publicFn({ method: 'POST', description: '
     }
     await Promise.all(records.filter(record => !record.used).map(record => zite.signupVerifications.update({ id: record.id, record: { used: true } })));
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
-    const challenge = await zite.signupVerifications.create({ record: { email: data.email, username: data.username, codeHash: await hashSignupCode(data.email, code), expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(), attempts: 0, used: false } });
+    const challenge = await zite.signupVerifications.create({ record: { email: data.email, username: data.username, firstName: data.firstName, lastName: data.lastName, codeHash: await hashSignupCode(data.email, code), expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(), attempts: 0, used: false } });
     try {
       await sendTransactionalEmail({ to: data.email, subject: 'Your TrueLearners sign-up code', text: `Your verification code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`, html: `<p>Use this code to verify your email and create your TrueLearners account:</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>`, fromName: 'TrueLearners Family Portal' });
     } catch (error) {
@@ -80,7 +98,7 @@ export const startFamilyPortalSignup = publicFn({ method: 'POST', description: '
 export const completeFamilyPortalSignup = publicFn({ method: 'POST', description: 'Verifies a Family Portal signup code and creates the account in Clerk' })
   .validator(signupIdentity.extend({ password: z.string().min(8).max(256), code: z.string().regex(/^\\d{6}$/) }))
   .handler(async ({ data }) => {
-    const challenge = await zite.signupVerifications.findOne({ filters: { email: data.email, username: data.username, used: false } });
+    const challenge = await zite.signupVerifications.findOne({ filters: { email: data.email, username: data.username, firstName: data.firstName, lastName: data.lastName, used: false } });
     if (!challenge || !challenge.expiresAt || Date.parse(challenge.expiresAt) <= Date.now()) {
       if (challenge) await zite.signupVerifications.update({ id: challenge.id, record: { used: true } });
       throw new ZiteError('BAD_REQUEST', 'That code has expired. Request a new one and try again.');
@@ -97,7 +115,7 @@ export const completeFamilyPortalSignup = publicFn({ method: 'POST', description
       response = await fetch('https://api.clerk.com/v1/users', {
         method: 'POST',
         headers: { authorization: `Bearer ${process.env.ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ email_address: [data.email], username: data.username, password: data.password }),
+        body: JSON.stringify({ email_address: [data.email], username: data.username, first_name: challenge.firstName, last_name: challenge.lastName, password: data.password }),
       });
     } catch (error) {
       console.error('Family Portal Clerk account creation request failed', error);

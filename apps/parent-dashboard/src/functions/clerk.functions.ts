@@ -30,27 +30,45 @@ export const exchangeOpportunitiesClerkCode = publicFn({ method: 'POST', descrip
     if (!tokens.access_token) throw new ZiteError('UNAUTHORIZED', 'TrueLearners did not complete sign-in. Please try again.');
     const profileResponse = await fetch(metadata.userinfo_endpoint, { headers: { authorization: `Bearer ${tokens.access_token}` } });
     if (!profileResponse.ok) throw new ZiteError('UNAUTHORIZED', 'We could not confirm your TrueLearners account. Please sign in again.');
-    const profile = await profileResponse.json() as { sub?: string; email?: string; email_verified?: boolean; name?: string; given_name?: string; family_name?: string };
+    const profile = await profileResponse.json() as { sub?: string; email?: string; email_verified?: boolean; name?: string; given_name?: string; family_name?: string; picture?: string };
     const email = profile.email?.trim().toLowerCase();
     if (!profile.sub || !email || profile.email_verified !== true) throw new ZiteError('UNAUTHORIZED', 'Use a verified email address on your TrueLearners account.');
     const { records } = await zite.applicants.findAll({ limit: 2000 });
     let applicant = records.find(row => row.clerkUserId === profile.sub) ?? records.find(row => row.email?.trim().toLowerCase() === email);
     const fullName = profile.name?.trim() || [profile.given_name, profile.family_name].filter(Boolean).join(' ') || email;
-    if (applicant) await zite.applicants.update({ id: applicant.id, record: { clerkUserId: profile.sub, email, fullName } });
-    else applicant = await zite.applicants.create({ record: { clerkUserId: profile.sub, email, fullName, phone: null } });
+    const profileImageUrl = profile.picture?.startsWith('https://') ? profile.picture : null;
+    if (applicant) await zite.applicants.update({ id: applicant.id, record: { clerkUserId: profile.sub, email, fullName, profileImageUrl } });
+    else applicant = await zite.applicants.create({ record: { clerkUserId: profile.sub, email, fullName, phone: null, profileImageUrl } });
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const sessionToken = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sessionToken));
     const tokenHash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
     await zite.applicantSessions.create({ record: { sessionLabel: `Clerk · ${email}`, tokenHash, applicant: applicant.id, expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), revoked: false } });
-    return { sessionToken, name: fullName, email };
+    return { sessionToken, name: fullName, email, profileImageUrl, provider: 'clerk' as const };
   });
 
 export const getOpportunitiesApplicant = publicFn({ method: 'POST', description: 'Checks the current TrueLearners applicant session' })
   .validator(z.object({ sessionToken: z.string().regex(/^[a-f0-9]{64}$/) }))
   .handler(async ({ data }) => {
     const applicant = await getApplicantSession(data.sessionToken);
-    return { name: applicant.fullName ?? '', email: applicant.email ?? '' };
+    return { name: applicant.fullName ?? '', email: applicant.email ?? '', profileImageUrl: applicant.profileImageUrl ?? '', provider: applicant.clerkUserId ? 'clerk' as const : 'google' as const };
+  });
+
+export const refreshOpportunitiesClerkProfile = publicFn({ method: 'POST', description: 'Refreshes the applicant name and profile photo from their TrueLearners account' })
+  .validator(z.object({ sessionToken: z.string().regex(/^[a-f0-9]{64}$/) }))
+  .handler(async ({ data }) => {
+    const applicant = await getApplicantSession(data.sessionToken);
+    if (!applicant.clerkUserId) return { name: applicant.fullName ?? '', email: applicant.email ?? '', profileImageUrl: applicant.profileImageUrl ?? '', provider: 'google' as const };
+    const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(applicant.clerkUserId)}`, { headers: { authorization: `Bearer ${process.env.ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY}` } });
+    if (!response.ok) { console.error('Clerk profile refresh failed', response.status); throw new ZiteError('BAD_REQUEST', 'Your TrueLearners profile could not be refreshed. Try again shortly.'); }
+    const user = await response.json() as { id?: string; first_name?: string | null; last_name?: string | null; image_url?: string | null; primary_email_address_id?: string | null; email_addresses?: { id: string; email_address: string; verification?: { status?: string } }[] };
+    if (user.id !== applicant.clerkUserId) throw new ZiteError('UNAUTHORIZED', 'This TrueLearners profile could not be verified. Please sign in again.');
+    const primaryEmail = user.email_addresses?.find(item => item.id === user.primary_email_address_id);
+    const email = primaryEmail?.verification?.status === 'verified' ? primaryEmail.email_address.trim().toLowerCase() : applicant.email ?? '';
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ').trim() || applicant.fullName || email;
+    const profileImageUrl = user.image_url?.startsWith('https://') ? user.image_url : null;
+    await zite.applicants.update({ id: applicant.id, record: { fullName: name, email, profileImageUrl } });
+    return { name, email, profileImageUrl: profileImageUrl ?? '', provider: 'clerk' as const };
   });
 
 export const signOutOpportunitiesApplicant = publicFn({ method: 'POST', description: 'Revokes the current TrueLearners applicant session' })

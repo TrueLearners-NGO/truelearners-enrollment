@@ -585,6 +585,7 @@ export type ParentPortalSessionsRecordType = {
   revoked?: boolean;
   /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
   createdAt?: string;
+  clerkUserId?: string;
 };
 
 /** What you may write when creating or updating a record in the "Parent Portal Sessions" table. */
@@ -595,6 +596,7 @@ export type ParentPortalSessionsRecordInput = {
   familyEmail: string | null;
   expiresAt: string | Date | null;
   revoked: string | boolean | null;
+  clerkUserId: string | null;
 };
 
 /** A record in the "Jobs" table, as it is read back. */
@@ -680,6 +682,7 @@ export type ApplicantsRecordType = {
   applications?: string | string[];
   /** Links to applicantSessions ("Applicant Sessions"). "Applicant Sessions" */
   applicantSessions?: string | string[];
+  profileImageUrl?: string;
 };
 
 /** What you may write when creating or updating a record in the "Applicants" table. */
@@ -690,6 +693,7 @@ export type ApplicantsRecordInput = {
   clerkUserId: string | null;
   applications: string | string[] | null;
   applicantSessions: string | string[] | null;
+  profileImageUrl: string | null;
 };
 
 /** A record in the "Applications" table, as it is read back. */
@@ -815,6 +819,8 @@ export type SignupVerificationsRecordType = {
   /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
   createdAt?: string;
   username?: string;
+  firstName?: string;
+  lastName?: string;
 };
 
 /** What you may write when creating or updating a record in the "Signup Verifications" table. */
@@ -825,6 +831,8 @@ export type SignupVerificationsRecordInput = {
   attempts: string | number | null;
   used: string | boolean | null;
   username: string | null;
+  firstName: string | null;
+  lastName: string | null;
 };
 
 export interface ZiteAuthUser {

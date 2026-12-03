@@ -2178,6 +2178,15 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "ffd5zAzLZJ2",
+          "sdkName": "clerkUserId",
+          "definition": {
+            "name": "Clerk User ID",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },
@@ -2593,6 +2602,15 @@
               "allowMultiple": true,
               "inverseFieldId": "fwyxQAEnPj1"
             }
+          }
+        },
+        {
+          "id": "f7ELSAxSQvX",
+          "sdkName": "profileImageUrl",
+          "definition": {
+            "name": "Profile Image URL",
+            "type": "url",
+            "template": {}
           }
         }
       ]
@@ -3120,6 +3138,24 @@
           "sdkName": "username",
           "definition": {
             "name": "Username",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsK6tKFyMew",
+          "sdkName": "firstName",
+          "definition": {
+            "name": "First Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5GWYpZsNjk",
+          "sdkName": "lastName",
+          "definition": {
+            "name": "Last Name",
             "type": "single_line_text",
             "template": {}
           }

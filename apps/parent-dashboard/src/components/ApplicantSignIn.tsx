@@ -27,15 +27,15 @@ export function ApplicantSignIn({ onSuccess, label = 'Sign in' }: { onSuccess: (
     if (!popup) { channel?.close(); setBusy(false); setError('Allow pop-ups for this site to continue with Google.'); return; }
     popupRef.current = popup;
     const cleanup = (close: boolean) => { window.removeEventListener('message', onMessage); channel?.removeEventListener('message', onChannelMessage); channel?.close(); window.clearInterval(monitor); if (close) popup.close(); popupRef.current = null; setBusy(false); };
-    const accept = (message: { type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string }) => {
+    const accept = (message: { type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string; profileImageUrl?: string }) => {
       if (message.type !== 'truelearners-opportunities-google-session' || message.nonce !== nonce) return;
       if (!message.sessionToken || !message.email) { cleanup(true); setError('Google sign-in could not be verified. Please try again.'); return; }
-      cleanup(true); onSuccess(message.sessionToken, { name: message.name ?? message.email, email: message.email }); setOpen(false);
+      cleanup(true); onSuccess(message.sessionToken, { name: message.name ?? message.email, email: message.email, profileImageUrl: message.profileImageUrl ?? '', provider: 'google' }); setOpen(false);
     };
-    const onMessage = (event: MessageEvent<{ type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string }>) => {
+    const onMessage = (event: MessageEvent<{ type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string; profileImageUrl?: string }>) => {
       if (event.origin === window.location.origin && event.source === popup) accept(event.data);
     };
-    const onChannelMessage = (event: MessageEvent<{ type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string }>) => accept(event.data);
+    const onChannelMessage = (event: MessageEvent<{ type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string; profileImageUrl?: string }>) => accept(event.data);
     channel?.addEventListener('message', onChannelMessage);
     const monitor = window.setInterval(() => { if (popup.closed) cleanup(false); }, 500);
     window.addEventListener('message', onMessage);
@@ -55,7 +55,7 @@ export function ApplicantSignIn({ onSuccess, label = 'Sign in' }: { onSuccess: (
       if (event.data.state !== state || !event.data.code) { setError(event.data.error || 'Sign-in could not be verified. Please try again.'); setBusy(false); return; }
       try {
         const result = await exchangeOpportunitiesClerkCode({ data: { code: event.data.code, verifier, redirectUri } });
-        onSuccess(result.sessionToken, { name: result.name, email: result.email });
+        onSuccess(result.sessionToken, { name: result.name, email: result.email, profileImageUrl: result.profileImageUrl ?? '', provider: 'clerk' });
         setOpen(false);
       } catch (err) { setError(err instanceof Error ? err.message : 'Sign-in did not finish. Please try again.'); }
       finally { setBusy(false); }
