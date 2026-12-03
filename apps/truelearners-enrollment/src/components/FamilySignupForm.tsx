@@ -8,6 +8,13 @@ import { getReferralAttribution } from '../lib/referral';
 
 type Stage = 'details' | 'verify' | 'complete';
 const CHANNEL = 'tl-family-signup-magic';
+function embeddedPortalOrigin() {
+  const parentCandidates = [document.referrer, new URLSearchParams(window.location.search).get('fillout-embed-parent-page') ?? ''];
+  for (const candidate of parentCandidates) {
+    try { const origin = new URL(candidate).origin; if (origin === 'https://student.truelearners.org') return origin; } catch { /* Ignore non-URL or empty referrers. */ }
+  }
+  return undefined;
+}
 type SessionResult = { sessionToken: string; email: string; returnPath?: string };
 export default function FamilySignupForm({ error, busy, onBack, onGoogle, onClear, onSession }: { error: string; busy: boolean; onBack: () => void; onGoogle: () => void; onClear: () => void; onSession: (token: string, email: string) => void }) {
   const [firstName, setFirstName] = useState('');
@@ -49,7 +56,7 @@ export default function FamilySignupForm({ error, busy, onBack, onGoogle, onClea
   };
   async function sendCode() {
     setFormError(''); onClear(); setSubmitting(true);
-    try { await startFamilyPortalSignup({ data: { firstName, lastName, email, username, ...getReferralAttribution() } }); setStage('verify'); setResendIn(60); }
+    try { await startFamilyPortalSignup({ data: { firstName, lastName, email, username, returnOrigin: embeddedPortalOrigin(), ...getReferralAttribution() } }); setStage('verify'); setResendIn(60); }
     catch (err) { setFormError(err instanceof Error ? err.message : 'We could not send a verification email. Please try again.'); }
     finally { setSubmitting(false); }
   }

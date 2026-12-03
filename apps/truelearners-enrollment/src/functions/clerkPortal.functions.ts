@@ -79,7 +79,7 @@ const signupIdentity = z.object({
 });
 
 export const startFamilyPortalSignup = publicFn({ method: 'POST', description: 'Sends a Family Portal signup code and secure verification link' })
-  .validator(signupIdentity.merge(referralSchema))
+  .validator(signupIdentity.merge(referralSchema).extend({ returnOrigin: z.literal('https://student.truelearners.org').optional() }))
   .handler(async ({ data }) => {
     const { records } = await zite.signupVerifications.findAll({ filters: { email: data.email }, sort: [{ field: 'createdAt', direction: 'desc' }], limit: 30 });
     const own = records.filter(row => row.appScope === 'Family Portal' || !row.appScope);
@@ -94,8 +94,9 @@ export const startFamilyPortalSignup = publicFn({ method: 'POST', description: '
       referralSource: data.referralSource, referrerHost: data.referrerHost, landingPath: data.landingPath,
       utmSource: data.utmSource, utmMedium: data.utmMedium, utmCampaign: data.utmCampaign,
     } });
-    const magicUrl = new URL('/sign-up-return', process.env.ZITE_APP_URL);
-    magicUrl.searchParams.set('token', magicToken);
+    const magicUrl = data.returnOrigin ? new URL('/', data.returnOrigin) : new URL('/sign-up-return', process.env.ZITE_APP_URL);
+    if (data.returnOrigin) magicUrl.hash = `family-signup=${magicToken}`;
+    else magicUrl.searchParams.set('token', magicToken);
     const link = magicUrl.toString();
     try {
       await sendTransactionalEmail({
