@@ -16,6 +16,10 @@
     "brevo": {
       "type": "brevo",
       "connectionId": "svc_593474"
+    },
+    "onedrive": {
+      "type": "onedrive",
+      "connectionId": "svc_593882"
     }
   },
   "envVars": {
