@@ -17,6 +17,30 @@ export function ApplicantSignIn({ onSuccess, label = 'Sign in' }: { onSuccess: (
   const [open, setOpen] = useState(false);
   const popupRef = useRef<Window | null>(null);
   useEffect(() => () => popupRef.current?.close(), []);
+  const signInWithGoogle = () => {
+    setBusy(true); setError('');
+    const nonce = crypto.randomUUID();
+    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(`tl-opportunities-auth:${nonce}`);
+    const url = new URL('/google-auth-return', window.location.origin);
+    url.searchParams.set('nonce', nonce);
+    const popup = window.open(url.toString(), `truelearners-opportunities-google-${nonce}`, 'popup,width=520,height=720,resizable=yes,scrollbars=yes');
+    if (!popup) { channel?.close(); setBusy(false); setError('Allow pop-ups for this site to continue with Google.'); return; }
+    popupRef.current = popup;
+    const cleanup = (close: boolean) => { window.removeEventListener('message', onMessage); channel?.removeEventListener('message', onChannelMessage); channel?.close(); window.clearInterval(monitor); if (close) popup.close(); popupRef.current = null; setBusy(false); };
+    const accept = (message: { type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string }) => {
+      if (message.type !== 'truelearners-opportunities-google-session' || message.nonce !== nonce) return;
+      if (!message.sessionToken || !message.email) { cleanup(true); setError('Google sign-in could not be verified. Please try again.'); return; }
+      cleanup(true); onSuccess(message.sessionToken, { name: message.name ?? message.email, email: message.email }); setOpen(false);
+    };
+    const onMessage = (event: MessageEvent<{ type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string }>) => {
+      if (event.origin === window.location.origin && event.source === popup) accept(event.data);
+    };
+    const onChannelMessage = (event: MessageEvent<{ type?: string; nonce?: string; sessionToken?: string; name?: string; email?: string }>) => accept(event.data);
+    channel?.addEventListener('message', onChannelMessage);
+    const monitor = window.setInterval(() => { if (popup.closed) cleanup(false); }, 500);
+    window.addEventListener('message', onMessage);
+  };
+
   const signIn = async () => {
     setBusy(true); setError('');
     const popup = window.open('about:blank', 'truelearners-opportunities-auth', 'popup,width=520,height=720,resizable=yes,scrollbars=yes');
@@ -47,8 +71,9 @@ export function ApplicantSignIn({ onSuccess, label = 'Sign in' }: { onSuccess: (
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild><Button className="rounded-full px-5">{label}</Button></DialogTrigger>
     <DialogContent className="sm:max-w-md">
-      <DialogHeader><div className="mb-2 flex justify-center"><BrandLockup compact/></div><DialogTitle className="text-center">Sign in to Opportunities</DialogTitle><DialogDescription className="text-center">Choose the sign-in option for your TrueLearners account.</DialogDescription></DialogHeader>
+      <DialogHeader><div className="mb-2 flex justify-center"><BrandLockup compact/></div><DialogTitle className="text-center">Sign in to Opportunities</DialogTitle><DialogDescription className="text-center">Applicants can use a TrueLearners or Google account.</DialogDescription></DialogHeader>
       <div className="grid gap-3 pt-2"><Button onClick={() => void signIn()} disabled={busy} className="h-11 w-full">{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin"/> : <LogIn className="mr-2 h-4 w-4"/>}{busy ? 'Opening secure sign-in…' : 'Continue with TrueLearners account'}</Button>
+        <Button onClick={signInWithGoogle} disabled={busy} variant="outline" className="h-11 w-full">{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin"/> : <LogIn className="mr-2 h-4 w-4"/>}Continue with Google</Button>
         <Button asChild variant="outline" className="h-11 w-full"><Link to="/admin" onClick={() => setOpen(false)}><ShieldCheck className="mr-2 h-4 w-4"/>Continue with Microsoft</Link></Button>
         <p className="text-center text-xs text-muted-foreground">Microsoft sign-in is for hiring admins only.</p>
         {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}

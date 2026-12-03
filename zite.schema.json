@@ -3114,6 +3114,15 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "finGK7cz29k",
+          "sdkName": "username",
+          "definition": {
+            "name": "Username",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     }

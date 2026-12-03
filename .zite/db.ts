@@ -814,6 +814,7 @@ export type SignupVerificationsRecordType = {
   used?: boolean;
   /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
   createdAt?: string;
+  username?: string;
 };
 
 /** What you may write when creating or updating a record in the "Signup Verifications" table. */
@@ -823,6 +824,7 @@ export type SignupVerificationsRecordInput = {
   expiresAt: string | Date | null;
   attempts: string | number | null;
   used: string | boolean | null;
+  username: string | null;
 };
 
 export interface ZiteAuthUser {

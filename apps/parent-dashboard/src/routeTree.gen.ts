@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as GoogleAuthReturnRouteImport } from './routes/google-auth-return'
 import { Route as MyApplicationsRouteImport } from './routes/my-applications'
 import { Route as SignInReturnRouteImport } from './routes/sign-in-return'
 import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
@@ -28,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoogleAuthReturnRoute = GoogleAuthReturnRouteImport.update({
+  id: '/google-auth-return',
+  path: '/google-auth-return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyApplicationsRoute = MyApplicationsRouteImport.update({
@@ -74,6 +80,7 @@ const AdminPipelineJobIdRoute = AdminPipelineJobIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/google-auth-return': typeof GoogleAuthReturnRoute
   '/my-applications': typeof MyApplicationsRoute
   '/sign-in-return': typeof SignInReturnRoute
   '/admin/candidates': typeof AdminCandidatesRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/google-auth-return': typeof GoogleAuthReturnRoute
   '/my-applications': typeof MyApplicationsRoute
   '/sign-in-return': typeof SignInReturnRoute
   '/admin/candidates': typeof AdminCandidatesRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/google-auth-return': typeof GoogleAuthReturnRoute
   '/my-applications': typeof MyApplicationsRoute
   '/sign-in-return': typeof SignInReturnRoute
   '/admin/candidates': typeof AdminCandidatesRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/google-auth-return'
     | '/my-applications'
     | '/sign-in-return'
     | '/admin/candidates'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/google-auth-return'
     | '/my-applications'
     | '/sign-in-return'
     | '/admin/candidates'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/google-auth-return'
     | '/my-applications'
     | '/sign-in-return'
     | '/admin/candidates'
@@ -150,6 +162,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  GoogleAuthReturnRoute: typeof GoogleAuthReturnRoute
   MyApplicationsRoute: typeof MyApplicationsRoute
   SignInReturnRoute: typeof SignInReturnRoute
   JobsIdRoute: typeof JobsIdRoute
@@ -169,6 +182,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/google-auth-return': {
+      id: '/google-auth-return'
+      path: '/google-auth-return'
+      fullPath: '/google-auth-return'
+      preLoaderRoute: typeof GoogleAuthReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-applications': {
@@ -251,6 +271,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  GoogleAuthReturnRoute: GoogleAuthReturnRoute,
   MyApplicationsRoute: MyApplicationsRoute,
   SignInReturnRoute: SignInReturnRoute,
   JobsIdRoute: JobsIdRoute,

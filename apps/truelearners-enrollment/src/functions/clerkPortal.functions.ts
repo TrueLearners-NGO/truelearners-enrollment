@@ -1,6 +1,7 @@
 import { z } from 'zod/v3';
 import { publicFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
+import { sendTransactionalEmail } from '../lib/email.server';
 
 const ISSUER = 'https://clerk.truelearners.org';
 const redirectSchema = z.string().url().refine(value => {
@@ -43,4 +44,75 @@ export const exchangeFamilyPortalClerkCode = publicFn({ method: 'POST', descript
     const tokenHash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
     await zite.parentPortalSessions.create({ record: { sessionLabel: `Clerk family portal · ${email}`, tokenHash, moodleUsername: '', familyEmail: email, expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), revoked: false } });
     return { sessionToken, email, name: profile.name ?? email };
+  });
+
+async function hashSignupCode(email: string, code: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${email}:${code}`));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const signupIdentity = z.object({
+  email: z.string().trim().email().max(320).toLowerCase(),
+  username: z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_-]+$/).toLowerCase(),
+});
+
+export const startFamilyPortalSignup = publicFn({ method: 'POST', description: 'Sends an email verification code to begin Family Portal account creation' })
+  .validator(signupIdentity)
+  .handler(async ({ data }) => {
+    const { records } = await zite.signupVerifications.findAll({ filters: { email: data.email }, sort: [{ field: 'createdAt', direction: 'desc' }], limit: 20 });
+    const latest = records[0];
+    if (latest?.createdAt && Date.now() - Date.parse(latest.createdAt) < 60_000) {
+      throw new ZiteError('RATE_LIMITED', 'Please wait a minute before requesting another code.');
+    }
+    await Promise.all(records.filter(record => !record.used).map(record => zite.signupVerifications.update({ id: record.id, record: { used: true } })));
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
+    const challenge = await zite.signupVerifications.create({ record: { email: data.email, username: data.username, codeHash: await hashSignupCode(data.email, code), expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(), attempts: 0, used: false } });
+    try {
+      await sendTransactionalEmail({ to: data.email, subject: 'Your TrueLearners sign-up code', text: `Your verification code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`, html: `<p>Use this code to verify your email and create your TrueLearners account:</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>`, fromName: 'TrueLearners Family Portal' });
+    } catch (error) {
+      await zite.signupVerifications.update({ id: challenge.id, record: { used: true } });
+      console.error('Family Portal signup verification email failed', error);
+      throw new ZiteError('BAD_REQUEST', 'We could not send a verification code right now. Please try again shortly.');
+    }
+    return { email: data.email };
+  });
+
+export const completeFamilyPortalSignup = publicFn({ method: 'POST', description: 'Verifies a Family Portal signup code and creates the account in Clerk' })
+  .validator(signupIdentity.extend({ password: z.string().min(8).max(256), code: z.string().regex(/^\\d{6}$/) }))
+  .handler(async ({ data }) => {
+    const challenge = await zite.signupVerifications.findOne({ filters: { email: data.email, username: data.username, used: false } });
+    if (!challenge || !challenge.expiresAt || Date.parse(challenge.expiresAt) <= Date.now()) {
+      if (challenge) await zite.signupVerifications.update({ id: challenge.id, record: { used: true } });
+      throw new ZiteError('BAD_REQUEST', 'That code has expired. Request a new one and try again.');
+    }
+    const codeHash = await hashSignupCode(data.email, data.code);
+    if (codeHash !== challenge.codeHash) {
+      const attempts = Number(challenge.attempts ?? 0) + 1;
+      await zite.signupVerifications.update({ id: challenge.id, record: { attempts, used: attempts >= 5 } });
+      throw new ZiteError('BAD_REQUEST', attempts >= 5 ? 'Too many incorrect attempts. Request a new code to continue.' : 'That code is incorrect. Check it and try again.');
+    }
+
+    let response: Response;
+    try {
+      response = await fetch('https://api.clerk.com/v1/users', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${process.env.ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ email_address: [data.email], username: data.username, password: data.password }),
+      });
+    } catch (error) {
+      console.error('Family Portal Clerk account creation request failed', error);
+      throw new ZiteError('BAD_REQUEST', 'Account creation is temporarily unavailable. Please try again.');
+    }
+    if (!response.ok) {
+      const result = await response.json().catch(() => null) as { errors?: { code?: string }[] } | null;
+      const codes = result?.errors?.map(item => item.code ?? '') ?? [];
+      if (codes.some(code => code.includes('identifier_exists'))) throw new ZiteError('CONFLICT', 'An account with this email already exists. Log in or use a different email.');
+      if (codes.some(code => code.includes('username_exists'))) throw new ZiteError('CONFLICT', 'That username is already taken. Request a new code and try again.');
+      if (codes.some(code => code.includes('password_too_common') || code.includes('password_too_weak'))) throw new ZiteError('BAD_REQUEST', 'Choose a stronger password and try again.');
+      if (codes.some(code => code.includes('password_too_short'))) throw new ZiteError('BAD_REQUEST', 'Your password must be at least 8 characters.');
+      console.error('Family Portal Clerk account creation rejected', response.status, codes);
+      throw new ZiteError('BAD_REQUEST', 'Clerk could not create this account. Check your details and try again.');
+    }
+    await zite.signupVerifications.update({ id: challenge.id, record: { used: true } });
+    return { email: data.email, username: data.username };
   });
