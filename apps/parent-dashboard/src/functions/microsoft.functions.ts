@@ -19,7 +19,7 @@ export const exchangeOpportunitiesMicrosoftCode = publicFn({ method: 'POST', des
     const response = await fetch(`https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_id: CLIENT_ID, grant_type: 'authorization_code', code: data.code, redirect_uri: data.redirectUri, code_verifier: data.verifier, scope: 'openid profile email' }),
+      body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: process.env.ZITE_OPPORTUNITIES_MICROSOFT_CLIENT_SECRET, grant_type: 'authorization_code', code: data.code, redirect_uri: data.redirectUri, code_verifier: data.verifier, scope: 'openid profile email' }),
     });
     if (!response.ok) {
       const providerError = await response.json().catch(() => ({})) as MicrosoftTokenError;
