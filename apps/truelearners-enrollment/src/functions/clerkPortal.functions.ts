@@ -96,7 +96,7 @@ export const startFamilyPortalSignup = publicFn({ method: 'POST', description: '
   });
 
 export const completeFamilyPortalSignup = publicFn({ method: 'POST', description: 'Verifies a Family Portal signup code and creates the account in Clerk' })
-  .validator(signupIdentity.extend({ password: z.string().min(8).max(256), code: z.string().regex(/^\\d{6}$/) }))
+  .validator(signupIdentity.extend({ password: z.string().min(8).max(256), code: z.string().regex(/^[0-9]{6}$/) }))
   .handler(async ({ data }) => {
     const challenge = await zite.signupVerifications.findOne({ filters: { email: data.email, username: data.username, firstName: data.firstName, lastName: data.lastName, used: false } });
     if (!challenge || !challenge.expiresAt || Date.parse(challenge.expiresAt) <= Date.now()) {
