@@ -23,6 +23,9 @@
     },
     "ZITE_OPPORTUNITIES_CLERK_CLIENT_SECRET": {
       "description": "OAuth client secret for the TrueLearners Opportunities Clerk application."
+    },
+    "ZITE_OPPORTUNITIES_MICROSOFT_CLIENT_SECRET": {
+      "description": "Client secret for the Microsoft Entra app registration used by ATS hiring-admin sign-in."
     }
   },
   "integrationSettings": {

@@ -21,6 +21,8 @@ declare namespace NodeJS {
     ZITE_OPPORTUNITIES_CLERK_CLIENT_ID: string;
     /** OAuth client secret for the TrueLearners Opportunities Clerk application. */
     ZITE_OPPORTUNITIES_CLERK_CLIENT_SECRET: string;
+    /** Client secret for the Microsoft Entra app registration used by ATS hiring-admin sign-in. */
+    ZITE_OPPORTUNITIES_MICROSOFT_CLIENT_SECRET: string;
     [key: string]: string | undefined;
   }
 }
