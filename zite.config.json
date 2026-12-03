@@ -9,10 +9,6 @@
       "connectionId": "svc_579726",
       "provider": "outlookEmail"
     },
-    "onedrive": {
-      "type": "onedrive",
-      "connectionId": "svc_584258"
-    },
     "jira": {
       "type": "jira",
       "connectionId": "svc_584259"
