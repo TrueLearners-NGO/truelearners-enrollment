@@ -11,6 +11,7 @@ import { Textarea } from '@project/components/ui/textarea';
 import { Checkbox } from '@project/components/ui/checkbox';
 import { useUpload } from 'zitejs/upload';
 import { BrandLockup } from '../components/BrandLockup';
+import { getReferralAttribution } from '../lib/referral';
 
 export const Route = createFileRoute('/jobs/$id')({
   head: () => ({ meta: [{ title: 'Opportunity | TrueLearners' }] }),
@@ -33,7 +34,7 @@ function JobDetail() {
     const missing = job.questions.find(question => question.required && (answers[question.id] == null || answers[question.id] === '' || (Array.isArray(answers[question.id]) && !(answers[question.id] as unknown[]).length)));
     if (missing) { toast.error(`Please complete: ${missing.label}`); document.getElementById(`q-${missing.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     setBusy(true);
-    try { const result = await submitJobApplication({ data: { jobId: job.id, sessionToken: auth.sessionToken, answers } }); setSubmitted(true); toast.success(result.alreadyApplied ? 'You already applied. Your existing application is in My applications.' : 'Your application was received.'); }
+    try { const result = await submitJobApplication({ data: { jobId: job.id, sessionToken: auth.sessionToken, answers, ...getReferralAttribution() } }); setSubmitted(true); toast.success(result.alreadyApplied ? 'You already applied. Your existing application is in My applications.' : 'Your application was received.'); }
     catch (error) { toast.error(error instanceof Error ? error.message : 'We could not submit your application.'); }
     finally { setBusy(false); }
   };

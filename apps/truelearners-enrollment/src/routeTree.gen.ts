@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignInReturnRouteImport } from './routes/sign-in-return'
+import { Route as SignUpReturnRouteImport } from './routes/sign-up-return'
 import { Route as ApiEndpointRouteImport } from './routes/api/$endpoint'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const SignInReturnRoute = SignInReturnRouteImport.update({
   path: '/sign-in-return',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignUpReturnRoute = SignUpReturnRouteImport.update({
+  id: '/sign-up-return',
+  path: '/sign-up-return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEndpointRoute = ApiEndpointRouteImport.update({
   id: '/api/$endpoint',
   path: '/api/$endpoint',
@@ -32,30 +38,35 @@ const ApiEndpointRoute = ApiEndpointRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sign-in-return': typeof SignInReturnRoute
+  '/sign-up-return': typeof SignUpReturnRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sign-in-return': typeof SignInReturnRoute
+  '/sign-up-return': typeof SignUpReturnRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/sign-in-return': typeof SignInReturnRoute
+  '/sign-up-return': typeof SignUpReturnRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sign-in-return' | '/api/$endpoint'
+  fullPaths: '/' | '/sign-in-return' | '/sign-up-return' | '/api/$endpoint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sign-in-return' | '/api/$endpoint'
-  id: '__root__' | '/' | '/sign-in-return' | '/api/$endpoint'
+  to: '/' | '/sign-in-return' | '/sign-up-return' | '/api/$endpoint'
+  id:
+    '__root__' | '/' | '/sign-in-return' | '/sign-up-return' | '/api/$endpoint'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SignInReturnRoute: typeof SignInReturnRoute
+  SignUpReturnRoute: typeof SignUpReturnRoute
   ApiEndpointRoute: typeof ApiEndpointRoute
 }
 
@@ -75,6 +86,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sign-up-return': {
+      id: '/sign-up-return'
+      path: '/sign-up-return'
+      fullPath: '/sign-up-return'
+      preLoaderRoute: typeof SignUpReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/$endpoint': {
       id: '/api/$endpoint'
       path: '/api/$endpoint'
@@ -88,6 +106,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SignInReturnRoute: SignInReturnRoute,
+  SignUpReturnRoute: SignUpReturnRoute,
   ApiEndpointRoute: ApiEndpointRoute,
 }
 export const routeTree = rootRouteImport

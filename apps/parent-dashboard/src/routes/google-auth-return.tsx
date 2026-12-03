@@ -4,6 +4,7 @@ import { loginWithRedirect, useAuth } from 'zitejs/auth';
 import { LoaderCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { createGoogleApplicantSession } from '../functions/googleApplicant.functions';
+import { getReferralAttribution } from '../lib/referral';
 
 export const Route = createFileRoute('/google-auth-return')({ ssr: false, component: GoogleAuthReturn });
 function GoogleAuthReturn() {
@@ -17,7 +18,7 @@ function GoogleAuthReturn() {
   useEffect(() => {
     if (!validNonce || isLoading || !user || sent.current) return;
     sent.current = true; setBusy(true);
-    void createGoogleApplicantSession({ data: {} }).then(result => {
+    void createGoogleApplicantSession({ data: getReferralAttribution() }).then(result => {
       const message = { type: 'truelearners-opportunities-google-session', nonce, ...result };
       if (typeof BroadcastChannel !== 'undefined') {
         const channel = new BroadcastChannel(`tl-opportunities-auth:${nonce}`);

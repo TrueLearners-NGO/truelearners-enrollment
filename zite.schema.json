@@ -3159,6 +3159,261 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "f5s1VHvTfsW",
+          "sdkName": "magicLinkTokenHash",
+          "definition": {
+            "name": "Magic Link Token Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7fSvB2BkyS",
+          "sdkName": "appScope",
+          "definition": {
+            "name": "App Scope",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "gYgv",
+                  "label": "Family Portal",
+                  "color": "purple"
+                },
+                {
+                  "value": "6cyt",
+                  "label": "Opportunities ATS",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fbUYJpLZabT",
+          "sdkName": "returnPath",
+          "definition": {
+            "name": "Return Path",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjN3Chxsc3N",
+          "sdkName": "referralSource",
+          "definition": {
+            "name": "Referral Source",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fc6dfUTXK3g",
+          "sdkName": "referrerHost",
+          "definition": {
+            "name": "Referrer Host",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsAhNMLEvgK",
+          "sdkName": "landingPath",
+          "definition": {
+            "name": "Landing Path",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6fap3g1yh4",
+          "sdkName": "utmSource",
+          "definition": {
+            "name": "UTM Source",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ff8FQT3Efer",
+          "sdkName": "utmMedium",
+          "definition": {
+            "name": "UTM Medium",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsSMutV7A5a",
+          "sdkName": "utmCampaign",
+          "definition": {
+            "name": "UTM Campaign",
+            "type": "single_line_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "ttBDvM5oyxe",
+      "sdkName": "referralEvents",
+      "name": "Referral Events",
+      "primaryFieldId": "fu6C1e62ppd",
+      "fields": [
+        {
+          "id": "fu6C1e62ppd",
+          "sdkName": "eventSummary",
+          "definition": {
+            "name": "Event Summary",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxr6Smg3iZE",
+          "sdkName": "app",
+          "definition": {
+            "name": "App",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "9Gbz",
+                  "label": "Family Portal",
+                  "color": "purple"
+                },
+                {
+                  "value": "kosa",
+                  "label": "Opportunities ATS",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fmmfjVb3Lnw",
+          "sdkName": "eventType",
+          "definition": {
+            "name": "Event Type",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "kBR2",
+                  "label": "Family Signup",
+                  "color": "purple"
+                },
+                {
+                  "value": "rY9H",
+                  "label": "ATS Application",
+                  "color": "orange"
+                },
+                {
+                  "value": "rVDB",
+                  "label": "Applicant Signup",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fuZ71cy1urA",
+          "sdkName": "referralSource",
+          "definition": {
+            "name": "Referral Source",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9EEjwwFX1g",
+          "sdkName": "referrerHost",
+          "definition": {
+            "name": "Referrer Host",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fgJ3aK3npHb",
+          "sdkName": "landingPath",
+          "definition": {
+            "name": "Landing Path",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjXVBwtwrp3",
+          "sdkName": "utmSource",
+          "definition": {
+            "name": "UTM Source",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fnsjXUfnnqV",
+          "sdkName": "utmMedium",
+          "definition": {
+            "name": "UTM Medium",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmQbJSX6fcb",
+          "sdkName": "utmCampaign",
+          "definition": {
+            "name": "UTM Campaign",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fo9k9ngjaVp",
+          "sdkName": "jiraIssueKey",
+          "definition": {
+            "name": "Jira Issue Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7Ax5N6pQCD",
+          "sdkName": "syncStatus",
+          "definition": {
+            "name": "Sync Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "p17e",
+                  "label": "Pending",
+                  "color": "purple"
+                },
+                {
+                  "value": "mcbc",
+                  "label": "Synced",
+                  "color": "orange"
+                },
+                {
+                  "value": "kAg7",
+                  "label": "Failed",
+                  "color": "blue"
+                }
+              ],
+              "defaultValue": "p17e",
+              "disableColors": false
+            }
+          }
         }
       ]
     }

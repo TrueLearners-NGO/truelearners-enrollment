@@ -821,6 +821,15 @@ export type SignupVerificationsRecordType = {
   username?: string;
   firstName?: string;
   lastName?: string;
+  magicLinkTokenHash?: string;
+  appScope?: "Family Portal" | "Opportunities ATS" | string;
+  returnPath?: string;
+  referralSource?: string;
+  referrerHost?: string;
+  landingPath?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
 };
 
 /** What you may write when creating or updating a record in the "Signup Verifications" table. */
@@ -833,6 +842,47 @@ export type SignupVerificationsRecordInput = {
   username: string | null;
   firstName: string | null;
   lastName: string | null;
+  magicLinkTokenHash: string | null;
+  appScope: "Family Portal" | "Opportunities ATS" | string | null;
+  returnPath: string | null;
+  referralSource: string | null;
+  referrerHost: string | null;
+  landingPath: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+};
+
+/** A record in the "Referral Events" table, as it is read back. */
+export type ReferralEventsRecordType = {
+  id: string;
+  /** Primary field. "Event Summary" */
+  eventSummary?: string;
+  app?: "Family Portal" | "Opportunities ATS" | string;
+  eventType?: "Family Signup" | "ATS Application" | "Applicant Signup" | string;
+  referralSource?: string;
+  referrerHost?: string;
+  landingPath?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  jiraIssueKey?: string;
+  syncStatus?: "Pending" | "Synced" | "Failed" | string;
+};
+
+/** What you may write when creating or updating a record in the "Referral Events" table. */
+export type ReferralEventsRecordInput = {
+  eventSummary: string | null;
+  app: "Family Portal" | "Opportunities ATS" | string | null;
+  eventType: "Family Signup" | "ATS Application" | "Applicant Signup" | string | null;
+  referralSource: string | null;
+  referrerHost: string | null;
+  landingPath: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  jiraIssueKey: string | null;
+  syncStatus: "Pending" | "Synced" | "Failed" | string | null;
 };
 
 export interface ZiteAuthUser {
@@ -868,6 +918,7 @@ export const zite = {
   applicantSessions: createTableClient<ApplicantSessionsRecordType, ApplicantSessionsRecordInput>('ApplicantSessions'), // "Applicant Sessions"
   hiringAdmins: createTableClient<HiringAdminsRecordType, HiringAdminsRecordInput>('HiringAdmins'), // "Hiring Admins"
   signupVerifications: createTableClient<SignupVerificationsRecordType, SignupVerificationsRecordInput>('SignupVerifications'), // "Signup Verifications"
+  referralEvents: createTableClient<ReferralEventsRecordType, ReferralEventsRecordInput>('ReferralEvents'), // "Referral Events"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

@@ -4,10 +4,20 @@ import { zite } from 'zitejs/db';
 import { sendTransactionalEmail } from '../lib/email.server';
 import { ids, requireHiringAdmin, toPublicJob } from '../lib/ats.server';
 import { getApplicantSession } from '../lib/clerk.server';
+import { recordReferralEvent } from '../lib/referralEvents.server';
+import type { ReferralAttribution } from '../lib/referral';
 
 const availabilitySchema = z.object({ days: z.array(z.string()), slots: z.record(z.string(), z.array(z.string())) });
 const answerSchema = z.record(z.string(), z.unknown());
 const starts = ['4:00', '4:30', '5:00', '5:30', '6:00', '6:30', '7:00'];
+const referralSchema = z.object({
+  referralSource: z.string().trim().max(180).optional().default('Direct'),
+  referrerHost: z.string().trim().max(255).optional().default(''),
+  landingPath: z.string().trim().max(300).optional().default('/'),
+  utmSource: z.string().trim().max(180).optional().default(''),
+  utmMedium: z.string().trim().max(180).optional().default(''),
+  utmCampaign: z.string().trim().max(180).optional().default(''),
+});
 
 export const listPublishedJobs = publicFn({ method: 'GET', description: 'Lists published TrueLearners opportunities for the public job board' })
   .handler(async () => {
@@ -29,7 +39,7 @@ export const getPublishedJob = publicFn({ method: 'GET', description: 'Shows a p
   });
 
 export const submitJobApplication = publicFn({ method: 'POST', description: 'Submits a Clerk-authenticated applicant’s answers for one published opportunity' })
-  .validator(z.object({ jobId: z.string().min(1), sessionToken: z.string().regex(/^[a-f0-9]{64}$/), answers: answerSchema }))
+  .validator(z.object({ jobId: z.string().min(1), sessionToken: z.string().regex(/^[a-f0-9]{64}$/), answers: answerSchema }).merge(referralSchema))
   .handler(async ({ data }) => {
     const applicant = await getApplicantSession(data.sessionToken);
     const email = (applicant.email ?? '').trim().toLowerCase();
@@ -62,6 +72,8 @@ export const submitJobApplication = publicFn({ method: 'POST', description: 'Sub
     const uploadedFiles = Object.values(data.answers).flatMap(value => value && typeof value === 'object' && 'url' in value && typeof value.url === 'string' ? [{ url: value.url, filename: 'filename' in value && typeof value.filename === 'string' ? value.filename : 'application-file' }] : []);
     const application = await zite.applications.create({ record: { job: job.id, applicant: applicant.id, stage: 'New', answers: JSON.stringify({ ...data.answers, _questionSnapshots: questions.records.map(question => ({ id: question.id, label: question.label ?? '', type: question.questionType ?? 'Short Answer' })) }), availabilitySummary, attachments: uploadedFiles, stageUpdatedAt: new Date().toISOString(), rating: null } });
     await zite.applicationActivity.create({ record: { application: application.id, message: 'Application submitted.', kind: 'Stage Change', visibleToApplicant: true, fromStage: '', toStage: 'New', authorEmail: email } });
+    const attribution: ReferralAttribution = { referralSource: data.referralSource, referrerHost: data.referrerHost, landingPath: data.landingPath, utmSource: data.utmSource, utmMedium: data.utmMedium, utmCampaign: data.utmCampaign };
+    try { await recordReferralEvent('Opportunities ATS', 'ATS Application', attribution); } catch (error) { console.error('ATS application referral event could not be recorded', error); }
     try {
       await sendTransactionalEmail({ to: email, subject: `Application received: ${job.title ?? 'TrueLearners opportunity'}`, text: `Thank you for applying for ${job.title ?? 'a TrueLearners opportunity'}. Your application has been received. You can check its progress from My applications.`, layout: 'plain' });
       await sendTransactionalEmail({ to: 'admin@truelearners.org', subject: `New application: ${job.title ?? 'TrueLearners opportunity'}`, text: `${applicant.fullName || email} (${email}) applied for ${job.title ?? 'a TrueLearners opportunity'}.`, layout: 'plain' });

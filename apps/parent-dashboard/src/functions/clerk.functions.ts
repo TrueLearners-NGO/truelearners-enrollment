@@ -2,8 +2,18 @@ import { z } from 'zod/v3';
 import { publicFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { getApplicantSession } from '../lib/clerk.server';
+import { recordReferralEvent } from '../lib/referralEvents.server';
+import type { ReferralAttribution } from '../lib/referral';
 
 const ISSUER = 'https://clerk.truelearners.org';
+const attributionSchema = z.object({
+  referralSource: z.string().trim().max(180).optional().default('Direct'),
+  referrerHost: z.string().trim().max(255).optional().default(''),
+  landingPath: z.string().trim().max(300).optional().default('/'),
+  utmSource: z.string().trim().max(180).optional().default(''),
+  utmMedium: z.string().trim().max(180).optional().default(''),
+  utmCampaign: z.string().trim().max(180).optional().default(''),
+});
 const redirectUriSchema = z.string().url().refine(value => {
   try { return new URL(value).origin === new URL(process.env.ZITE_APP_URL).origin; } catch { return false; }
 }, 'Redirect must stay on this app’s domain.');
@@ -18,7 +28,7 @@ export const getOpportunitiesClerkConfig = publicFn({ method: 'GET', description
   });
 
 export const exchangeOpportunitiesClerkCode = publicFn({ method: 'POST', description: 'Exchanges an Opportunities Clerk sign-in code for a secure applicant session' })
-  .validator(z.object({ code: z.string().min(1).max(4000), verifier: z.string().min(43).max(128), redirectUri: redirectUriSchema }))
+  .validator(z.object({ code: z.string().min(1).max(4000), verifier: z.string().min(43).max(128), redirectUri: redirectUriSchema }).merge(attributionSchema))
   .handler(async ({ data }) => {
     const configResponse = await fetch(`${ISSUER}/.well-known/openid-configuration`);
     if (!configResponse.ok) throw new ZiteError('UNAUTHORIZED', 'TrueLearners sign-in is temporarily unavailable. Please try again.');
@@ -35,10 +45,15 @@ export const exchangeOpportunitiesClerkCode = publicFn({ method: 'POST', descrip
     if (!profile.sub || !email || profile.email_verified !== true) throw new ZiteError('UNAUTHORIZED', 'Use a verified email address on your TrueLearners account.');
     const { records } = await zite.applicants.findAll({ limit: 2000 });
     let applicant = records.find(row => row.clerkUserId === profile.sub) ?? records.find(row => row.email?.trim().toLowerCase() === email);
+    const newApplicant = !applicant;
     const fullName = profile.name?.trim() || [profile.given_name, profile.family_name].filter(Boolean).join(' ') || email;
     const profileImageUrl = profile.picture?.startsWith('https://') ? profile.picture : null;
     if (applicant) await zite.applicants.update({ id: applicant.id, record: { clerkUserId: profile.sub, email, fullName, profileImageUrl } });
     else applicant = await zite.applicants.create({ record: { clerkUserId: profile.sub, email, fullName, phone: null, profileImageUrl } });
+    if (newApplicant) {
+      const attribution: ReferralAttribution = { referralSource: data.referralSource, referrerHost: data.referrerHost, landingPath: data.landingPath, utmSource: data.utmSource, utmMedium: data.utmMedium, utmCampaign: data.utmCampaign };
+      try { await recordReferralEvent('Opportunities ATS', 'Applicant Signup', attribution); } catch (error) { console.error('Clerk applicant signup referral event could not be recorded', error); }
+    }
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const sessionToken = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sessionToken));
