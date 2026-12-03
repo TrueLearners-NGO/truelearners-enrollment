@@ -12,6 +12,9 @@
     }
   },
   "envVars": {
+    "ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY": {
+      "description": "The same Clerk Backend API secret key used by the Family Portal, so the Opportunities ATS can refresh applicant names and profile photos after account edits."
+    },
     "ZITE_MOODLE_REST_TOKEN": {
       "description": "Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps."
     },

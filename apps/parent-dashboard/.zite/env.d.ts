@@ -13,6 +13,8 @@ declare namespace NodeJS {
     ZITE_JIRA_SITE_URL: string;
     /** brevo access token (brevo) */
     ZITE_BREVO_API_KEY: string;
+    /** The same Clerk Backend API secret key used by the Family Portal, so the Opportunities ATS can refresh applicant names and profile photos after account edits. */
+    ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY: string;
     /** Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps. */
     ZITE_MOODLE_REST_TOKEN: string;
     /** OAuth client ID for the TrueLearners Opportunities Clerk application. */
