@@ -1,7 +1,7 @@
 import { z } from 'zod/v3';
 import { signedInFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { Email } from 'zitejs/email';
+import { sendTransactionalEmail } from '../lib/email.server';
 import { integrations } from 'zitejs/integrations';
 import { requirePortalIdentity, ids } from '../lib/portalAccess';
 
@@ -66,15 +66,15 @@ export const testPortalHealth = signedInFn({
       }),
       check('email', 'Test email delivery', async () => {
         const sentAt = new Date().toISOString();
-        const result = await Email.send({
+        const result = await sendTransactionalEmail({
           to: TEST_EMAIL,
           fromName: 'No Reply: TrueLearners',
           subject: 'TrueLearners portal test email',
           idempotencyKey: `portal-test-${crypto.randomUUID()}`,
-          body: [{ type: 'text', content: `This is a test delivery from the TrueLearners Family Portal.\n\nEmail service check: passed\nTest account: ${TEST_EMAIL}\nTime: ${sentAt}\n\nNo family or student records were changed by this email test.` }],
+          text: `This is a test delivery from the TrueLearners Family Portal.\n\nEmail service check: passed\nTest account: ${TEST_EMAIL}\nTime: ${sentAt}\n\nNo family or student records were changed by this email test.`,
           layout: 'plain',
         });
-        if (!result.success) throw new Error(result.warnings?.join('; ') || 'The email service did not confirm delivery.');
+        if (!result.success) throw new Error('The email service did not confirm delivery.');
         return `Test email sent only to ${TEST_EMAIL}. Check that inbox to confirm arrival.`;
       }),
     ]);

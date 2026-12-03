@@ -17,9 +17,10 @@ import type { Connected, NeedsConnect } from 'zitejs/runtime';
 
 export type { Connected, NeedsConnect };
 
-export type IntegrationName = 'jira' | 'onedrive';
+export type IntegrationName = 'brevo' | 'jira' | 'onedrive';
 
 export type IntegrationByName = {
+  'brevo': Connected;
   'jira': Connected<{ cloudId: string; siteUrl?: string }>;
   'onedrive': Connected;
 };

@@ -3,7 +3,14 @@ import { publicFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 
 const ISSUER = 'https://clerk.truelearners.org';
-const redirectSchema = z.string().url().refine(value => { try { return new URL(value).origin === new URL(process.env.ZITE_APP_URL).origin; } catch { return false; } }, 'Redirect must stay on this portal’s domain.');
+const redirectSchema = z.string().url().refine(value => {
+  try {
+    const callback = new URL(value);
+    const configuredOrigin = new URL(process.env.ZITE_APP_URL).origin;
+    const trustedOrigin = callback.origin === configuredOrigin || (callback.protocol === 'https:' && (callback.hostname === 'truelearners.org' || callback.hostname.endsWith('.truelearners.org')));
+    return trustedOrigin && callback.pathname === '/sign-in-return' && !callback.search && !callback.hash;
+  } catch { return false; }
+}, 'Redirect must use this portal’s secure sign-in return page.');
 
 export const getFamilyPortalClerkConfig = publicFn({ method: 'GET', description: 'Returns the public Clerk sign-in settings for the Family Portal' })
   .handler(async () => {

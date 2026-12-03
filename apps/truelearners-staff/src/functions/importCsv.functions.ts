@@ -1,7 +1,7 @@
 import { z } from 'zod/v3';
 import { publicFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { Email } from 'zitejs/email';
+import { sendTransactionalEmail } from '../lib/email.server';
 import { requireStaff, gradeNumber, ids, DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT, withEntraToken } from '../lib/staffAccess';
 
 const inputSchema = withEntraToken(z.object({ rows: z.array(z.record(z.string(), z.string())).min(1).max(100), sendConfirmation: z.boolean().optional() }));
@@ -82,12 +82,12 @@ export const importCsv = publicFn({
     await zite.auditLogs.create({ record: { action: 'Imported registrations from CSV', category: 'Application', entityType: 'CSV Import', entityId: createdEnrollments.records[0]?.id ?? '', details: `${createdEnrollments.records.length} families · ${importedLearners.records.length} learners`, actor: null, actorEmail: staff.email } });
     await zite.auditLogs.bulkCreate({ records: importedLearners.records.map((learner, index) => ({ action: 'Student account created', category: 'Student', entityType: 'Learner', entityId: learner.id, details: `${learner.learnerName ?? ''} · imported from CSV for ${get(validRows[index].row, 'parent_email')}`, actor: null, actorEmail: staff.email })) });
     try {
-      await Email.send({ to: 'admin@truelearners.org', subject: 'New TrueLearners applications imported', body: [{ type: 'text', content: `${createdEnrollments.records.length} family application(s) and ${importedLearners.records.length} learner(s) were imported from CSV.` }], layout: 'plain' });
+      await sendTransactionalEmail({ to: 'admin@truelearners.org', subject: 'New TrueLearners applications imported', text: `${createdEnrollments.records.length} family application(s) and ${importedLearners.records.length} learner(s) were imported from CSV.`, layout: 'plain' });
       const staffUsers = await zite.staffAccess.findAll({ limit: 2000 });
       for (const course of new Set(validRows.map(entry => entry.course))) {
         const teacherEmails = staffUsers.records.filter(user => user.role === 'Teacher' && user.accessStatus === 'Active' && ids(user.courseAssignments).includes(course.id)).map(user => user.email).filter((email): email is string => Boolean(email));
         const names = validRows.filter(entry => entry.courseId === course.id).map(entry => `${entry.learnerName} · ${entry.grade}`).join('\n');
-        if (teacherEmails.length && names) await Email.send({ to: teacherEmails, subject: `New students assigned to ${course.courseName}`, body: [{ type: 'text', content: `New learners have been assigned to your course:\n\n${names}` }], layout: 'plain' });
+        if (teacherEmails.length && names) await sendTransactionalEmail({ to: teacherEmails, subject: `New students assigned to ${course.courseName}`, text: `New learners have been assigned to your course:\n\n${names}`, layout: 'plain' });
       }
     } catch (error) { console.error('CSV staff notifications failed', error); }
     let emailedFamilies = 0;
@@ -98,7 +98,7 @@ export const importCsv = publicFn({
         const subject = (template?.subject ?? DEFAULT_EMAIL_SUBJECT).replaceAll('[Parent First Name]', guardianName.split(/\s+/)[0]).replaceAll('[Parent Name]', guardianName);
         const body = (template?.body ?? DEFAULT_EMAIL_BODY).replaceAll('[Parent First Name]', guardianName.split(/\s+/)[0]).replaceAll('[Parent Name]', guardianName).replaceAll('[Support Email]', 'support@truelearners.org').replaceAll('[Learner List]', list);
         try {
-          await Email.send({ to: email, cc: ['support@truelearners.org'], subject, logo: { url: LOGO, width: 140, height: 100 }, body: [{ type: 'text', content: body }] });
+          await sendTransactionalEmail({ to: email, cc: ['support@truelearners.org'], subject, logo: { url: LOGO, width: 140, height: 100 }, text: body, layout: 'formatted' });
           emailedFamilies++;
           const enrollment = enrollmentByEmail.get(email);
           if (enrollment) await zite.enrollments.update({ id: enrollment.id, record: { confirmationEmailSent: true } });

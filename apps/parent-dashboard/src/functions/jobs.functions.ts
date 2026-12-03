@@ -1,7 +1,7 @@
 import { z } from 'zod/v3';
 import { publicFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { Email } from 'zitejs/email';
+import { sendTransactionalEmail } from '../lib/email.server';
 import { ids, requireHiringAdmin, toPublicJob } from '../lib/ats.server';
 import { getApplicantSession } from '../lib/clerk.server';
 
@@ -63,8 +63,8 @@ export const submitJobApplication = publicFn({ method: 'POST', description: 'Sub
     const application = await zite.applications.create({ record: { job: job.id, applicant: applicant.id, stage: 'New', answers: JSON.stringify({ ...data.answers, _questionSnapshots: questions.records.map(question => ({ id: question.id, label: question.label ?? '', type: question.questionType ?? 'Short Answer' })) }), availabilitySummary, attachments: uploadedFiles, stageUpdatedAt: new Date().toISOString(), rating: null } });
     await zite.applicationActivity.create({ record: { application: application.id, message: 'Application submitted.', kind: 'Stage Change', visibleToApplicant: true, fromStage: '', toStage: 'New', authorEmail: email } });
     try {
-      await Email.send({ to: email, subject: `Application received: ${job.title ?? 'TrueLearners opportunity'}`, body: [{ type: 'text', content: `Thank you for applying for ${job.title ?? 'a TrueLearners opportunity'}. Your application has been received. You can check its progress from My applications.` }], layout: 'plain' });
-      await Email.send({ to: 'admin@truelearners.org', subject: `New application: ${job.title ?? 'TrueLearners opportunity'}`, body: [{ type: 'text', content: `${applicant.fullName || email} (${email}) applied for ${job.title ?? 'a TrueLearners opportunity'}.` }], layout: 'plain' });
+      await sendTransactionalEmail({ to: email, subject: `Application received: ${job.title ?? 'TrueLearners opportunity'}`, text: `Thank you for applying for ${job.title ?? 'a TrueLearners opportunity'}. Your application has been received. You can check its progress from My applications.`, layout: 'plain' });
+      await sendTransactionalEmail({ to: 'admin@truelearners.org', subject: `New application: ${job.title ?? 'TrueLearners opportunity'}`, text: `${applicant.fullName || email} (${email}) applied for ${job.title ?? 'a TrueLearners opportunity'}.`, layout: 'plain' });
     } catch (error) { console.error('Application notification email failed', error); }
     return { applicationId: application.id, alreadyApplied: false };
   });
@@ -145,7 +145,7 @@ export const updateApplicationStage = publicFn({ method: 'POST', description: 'M
     const message = data.sharedMessage?.trim() ?? '';
     const publicMessage = message || `Your application status was updated to ${data.stage}.`;
     await zite.applicationActivity.create({ record: { application: application.id, message: publicMessage, kind: 'Stage Change', visibleToApplicant: true, fromStage: application.stage ?? 'New', toStage: data.stage, authorEmail: admin.email } });
-    if (data.emailApplicant) { const applicant = await zite.applicants.findOne({ id: ids(application.applicant)[0] }); if (applicant?.email) try { await Email.send({ to: applicant.email, subject: `Application update: ${data.stage}`, body: [{ type: 'text', content: publicMessage }], layout: 'plain' }); } catch (error) { console.error('Applicant status email failed', error); } }
+    if (data.emailApplicant) { const applicant = await zite.applicants.findOne({ id: ids(application.applicant)[0] }); if (applicant?.email) try { await sendTransactionalEmail({ to: applicant.email, subject: `Application update: ${data.stage}`, text: publicMessage, layout: 'plain' }); } catch (error) { console.error('Applicant status email failed', error); } }
   });
 
 export const getAdminApplication = publicFn({ method: 'POST', description: 'Loads application answers, admin notes, and activity for hiring staff' })

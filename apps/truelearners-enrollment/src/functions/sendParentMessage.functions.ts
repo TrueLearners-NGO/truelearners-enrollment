@@ -1,7 +1,7 @@
 import { z } from 'zod/v3';
 import { publicFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { Email } from 'zitejs/email';
+import { sendTransactionalEmail } from '../lib/email.server';
 import { ids, requirePortalIdentity } from '../lib/portalAccess';
 import { reportIssue } from '../lib/reportIssue';
 
@@ -46,7 +46,7 @@ export const sendParentMessage = publicFn({
     let emailSent = false;
     try {
       const staffInboxUrl = 'https://staff.truelearners.org';
-      const email = await Email.send({
+      const email = await sendTransactionalEmail({
         to: recipient,
         fromName: 'No Reply: TrueLearners',
         subject: `New family message: ${data.subject}`,
@@ -55,7 +55,7 @@ export const sendParentMessage = publicFn({
         html: `<div style="display:none;max-height:0;overflow:hidden;">A parent sent a message about ${escapeHtml(learner.learnerName)}.</div><h1 style="margin:0 0 12px;font-size:22px;">New family message</h1><p style="margin:0 0 18px;">A parent has started a conversation in the TrueLearners family portal.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-weight:700;">Parent</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(family.guardianName)}</td></tr><tr><td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-weight:700;">Student</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(learner.learnerName)}</td></tr><tr><td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-weight:700;">Course</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(course.courseName)}</td></tr><tr><td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-weight:700;">Subject</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(data.subject)}</td></tr></table><h2 style="margin:20px 0 8px;font-size:16px;">Message</h2><p style="margin:0 0 22px;white-space:pre-wrap;">${escapeHtml(data.message).replace(/\r?\n/g, '<br>')}</p><div style="text-align:center;padding:8px 0;"><a class="button" href="${escapeHtml(staffInboxUrl)}">Open Staff dashboard</a></div>`,
       });
       emailSent = email.success;
-      if (!emailSent) await reportIssue({ title: 'Parent message email could not be sent', source: 'Parent portal', details: `Email delivery returned unsuccessful for conversation ${created.id} to ${recipient}. ${email.warnings?.join('; ') ?? ''}`, learnerId: learner.id });
+      if (!emailSent) await reportIssue({ title: 'Parent message email could not be sent', source: 'Parent portal', details: `Email delivery returned unsuccessful for conversation ${created.id} to ${recipient}. Delivered by ${email.provider}.`, learnerId: learner.id });
     } catch (error) {
       await reportIssue({ title: 'Parent message email could not be sent', source: 'Parent portal', details: `Conversation ${created.id} was saved, but email delivery failed for ${recipient}: ${error instanceof Error ? error.message : 'Unknown email error.'}`, learnerId: learner.id });
     }

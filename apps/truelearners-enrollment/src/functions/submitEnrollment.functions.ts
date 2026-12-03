@@ -1,7 +1,7 @@
 import { z } from 'zod/v3';
 import { publicFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { Email } from 'zitejs/email';
+import { sendTransactionalEmail } from '../lib/email.server';
 import { ZitePdf } from 'zitejs/pdf';
 import { agreementIntro, agreementSections } from '../lib/agreementContent';
 import { reportIssue } from '../lib/issueReporter';
@@ -224,14 +224,14 @@ export const submitEnrollment = publicFn({
       enrollmentCode: checked[index].enrollmentKey, moodleEnrolled: moodleResults[index]?.enrolled ?? false,
       agreementPdfUrl: agreementFiles[index].url,
     }));
-    try { await Email.send({ to: 'admin@truelearners.org', subject: 'New TrueLearners family enrollment', body: [{ type: 'text', content: `${data.guardianName} (${familyEmail}) completed an enrollment.\n\n${resultLearners.map(row => `${row.name} · ${row.courseName}`).join('\n')}` }], layout: 'plain' }); }
+    try { await sendTransactionalEmail({ to: 'admin@truelearners.org', subject: 'New TrueLearners family enrollment', text: `${data.guardianName} (${familyEmail}) completed an enrollment.\n\n${resultLearners.map(row => `${row.name} · ${row.courseName}`).join('\n')}`, layout: 'plain' }); }
     catch (error) { console.error('Admin enrollment notification failed', error); await reportIssue('Admin enrollment notification email failed', 'Email failure', error instanceof Error ? error.message : 'Admin notification email failed.'); }
     try {
       const staff = await zite.staffAccess.findAll({ limit: 2000 });
       for (const course of new Map(checked.map(entry => [entry.course.id, entry.course])).values()) {
         const teacherEmails = staff.records.filter(row => row.role === 'Teacher' && row.accessStatus === 'Active' && ids(row.courseAssignments).includes(course.id)).map(row => row.email).filter((value): value is string => Boolean(value));
         const assigned = resultLearners.filter(row => checked.find(entry => entry.courseName === row.courseName)?.course.id === course.id).map(row => `${row.name} · ${row.grade}`).join('\n');
-        if (teacherEmails.length && assigned) await Email.send({ to: teacherEmails, subject: `Students enrolled in ${course.courseName}`, body: [{ type: 'text', content: assigned }], layout: 'plain' });
+        if (teacherEmails.length && assigned) await sendTransactionalEmail({ to: teacherEmails, subject: `Students enrolled in ${course.courseName}`, text: assigned, layout: 'plain' });
       }
     } catch (error) { console.error('Teacher enrollment notification failed', error); await reportIssue('Teacher enrollment notification email failed', 'Email failure', error instanceof Error ? error.message : 'Teacher notification email failed.'); }
 
@@ -250,7 +250,7 @@ export const submitEnrollment = publicFn({
       const subject = (template?.subject || `Your TrueLearners enrollment, ${parentFirst}!`).replaceAll('[Parent First Name]', parentFirst).replaceAll('[Parent Name]', data.guardianName);
       const templateBody = template?.body || 'Hi [Parent First Name],\n\nThank you for enrolling with TrueLearners. Your student account details are below.\n\n[Learner List]\n\nQuestions? Email [Support Email].';
       const body = templateBody.replaceAll('[Parent First Name]', parentFirst).replaceAll('[Parent Name]', data.guardianName).replaceAll('[Support Email]', SUPPORT).replaceAll('[Learner List]', learnerSummary);
-      await Email.send({ to: familyEmail, cc: [SUPPORT], subject, logo: { url: LOGO, width: 140, height: 100 }, body: [{ type: 'text', content: body }] });
+      await sendTransactionalEmail({ to: familyEmail, cc: [SUPPORT], subject, logo: { url: LOGO, width: 140, height: 100 }, text: body, layout: 'formatted' });
       emailSent = true;
       await zite.enrollments.update({ id: enrollment.id, record: { confirmationEmailSent: true } });
     } catch (error) { console.error('Family enrollment confirmation failed', error); await reportIssue('Family enrollment confirmation email failed', 'Email failure', `${familyEmail} · ${error instanceof Error ? error.message : 'Family confirmation email failed.'}`); }
