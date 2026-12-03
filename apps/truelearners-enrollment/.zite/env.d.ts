@@ -11,10 +11,14 @@ declare namespace NodeJS {
     ZITE_JIRA_ACCESS_TOKEN: string;
     ZITE_JIRA_CLOUD_ID: string;
     ZITE_JIRA_SITE_URL: string;
+    /** brevo access token (brevo) */
+    ZITE_BREVO_API_KEY: string;
     /** OAuth client ID for the TrueLearners Family Portal Clerk application. */
     ZITE_FAMILY_PORTAL_CLERK_CLIENT_ID: string;
     /** OAuth client secret for the TrueLearners Family Portal Clerk application. */
     ZITE_FAMILY_PORTAL_CLERK_CLIENT_SECRET: string;
+    /** Clerk Backend API secret key used by the Family Portal to create accounts with email, username, and password. */
+    ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY: string;
     /** Moodle web-service token used by the enrollment workflow to create student accounts and enroll them in configured courses. */
     ZITE_MOODLE_REST_TOKEN: string;
     [key: string]: string | undefined;
