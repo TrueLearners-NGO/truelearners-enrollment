@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PopupRelayDothtmlRouteImport } from './routes/popup-relay[.]html'
+import { Route as RedirectDothtmlRouteImport } from './routes/redirect[.]html'
 import { Route as ApiEndpointRouteImport } from './routes/api/$endpoint'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PopupRelayDothtmlRoute = PopupRelayDothtmlRouteImport.update({
+  id: '/popup-relay.html',
+  path: '/popup-relay.html',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedirectDothtmlRoute = RedirectDothtmlRouteImport.update({
+  id: '/redirect.html',
+  path: '/redirect.html',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEndpointRoute = ApiEndpointRouteImport.update({
@@ -25,27 +37,36 @@ const ApiEndpointRoute = ApiEndpointRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/popup-relay.html': typeof PopupRelayDothtmlRoute
+  '/redirect.html': typeof RedirectDothtmlRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/popup-relay.html': typeof PopupRelayDothtmlRoute
+  '/redirect.html': typeof RedirectDothtmlRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/popup-relay.html': typeof PopupRelayDothtmlRoute
+  '/redirect.html': typeof RedirectDothtmlRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/$endpoint'
+  fullPaths: '/' | '/popup-relay.html' | '/redirect.html' | '/api/$endpoint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/$endpoint'
-  id: '__root__' | '/' | '/api/$endpoint'
+  to: '/' | '/popup-relay.html' | '/redirect.html' | '/api/$endpoint'
+  id:
+    '__root__' | '/' | '/popup-relay.html' | '/redirect.html' | '/api/$endpoint'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PopupRelayDothtmlRoute: typeof PopupRelayDothtmlRoute
+  RedirectDothtmlRoute: typeof RedirectDothtmlRoute
   ApiEndpointRoute: typeof ApiEndpointRoute
 }
 
@@ -56,6 +77,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/popup-relay.html': {
+      id: '/popup-relay.html'
+      path: '/popup-relay.html'
+      fullPath: '/popup-relay.html'
+      preLoaderRoute: typeof PopupRelayDothtmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redirect.html': {
+      id: '/redirect.html'
+      path: '/redirect.html'
+      fullPath: '/redirect.html'
+      preLoaderRoute: typeof RedirectDothtmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/$endpoint': {
@@ -70,6 +105,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PopupRelayDothtmlRoute: PopupRelayDothtmlRoute,
+  RedirectDothtmlRoute: RedirectDothtmlRoute,
   ApiEndpointRoute: ApiEndpointRoute,
 }
 export const routeTree = rootRouteImport

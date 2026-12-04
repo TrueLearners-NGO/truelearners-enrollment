@@ -5,6 +5,14 @@ declare namespace NodeJS {
   interface ProcessEnv {
     /** Public URL of the current app. */
     ZITE_APP_URL: string;
+    /** jira access token (jira) */
+    ZITE_JIRA_ACCESS_TOKEN: string;
+    ZITE_JIRA_CLOUD_ID: string;
+    ZITE_JIRA_SITE_URL: string;
+    /** brevo access token (brevo) */
+    ZITE_BREVO_API_KEY: string;
+    /** onedrive access token (onedrive) */
+    ZITE_ONEDRIVE_ACCESS_TOKEN: string;
     /** Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps. */
     ZITE_MOODLE_REST_TOKEN: string;
     [key: string]: string | undefined;
