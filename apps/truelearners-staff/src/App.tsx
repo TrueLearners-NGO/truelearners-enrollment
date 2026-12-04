@@ -40,7 +40,7 @@ export default function App() {
 }
 
 function StaffPortal() {
-  const { user, isLoading: authLoading, isBusy: authBusy, login, loginOkta, logout } = useEntraAuth();
+  const { user, isLoading: authLoading, isBusy: authBusy, login, logout } = useEntraAuth();
   const [page, setPage] = useState<Page>('registrations');
   const [data, setData] = useState<GetStaffDataOutputType | null>(null);
   const [staffUsers, setStaffUsers] = useState<StaffUser[]>([]);
@@ -68,7 +68,7 @@ function StaffPortal() {
       .finally(() => setLoading(false));
   }, [user, authLoading, refreshKey]);
   if (authLoading) return <LoadingScreen/>;
-  if (!user) return <SignIn onLogin={login} onLoginOkta={loginOkta} busy={authBusy}/>;
+  if (!user) return <SignIn onLogin={login} busy={authBusy}/>;
   if (loading && !data) return <LoadingScreen/>;
   if (error && !data) return <AccessMessage text={error} onLogout={logout} busy={authBusy}/>;
   if (!data) return <AccessMessage text="Your account could not be verified for this staff portal." onLogout={logout} busy={authBusy}/>;
@@ -93,9 +93,9 @@ function StaffPortal() {
     </main></div>;
 }
 function LoadingScreen() { return <div className="grid min-h-[55vh] place-items-center text-muted-foreground"><div className="text-center"><LoaderCircle className="mx-auto mb-3 h-7 w-7 animate-spin text-primary"/><p className="font-semibold">Loading TrueLearners…</p></div></div>; }
-function SignIn({ onLogin, onLoginOkta, busy }: { onLogin: (email: string) => Promise<unknown>; onLoginOkta: (email: string) => Promise<unknown>; busy: boolean }) {
+function SignIn({ onLogin, busy }: { onLogin: (email: string) => Promise<unknown>; busy: boolean }) {
   const [email, setEmail] = useState(''); const [error, setError] = useState('');
   const submit = async (event: React.FormEvent) => { event.preventDefault(); setError(''); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter your work email address.'); return; } try { await onLogin(email); } catch (err) { setError(err instanceof Error ? err.message : 'Microsoft sign-in could not start.'); } };
-  return <main className="grid min-h-screen place-items-center bg-background p-5"><Toaster/><form onSubmit={submit} className="w-full max-w-md rounded-3xl border bg-card p-7 shadow-xl sm:p-9"><img src={LOGO} alt="TrueLearners" className="mx-auto mb-5 w-48 rounded-xl"/><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent text-secondary"><GraduationCap className="h-6 w-6"/></div><h1 className="mt-4 text-center text-2xl font-extrabold">Staff portal</h1><p className="mt-1 text-center text-sm text-muted-foreground">Sign in with your TrueLearners Microsoft or Okta work account.</p><div className="mt-6 space-y-2"><Label htmlFor="staff-email">Work email</Label><Input id="staff-email" type="email" autoComplete="username" inputMode="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@truelearners.org" required/></div>{error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}<Button className="mt-5 w-full" type="submit" disabled={busy}>{busy ? <><LoaderCircle className="mr-2 h-4 w-4 animate-spin"/>Connecting to Microsoft…</> : 'Continue with Microsoft'}</Button><Button className="mt-2 w-full" type="button" variant="outline" disabled={busy} onClick={() => { setError(''); if (!email.includes('@') || !email.includes('.')) { setError('Enter your work email address.'); return; } void onLoginOkta(email).catch(err => setError(err instanceof Error ? err.message : 'Okta sign-in could not start.')); }}>Continue with Okta</Button><p className="mt-4 text-center text-xs text-muted-foreground">Okta access requires an active SCIM-provisioned staff record. Microsoft sign-in remains available.</p></form></main>;
+  return <main className="grid min-h-screen place-items-center bg-background p-5"><Toaster/><form onSubmit={submit} className="w-full max-w-md rounded-3xl border bg-card p-7 shadow-xl sm:p-9"><img src={LOGO} alt="TrueLearners" className="mx-auto mb-5 w-48 rounded-xl"/><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent text-secondary"><GraduationCap className="h-6 w-6"/></div><h1 className="mt-4 text-center text-2xl font-extrabold">Staff portal</h1><p className="mt-1 text-center text-sm text-muted-foreground">Sign in with your TrueLearners Microsoft work account.</p><div className="mt-6 space-y-2"><Label htmlFor="staff-email">Work email</Label><Input id="staff-email" type="email" autoComplete="username" inputMode="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@truelearners.org" required/></div>{error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}<Button className="mt-5 w-full" type="submit" disabled={busy}>{busy ? <><LoaderCircle className="mr-2 h-4 w-4 animate-spin"/>Connecting to Microsoft…</> : 'Continue with Microsoft'}</Button></form></main>;
 }
 function AccessMessage({ text, onLogout, busy }: { text: string; onLogout: () => Promise<void>; busy: boolean }) { return <div className="grid min-h-screen place-items-center bg-background p-6"><div className="max-w-md rounded-2xl border bg-card p-8 text-center shadow-lg"><GraduationCap className="mx-auto h-10 w-10 text-primary"/><h1 className="mt-4 text-2xl font-bold">Staff access only</h1><p className="mt-2 text-muted-foreground">{text}</p><Button className="mt-5" variant="outline" onClick={() => void onLogout()} disabled={busy}><LogOut className="mr-2 h-4 w-4"/>Sign out</Button></div></div>; }

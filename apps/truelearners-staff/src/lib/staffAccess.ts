@@ -1,12 +1,10 @@
-import { createRemoteJWKSet, decodeJwt, jwtVerify } from 'jose';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { z } from 'zod/v3';
 import { zite } from 'zitejs/db';
 import { BOOTSTRAP_ADMIN_EMAIL, ENTRA_CLIENT_ID, ENTRA_TENANT_ID } from './entraConfig';
-import { OKTA_CLIENT_ID, OKTA_ISSUER } from './oktaConfig';
 
 const issuer = `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`;
 const entraJwks = createRemoteJWKSet(new URL(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/discovery/v2.0/keys`));
-const oktaJwks = createRemoteJWKSet(new URL(`${OKTA_ISSUER}/oauth2/v1/keys`));
 export const STAFF_APP_ID = 'jzg8fs2mcw';
 export const ADMIN_EMAIL = BOOTSTRAP_ADMIN_EMAIL;
 export type StaffRole = 'Admin' | 'Teacher';
@@ -18,34 +16,9 @@ function roleFromRow(role?: string): StaffRole {
   if (role !== 'Admin' && role !== 'Teacher') throw new Error('Your staff role is not configured. Ask an administrator to review your access.');
   return role;
 }
-async function requireOktaStaff(token: string, allowTeacher: boolean, untrustedIssuer: string): Promise<StaffIdentity> {
-  if (!OKTA_CLIENT_ID) throw new Error('Okta sign-in is not fully configured yet. Add the Okta OIDC Client ID to the Staff Portal.');
-  let payload;
-  try {
-    ({ payload } = await jwtVerify(token, oktaJwks, { audience: OKTA_CLIENT_ID, issuer: OKTA_ISSUER, algorithms: ['RS256'] }));
-  } catch {
-    throw new Error('Your Okta sign-in has expired or is invalid. Sign in again.');
-  }
-  if (untrustedIssuer !== OKTA_ISSUER || payload.email_verified !== true) throw new Error('Okta must provide a verified TrueLearners staff email.');
-  const email = String(payload.email ?? '').trim().toLowerCase();
-  const subject = String(payload.sub ?? '');
-  if (!email || !subject) throw new Error('Okta did not provide a verified staff identity.');
-  const rows = await zite.staffAccess.findAll({ limit: 2000 });
-  const matches = rows.records.filter(row => row.email?.trim().toLowerCase() === email);
-  if (matches.length > 1) throw new Error('Duplicate staff records exist for this email. Ask an administrator to resolve them.');
-  const row = matches[0];
-  if (!row || row.accessStatus !== 'Active') throw new Error('Your Okta account is not actively provisioned for the Staff Portal. Ask an administrator to check Okta provisioning.');
-  const role = email === BOOTSTRAP_ADMIN_EMAIL ? 'Admin' : roleFromRow(row.role);
-  if (role === 'Teacher' && !allowTeacher) throw new Error('This area is limited to administrators.');
-  return { id: row.id, email, entraObjectId: subject, name: String(payload.name ?? email), role, isAdmin: role === 'Admin', assignedCourseIds: ids(row.courseAssignments) };
-}
 
 export async function requireStaff(token: string, allowTeacher = false): Promise<StaffIdentity> {
-  if (!token) throw new Error('Sign in with your TrueLearners Microsoft or Okta account to continue.');
-  let untrustedIssuer = '';
-  try { untrustedIssuer = String(decodeJwt(token).iss ?? ''); } catch { throw new Error('Your sign-in token is malformed. Sign in again.'); }
-  if (untrustedIssuer === OKTA_ISSUER) return requireOktaStaff(token, allowTeacher, untrustedIssuer);
-
+  if (!token) throw new Error('Sign in with your TrueLearners Microsoft account to continue.');
   let payload;
   try {
     ({ payload } = await jwtVerify(token, entraJwks, { audience: ENTRA_CLIENT_ID, issuer, algorithms: ['RS256'] }));
