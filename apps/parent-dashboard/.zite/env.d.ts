@@ -25,6 +25,8 @@ declare namespace NodeJS {
     ZITE_OPPORTUNITIES_MICROSOFT_CLIENT_SECRET: string;
     /** Zoom Server-to-Server OAuth Account ID used to create interview meetings. */
     ZITE_ZOOM_ACCOUNT_ID: string;
+    /** Zoom Server-to-Server OAuth Client ID. */
+    ZITE_ZOOM_CLIENT_ID: string;
     [key: string]: string | undefined;
   }
 }

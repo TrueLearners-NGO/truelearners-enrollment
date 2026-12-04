@@ -29,6 +29,9 @@
     },
     "ZITE_ZOOM_ACCOUNT_ID": {
       "description": "Zoom Server-to-Server OAuth Account ID used to create interview meetings."
+    },
+    "ZITE_ZOOM_CLIENT_ID": {
+      "description": "Zoom Server-to-Server OAuth Client ID."
     }
   },
   "integrationSettings": {
