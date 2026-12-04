@@ -79,6 +79,13 @@
 //   "ApplicantsApplications" — columns: "applicantsId", "applicationsId" (joins "Applicants" and "Applications")
 //   "ApplicationActivityApplications" — columns: "applicationActivityId", "applicationsId" (joins "Application Activity" and "Applications")
 //   "ApplicantSessionsApplicants" — columns: "applicantSessionsId", "applicantsId" (joins "Applicant Sessions" and "Applicants")
+//   "JobsPipelineStages" — columns: "jobsId", "pipelineStagesId" (joins "Jobs" and "Pipeline Stages")
+//   "JobsScorecardCriteria" — columns: "jobsId", "scorecardCriteriaId" (joins "Jobs" and "Scorecard Criteria")
+//   "ApplicationsInterviewScorecards" — columns: "applicationsId", "interviewScorecardsId" (joins "Applications" and "Interview Scorecards")
+//   "ApplicationsScheduledCandidateEmails" — columns: "applicationsId", "scheduledCandidateEmailsId" (joins "Applications" and "Scheduled Candidate Emails")
+//   "ApplicationsInterviewRequests" — columns: "applicationsId", "interviewRequestsId" (joins "Applications" and "Interview Requests")
+//   "InterviewBookingsInterviewRequests" — columns: "interviewBookingsId", "interviewRequestsId" (joins "Interview Bookings" and "Interview Requests")
+//   "ApplicationsInterviewBookings" — columns: "applicationsId", "interviewBookingsId" (joins "Applications" and "Interview Bookings")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -623,6 +630,10 @@ export type JobsRecordType = {
   applicationQuestions?: string | string[];
   /** Links to applications ("Applications"). "Applications" */
   applications?: string | string[];
+  /** Links to pipelineStages ("Pipeline Stages"). "Pipeline Stages" */
+  pipelineStages?: string | string[];
+  /** Links to scorecardCriteria ("Scorecard Criteria"). "Scorecard Criteria" */
+  scorecardCriteria?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Jobs" table. */
@@ -640,6 +651,8 @@ export type JobsRecordInput = {
   publishedAt: string | Date | null;
   applicationQuestions: string | string[] | null;
   applications: string | string[] | null;
+  pipelineStages: string | string[] | null;
+  scorecardCriteria: string | string[] | null;
 };
 
 /** A record in the "Application Questions" table, as it is read back. */
@@ -683,6 +696,10 @@ export type ApplicantsRecordType = {
   /** Links to applicantSessions ("Applicant Sessions"). "Applicant Sessions" */
   applicantSessions?: string | string[];
   profileImageUrl?: string;
+  resumeText?: string;
+  parsedResumeProfile?: string;
+  linkedInUrl?: string;
+  talentTags?: string[];
 };
 
 /** What you may write when creating or updating a record in the "Applicants" table. */
@@ -694,6 +711,10 @@ export type ApplicantsRecordInput = {
   applications: string | string[] | null;
   applicantSessions: string | string[] | null;
   profileImageUrl: string | null;
+  resumeText: string | null;
+  parsedResumeProfile: string | null;
+  linkedInUrl: string | null;
+  talentTags: string | string[] | null;
 };
 
 /** A record in the "Applications" table, as it is read back. */
@@ -705,7 +726,7 @@ export type ApplicationsRecordType = {
   job?: string | string[];
   /** Links to applicants ("Applicants"). "Applicant" */
   applicant?: string | string[];
-  stage?: "New" | "Reviewing" | "Interview" | "Offered" | "Hired" | "Rejected" | "Withdrawn" | string;
+  stage?: "New" | "Reviewing" | "Interview" | "Offered" | "Hired" | "Rejected" | "Withdrawn" | "Applied" | "Screening" | "Offer" | string;
   answers?: string;
   availabilitySummary?: string;
   attachments?: ZiteAttachment[];
@@ -717,19 +738,31 @@ export type ApplicationsRecordType = {
   submittedAt?: string;
   /** Links to applicationActivity ("Application Activity"). "Application Activity" */
   applicationActivity?: string | string[];
+  /** Links to interviewScorecards ("Interview Scorecards"). "Interview Scorecards" */
+  interviewScorecards?: string | string[];
+  /** Links to scheduledCandidateEmails ("Scheduled Candidate Emails"). "Scheduled Candidate Emails" */
+  scheduledCandidateEmails?: string | string[];
+  /** Links to interviewRequests ("Interview Requests"). "Interview Requests" */
+  interviewRequests?: string | string[];
+  /** Links to interviewBookings ("Interview Bookings"). "Interview Bookings" */
+  interviewBookings?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Applications" table. */
 export type ApplicationsRecordInput = {
   job: string | string[] | null;
   applicant: string | string[] | null;
-  stage: "New" | "Reviewing" | "Interview" | "Offered" | "Hired" | "Rejected" | "Withdrawn" | string | null;
+  stage: "New" | "Reviewing" | "Interview" | "Offered" | "Hired" | "Rejected" | "Withdrawn" | "Applied" | "Screening" | "Offer" | string | null;
   answers: string | null;
   availabilitySummary: string | null;
   attachments: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   rating: string | number | null;
   stageUpdatedAt: string | Date | null;
   applicationActivity: string | string[] | null;
+  interviewScorecards: string | string[] | null;
+  scheduledCandidateEmails: string | string[] | null;
+  interviewRequests: string | string[] | null;
+  interviewBookings: string | string[] | null;
 };
 
 /** A record in the "Application Activity" table, as it is read back. */
@@ -885,6 +918,243 @@ export type ReferralEventsRecordInput = {
   syncStatus: "Pending" | "Synced" | "Failed" | string | null;
 };
 
+/** A record in the "Pipeline Stages" table, as it is read back. */
+export type PipelineStagesRecordType = {
+  id: string;
+  /** Primary field. "Stage Name" */
+  stageName?: string;
+  /** Links to jobs ("Jobs"). "Job" */
+  job?: string | string[];
+  /** "Sort Order". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  sortOrder?: number;
+  stageKind?: "Standard" | "Hired" | "Rejected" | "Withdrawn" | string;
+  requireScorecard?: boolean;
+  /** "Rejection Delay Hours". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  rejectionDelayHours?: number;
+};
+
+/** What you may write when creating or updating a record in the "Pipeline Stages" table. */
+export type PipelineStagesRecordInput = {
+  stageName: string | null;
+  job: string | string[] | null;
+  sortOrder: string | number | null;
+  stageKind: "Standard" | "Hired" | "Rejected" | "Withdrawn" | string | null;
+  requireScorecard: string | boolean | null;
+  rejectionDelayHours: string | number | null;
+};
+
+/** A record in the "Scorecard Criteria" table, as it is read back. */
+export type ScorecardCriteriaRecordType = {
+  id: string;
+  /** Primary field. "Criterion Name" */
+  criterionName?: string;
+  /** Links to jobs ("Jobs"). "Job" */
+  job?: string | string[];
+  description?: string;
+  /** "Sort Order". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  sortOrder?: number;
+  /** "Rating Scale". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  ratingScale?: number;
+};
+
+/** What you may write when creating or updating a record in the "Scorecard Criteria" table. */
+export type ScorecardCriteriaRecordInput = {
+  criterionName: string | null;
+  job: string | string[] | null;
+  description: string | null;
+  sortOrder: string | number | null;
+  ratingScale: string | number | null;
+};
+
+/** A record in the "Interview Scorecards" table, as it is read back. */
+export type InterviewScorecardsRecordType = {
+  id: string;
+  /** Primary field. "Scorecard Label" */
+  scorecardLabel?: string;
+  /** Links to applications ("Applications"). "Application" */
+  application?: string | string[];
+  interviewerEmail?: string;
+  ratingsJson?: string;
+  recommendation?: "Strong No" | "No" | "Yes" | "Strong Yes" | string;
+  overallNotes?: string;
+  submitted?: boolean;
+  /** "Submitted At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  submittedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Interview Scorecards" table. */
+export type InterviewScorecardsRecordInput = {
+  scorecardLabel: string | null;
+  application: string | string[] | null;
+  interviewerEmail: string | null;
+  ratingsJson: string | null;
+  recommendation: "Strong No" | "No" | "Yes" | "Strong Yes" | string | null;
+  overallNotes: string | null;
+  submitted: string | boolean | null;
+  submittedAt: string | Date | null;
+};
+
+/** A record in the "Scheduled Candidate Emails" table, as it is read back. */
+export type ScheduledCandidateEmailsRecordType = {
+  id: string;
+  /** Primary field. "Email Name" */
+  emailName?: string;
+  /** Links to applications ("Applications"). "Application" */
+  application?: string | string[];
+  recipientEmail?: string;
+  subject?: string;
+  body?: string;
+  /** "Send At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  sendAt?: string;
+  state?: "Pending" | "Sent" | "Cancelled" | string;
+  uniqueKey?: string;
+};
+
+/** What you may write when creating or updating a record in the "Scheduled Candidate Emails" table. */
+export type ScheduledCandidateEmailsRecordInput = {
+  emailName: string | null;
+  application: string | string[] | null;
+  recipientEmail: string | null;
+  subject: string | null;
+  body: string | null;
+  sendAt: string | Date | null;
+  state: "Pending" | "Sent" | "Cancelled" | string | null;
+  uniqueKey: string | null;
+};
+
+/** A record in the "Interview Scheduling Settings" table, as it is read back. */
+export type InterviewSchedulingSettingsRecordType = {
+  id: string;
+  /** Primary field. "Recruiter Email" */
+  recruiterEmail?: string;
+  timezone?: string;
+  /** "Default Duration Minutes". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  defaultDurationMinutes?: number;
+  /** "Book Ahead Days". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  bookAheadDays?: number;
+  /** "Minimum Notice Hours". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  minimumNoticeHours?: number;
+};
+
+/** What you may write when creating or updating a record in the "Interview Scheduling Settings" table. */
+export type InterviewSchedulingSettingsRecordInput = {
+  recruiterEmail: string | null;
+  timezone: string | null;
+  defaultDurationMinutes: string | number | null;
+  bookAheadDays: string | number | null;
+  minimumNoticeHours: string | number | null;
+};
+
+/** A record in the "Interview Availability" table, as it is read back. */
+export type InterviewAvailabilityRecordType = {
+  id: string;
+  /** Primary field. "Availability Label" */
+  availabilityLabel?: string;
+  recruiterEmail?: string;
+  weekday?: "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" | string;
+  startTime?: string;
+  endTime?: string;
+  active?: boolean;
+};
+
+/** What you may write when creating or updating a record in the "Interview Availability" table. */
+export type InterviewAvailabilityRecordInput = {
+  availabilityLabel: string | null;
+  recruiterEmail: string | null;
+  weekday: "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" | string | null;
+  startTime: string | null;
+  endTime: string | null;
+  active: string | boolean | null;
+};
+
+/** A record in the "Interview Requests" table, as it is read back. */
+export type InterviewRequestsRecordType = {
+  id: string;
+  /** Primary field. "Request Label" */
+  requestLabel?: string;
+  /** Links to applications ("Applications"). "Application" */
+  application?: string | string[];
+  recruiterEmail?: string;
+  tokenHash?: string;
+  timezone?: string;
+  /** "Duration Minutes". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  durationMinutes?: number;
+  /** "Expires At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  expiresAt?: string;
+  status?: "Open" | "Booked" | "Expired" | "Cancelled" | string;
+  /** Links to interviewBookings ("Interview Bookings"). "Interview Bookings" */
+  interviewBookings?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Interview Requests" table. */
+export type InterviewRequestsRecordInput = {
+  requestLabel: string | null;
+  application: string | string[] | null;
+  recruiterEmail: string | null;
+  tokenHash: string | null;
+  timezone: string | null;
+  durationMinutes: string | number | null;
+  expiresAt: string | Date | null;
+  status: "Open" | "Booked" | "Expired" | "Cancelled" | string | null;
+  interviewBookings: string | string[] | null;
+};
+
+/** A record in the "Interview Bookings" table, as it is read back. */
+export type InterviewBookingsRecordType = {
+  id: string;
+  /** Primary field. "Booking Label" */
+  bookingLabel?: string;
+  /** Links to interviewRequests ("Interview Requests"). "Request" */
+  request?: string | string[];
+  /** Links to applications ("Applications"). "Application" */
+  application?: string | string[];
+  /** "Start At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  startAt?: string;
+  /** "End At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  endAt?: string;
+  timezone?: string;
+  zoomMeetingId?: string;
+  zoomJoinUrl?: string;
+  calendarTokenHash?: string;
+  interviewerEmail?: string;
+  status?: "Scheduled" | "Cancelled" | string;
+};
+
+/** What you may write when creating or updating a record in the "Interview Bookings" table. */
+export type InterviewBookingsRecordInput = {
+  bookingLabel: string | null;
+  request: string | string[] | null;
+  application: string | string[] | null;
+  startAt: string | Date | null;
+  endAt: string | Date | null;
+  timezone: string | null;
+  zoomMeetingId: string | null;
+  zoomJoinUrl: string | null;
+  calendarTokenHash: string | null;
+  interviewerEmail: string | null;
+  status: "Scheduled" | "Cancelled" | string | null;
+};
+
+/** A record in the "ATS Email Templates" table, as it is read back. */
+export type AtsEmailTemplatesRecordType = {
+  id: string;
+  /** Primary field. "Template Name" */
+  templateName?: string;
+  category?: "Candidate Update" | "Rejection" | "Interview Request" | string;
+  subject?: string;
+  body?: string;
+  active?: boolean;
+};
+
+/** What you may write when creating or updating a record in the "ATS Email Templates" table. */
+export type AtsEmailTemplatesRecordInput = {
+  templateName: string | null;
+  category: "Candidate Update" | "Rejection" | "Interview Request" | string | null;
+  subject: string | null;
+  body: string | null;
+  active: string | boolean | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -919,6 +1189,15 @@ export const zite = {
   hiringAdmins: createTableClient<HiringAdminsRecordType, HiringAdminsRecordInput>('HiringAdmins'), // "Hiring Admins"
   signupVerifications: createTableClient<SignupVerificationsRecordType, SignupVerificationsRecordInput>('SignupVerifications'), // "Signup Verifications"
   referralEvents: createTableClient<ReferralEventsRecordType, ReferralEventsRecordInput>('ReferralEvents'), // "Referral Events"
+  pipelineStages: createTableClient<PipelineStagesRecordType, PipelineStagesRecordInput>('PipelineStages'), // "Pipeline Stages"
+  scorecardCriteria: createTableClient<ScorecardCriteriaRecordType, ScorecardCriteriaRecordInput>('ScorecardCriteria'), // "Scorecard Criteria"
+  interviewScorecards: createTableClient<InterviewScorecardsRecordType, InterviewScorecardsRecordInput>('InterviewScorecards'), // "Interview Scorecards"
+  scheduledCandidateEmails: createTableClient<ScheduledCandidateEmailsRecordType, ScheduledCandidateEmailsRecordInput>('ScheduledCandidateEmails'), // "Scheduled Candidate Emails"
+  interviewSchedulingSettings: createTableClient<InterviewSchedulingSettingsRecordType, InterviewSchedulingSettingsRecordInput>('InterviewSchedulingSettings'), // "Interview Scheduling Settings"
+  interviewAvailability: createTableClient<InterviewAvailabilityRecordType, InterviewAvailabilityRecordInput>('InterviewAvailability'), // "Interview Availability"
+  interviewRequests: createTableClient<InterviewRequestsRecordType, InterviewRequestsRecordInput>('InterviewRequests'), // "Interview Requests"
+  interviewBookings: createTableClient<InterviewBookingsRecordType, InterviewBookingsRecordInput>('InterviewBookings'), // "Interview Bookings"
+  atsEmailTemplates: createTableClient<AtsEmailTemplatesRecordType, AtsEmailTemplatesRecordInput>('AtsEmailTemplates'), // "ATS Email Templates"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

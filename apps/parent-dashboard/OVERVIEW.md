@@ -1,3 +1,3 @@
 # TrueLearners Opportunities
 
-A public careers and volunteer-opportunities site for TrueLearners applicants, paired with a staff hiring workspace. Applicants can explore roles, submit applications, and follow updates; authorized hiring staff manage job postings, candidates, notes, and pipeline stages.
+A public careers and volunteer-opportunities site for TrueLearners applicants, paired with a staff hiring workspace. Applicants explore roles, apply with resume-assisted profiles, and track updates; authorized hiring staff manage job-specific pipelines, blind interview scorecards, reusable candidate emails, talent-pool records, and recruiter-initiated interview scheduling with Zoom and calendar links.

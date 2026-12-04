@@ -2384,6 +2384,34 @@
               "inverseFieldId": "ffAgEcPoS9A"
             }
           }
+        },
+        {
+          "id": "fedvauzBtc1",
+          "sdkName": "pipelineStages",
+          "definition": {
+            "name": "Pipeline Stages",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t2CvaVpt4t9",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f2qysnjcqQ3"
+            }
+          }
+        },
+        {
+          "id": "fj7cQi5Ytjy",
+          "sdkName": "scorecardCriteria",
+          "definition": {
+            "name": "Scorecard Criteria",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tqxEnFiMpJ8",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "feCet6HYUGc"
+            }
+          }
         }
       ]
     },
@@ -2612,6 +2640,45 @@
             "type": "url",
             "template": {}
           }
+        },
+        {
+          "id": "foamxqWo5jV",
+          "sdkName": "resumeText",
+          "definition": {
+            "name": "Resume Text",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7uyZxdE1dF",
+          "sdkName": "parsedResumeProfile",
+          "definition": {
+            "name": "Parsed Resume Profile",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fa1pZhmbNgW",
+          "sdkName": "linkedInUrl",
+          "definition": {
+            "name": "LinkedIn URL",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3hjdMcGaAb",
+          "sdkName": "talentTags",
+          "definition": {
+            "name": "Talent Tags",
+            "type": "multiple_select",
+            "template": {
+              "options": [],
+              "disableColors": false
+            }
+          }
         }
       ]
     },
@@ -2700,6 +2767,21 @@
                   "value": "at5v",
                   "label": "Withdrawn",
                   "color": "green"
+                },
+                {
+                  "value": "qeq3",
+                  "label": "Applied",
+                  "color": "pink"
+                },
+                {
+                  "value": "kJaA",
+                  "label": "Screening",
+                  "color": "lime"
+                },
+                {
+                  "value": "tRqv",
+                  "label": "Offer",
+                  "color": "tangerine"
                 }
               ],
               "disableColors": false
@@ -2783,6 +2865,62 @@
               "isInverse": true,
               "allowMultiple": true,
               "inverseFieldId": "fbvamAFKLrS"
+            }
+          }
+        },
+        {
+          "id": "fvgzSrLbPm6",
+          "sdkName": "interviewScorecards",
+          "definition": {
+            "name": "Interview Scorecards",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tsK5VdPbzZe",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fsDmrsgTbQh"
+            }
+          }
+        },
+        {
+          "id": "fpvehWpobQo",
+          "sdkName": "scheduledCandidateEmails",
+          "definition": {
+            "name": "Scheduled Candidate Emails",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t7YSLhvFjAY",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f9satuLWnzy"
+            }
+          }
+        },
+        {
+          "id": "fbj6jnmG4T8",
+          "sdkName": "interviewRequests",
+          "definition": {
+            "name": "Interview Requests",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t4jxzD774pk",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f1fG5ggfNHC"
+            }
+          }
+        },
+        {
+          "id": "f5DdUNnTKCB",
+          "sdkName": "interviewBookings",
+          "definition": {
+            "name": "Interview Bookings",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t9XdSfmmtXz",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fg5ySnrx5Y9"
             }
           }
         }
@@ -3412,6 +3550,911 @@
               ],
               "defaultValue": "p17e",
               "disableColors": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2CvaVpt4t9",
+      "sdkName": "pipelineStages",
+      "name": "Pipeline Stages",
+      "primaryFieldId": "fok6dd7Aiju",
+      "fields": [
+        {
+          "id": "fok6dd7Aiju",
+          "sdkName": "stageName",
+          "definition": {
+            "name": "Stage Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2qysnjcqQ3",
+          "sdkName": "job",
+          "definition": {
+            "name": "Job",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t5xeYs8n4mE",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fedvauzBtc1"
+            }
+          }
+        },
+        {
+          "id": "fiWbAk6WpUg",
+          "sdkName": "sortOrder",
+          "definition": {
+            "name": "Sort Order",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f5XRQhodFhD",
+          "sdkName": "stageKind",
+          "definition": {
+            "name": "Stage Kind",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "nNTA",
+                  "label": "Standard",
+                  "color": "purple"
+                },
+                {
+                  "value": "tnmV",
+                  "label": "Hired",
+                  "color": "orange"
+                },
+                {
+                  "value": "pkgy",
+                  "label": "Rejected",
+                  "color": "blue"
+                },
+                {
+                  "value": "saY6",
+                  "label": "Withdrawn",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f8im9JsoN8R",
+          "sdkName": "requireScorecard",
+          "definition": {
+            "name": "Require Scorecard",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": false
+            }
+          }
+        },
+        {
+          "id": "fePrdvvzwX1",
+          "sdkName": "rejectionDelayHours",
+          "definition": {
+            "name": "Rejection Delay Hours",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tqxEnFiMpJ8",
+      "sdkName": "scorecardCriteria",
+      "name": "Scorecard Criteria",
+      "primaryFieldId": "frx7Bh4UrBw",
+      "fields": [
+        {
+          "id": "frx7Bh4UrBw",
+          "sdkName": "criterionName",
+          "definition": {
+            "name": "Criterion Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "feCet6HYUGc",
+          "sdkName": "job",
+          "definition": {
+            "name": "Job",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t5xeYs8n4mE",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fj7cQi5Ytjy"
+            }
+          }
+        },
+        {
+          "id": "fgtdo2ZBf7h",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fd7AiFLxM4r",
+          "sdkName": "sortOrder",
+          "definition": {
+            "name": "Sort Order",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f78qDBoT6Dv",
+          "sdkName": "ratingScale",
+          "definition": {
+            "name": "Rating Scale",
+            "type": "number",
+            "template": {
+              "defaultValue": 5,
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tsK5VdPbzZe",
+      "sdkName": "interviewScorecards",
+      "name": "Interview Scorecards",
+      "primaryFieldId": "f1HyDfjEDS4",
+      "fields": [
+        {
+          "id": "f1HyDfjEDS4",
+          "sdkName": "scorecardLabel",
+          "definition": {
+            "name": "Scorecard Label",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsDmrsgTbQh",
+          "sdkName": "application",
+          "definition": {
+            "name": "Application",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t1gPjhcUkNF",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fvgzSrLbPm6"
+            }
+          }
+        },
+        {
+          "id": "f2BQAyMWhgc",
+          "sdkName": "interviewerEmail",
+          "definition": {
+            "name": "Interviewer Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmPWGCZmJrt",
+          "sdkName": "ratingsJson",
+          "definition": {
+            "name": "Ratings JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f4ooznbisjQ",
+          "sdkName": "recommendation",
+          "definition": {
+            "name": "Recommendation",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "dkE1",
+                  "label": "Strong No",
+                  "color": "purple"
+                },
+                {
+                  "value": "9VE3",
+                  "label": "No",
+                  "color": "orange"
+                },
+                {
+                  "value": "iAfW",
+                  "label": "Yes",
+                  "color": "blue"
+                },
+                {
+                  "value": "x6G8",
+                  "label": "Strong Yes",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "ffsmGwKAM7e",
+          "sdkName": "overallNotes",
+          "definition": {
+            "name": "Overall Notes",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "foeddrP7Ewk",
+          "sdkName": "submitted",
+          "definition": {
+            "name": "Submitted",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": false
+            }
+          }
+        },
+        {
+          "id": "f8MVh4aqJmQ",
+          "sdkName": "submittedAt",
+          "definition": {
+            "name": "Submitted At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7YSLhvFjAY",
+      "sdkName": "scheduledCandidateEmails",
+      "name": "Scheduled Candidate Emails",
+      "primaryFieldId": "fbEuTDGsaQ4",
+      "fields": [
+        {
+          "id": "fbEuTDGsaQ4",
+          "sdkName": "emailName",
+          "definition": {
+            "name": "Email Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9satuLWnzy",
+          "sdkName": "application",
+          "definition": {
+            "name": "Application",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t1gPjhcUkNF",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fpvehWpobQo"
+            }
+          }
+        },
+        {
+          "id": "fchApMJ5BdV",
+          "sdkName": "recipientEmail",
+          "definition": {
+            "name": "Recipient Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1ZX5RERTzk",
+          "sdkName": "subject",
+          "definition": {
+            "name": "Subject",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffnqxufzc7b",
+          "sdkName": "body",
+          "definition": {
+            "name": "Body",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1fsXmtnZAT",
+          "sdkName": "sendAt",
+          "definition": {
+            "name": "Send At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fiN18zjQzfs",
+          "sdkName": "state",
+          "definition": {
+            "name": "State",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "vuRD",
+                  "label": "Pending",
+                  "color": "purple"
+                },
+                {
+                  "value": "oHc3",
+                  "label": "Sent",
+                  "color": "orange"
+                },
+                {
+                  "value": "ikMZ",
+                  "label": "Cancelled",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fkdH8EN92qh",
+          "sdkName": "uniqueKey",
+          "definition": {
+            "name": "Unique Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "thj8GVfA3TL",
+      "sdkName": "interviewSchedulingSettings",
+      "name": "Interview Scheduling Settings",
+      "primaryFieldId": "fsa46uwqwVu",
+      "fields": [
+        {
+          "id": "fsa46uwqwVu",
+          "sdkName": "recruiterEmail",
+          "definition": {
+            "name": "Recruiter Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fpw99a1pFnP",
+          "sdkName": "timezone",
+          "definition": {
+            "name": "Timezone",
+            "type": "single_line_text",
+            "template": {
+              "defaultValue": "America/Los_Angeles"
+            }
+          }
+        },
+        {
+          "id": "fpkFxVhVFfF",
+          "sdkName": "defaultDurationMinutes",
+          "definition": {
+            "name": "Default Duration Minutes",
+            "type": "number",
+            "template": {
+              "defaultValue": 30,
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f9uSAHsFbBA",
+          "sdkName": "bookAheadDays",
+          "definition": {
+            "name": "Book Ahead Days",
+            "type": "number",
+            "template": {
+              "defaultValue": 21,
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f2iqdvScFC5",
+          "sdkName": "minimumNoticeHours",
+          "definition": {
+            "name": "Minimum Notice Hours",
+            "type": "number",
+            "template": {
+              "defaultValue": 24,
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tiVuFMwiVnF",
+      "sdkName": "interviewAvailability",
+      "name": "Interview Availability",
+      "primaryFieldId": "fjbyKhHEhvU",
+      "fields": [
+        {
+          "id": "fjbyKhHEhvU",
+          "sdkName": "availabilityLabel",
+          "definition": {
+            "name": "Availability Label",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmhfCh3iZ9B",
+          "sdkName": "recruiterEmail",
+          "definition": {
+            "name": "Recruiter Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftUPk6rwhWw",
+          "sdkName": "weekday",
+          "definition": {
+            "name": "Weekday",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "q1ZX",
+                  "label": "Monday",
+                  "color": "purple"
+                },
+                {
+                  "value": "qMFi",
+                  "label": "Tuesday",
+                  "color": "orange"
+                },
+                {
+                  "value": "8D9w",
+                  "label": "Wednesday",
+                  "color": "blue"
+                },
+                {
+                  "value": "5Nfd",
+                  "label": "Thursday",
+                  "color": "gray"
+                },
+                {
+                  "value": "4x2K",
+                  "label": "Friday",
+                  "color": "red"
+                },
+                {
+                  "value": "q9QZ",
+                  "label": "Saturday",
+                  "color": "yellow"
+                },
+                {
+                  "value": "5aTW",
+                  "label": "Sunday",
+                  "color": "green"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f4orp1LqQX8",
+          "sdkName": "startTime",
+          "definition": {
+            "name": "Start Time",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9FjeLy7Qtu",
+          "sdkName": "endTime",
+          "definition": {
+            "name": "End Time",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwXZRPvh7yu",
+          "sdkName": "active",
+          "definition": {
+            "name": "Active",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4jxzD774pk",
+      "sdkName": "interviewRequests",
+      "name": "Interview Requests",
+      "primaryFieldId": "fjFBzL7bvsy",
+      "fields": [
+        {
+          "id": "fjFBzL7bvsy",
+          "sdkName": "requestLabel",
+          "definition": {
+            "name": "Request Label",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1fG5ggfNHC",
+          "sdkName": "application",
+          "definition": {
+            "name": "Application",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t1gPjhcUkNF",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fbj6jnmG4T8"
+            }
+          }
+        },
+        {
+          "id": "fnuopkhGunz",
+          "sdkName": "recruiterEmail",
+          "definition": {
+            "name": "Recruiter Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9fCve58dkP",
+          "sdkName": "tokenHash",
+          "definition": {
+            "name": "Token Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fujUKB8kWRe",
+          "sdkName": "timezone",
+          "definition": {
+            "name": "Timezone",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkdiAuS9DD8",
+          "sdkName": "durationMinutes",
+          "definition": {
+            "name": "Duration Minutes",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fgjSXMjmJo1",
+          "sdkName": "expiresAt",
+          "definition": {
+            "name": "Expires At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fwwJFJEiGym",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "iNbf",
+                  "label": "Open",
+                  "color": "purple"
+                },
+                {
+                  "value": "vykY",
+                  "label": "Booked",
+                  "color": "orange"
+                },
+                {
+                  "value": "uD6k",
+                  "label": "Expired",
+                  "color": "blue"
+                },
+                {
+                  "value": "1bzZ",
+                  "label": "Cancelled",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f5vEHEJQkXM",
+          "sdkName": "interviewBookings",
+          "definition": {
+            "name": "Interview Bookings",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t9XdSfmmtXz",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fwF3h4hmsjW"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t9XdSfmmtXz",
+      "sdkName": "interviewBookings",
+      "name": "Interview Bookings",
+      "primaryFieldId": "feZz8c4btqE",
+      "fields": [
+        {
+          "id": "feZz8c4btqE",
+          "sdkName": "bookingLabel",
+          "definition": {
+            "name": "Booking Label",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwF3h4hmsjW",
+          "sdkName": "request",
+          "definition": {
+            "name": "Request",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t4jxzD774pk",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "f5vEHEJQkXM"
+            }
+          }
+        },
+        {
+          "id": "fg5ySnrx5Y9",
+          "sdkName": "application",
+          "definition": {
+            "name": "Application",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t1gPjhcUkNF",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "f5DdUNnTKCB"
+            }
+          }
+        },
+        {
+          "id": "f8c7YQ7aWTy",
+          "sdkName": "startAt",
+          "definition": {
+            "name": "Start At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fiBR5AxTK7N",
+          "sdkName": "endAt",
+          "definition": {
+            "name": "End At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f8bcjgLQkB1",
+          "sdkName": "timezone",
+          "definition": {
+            "name": "Timezone",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5TifHmethn",
+          "sdkName": "zoomMeetingId",
+          "definition": {
+            "name": "Zoom Meeting ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffWqsuzNi61",
+          "sdkName": "zoomJoinUrl",
+          "definition": {
+            "name": "Zoom Join URL",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fr8prfQrJEC",
+          "sdkName": "calendarTokenHash",
+          "definition": {
+            "name": "Calendar Token Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "frXynCpYNpH",
+          "sdkName": "interviewerEmail",
+          "definition": {
+            "name": "Interviewer Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffxQXssHEsh",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "asGo",
+                  "label": "Scheduled",
+                  "color": "purple"
+                },
+                {
+                  "value": "a3EL",
+                  "label": "Cancelled",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5R2oWoGpzG",
+      "sdkName": "atsEmailTemplates",
+      "name": "ATS Email Templates",
+      "primaryFieldId": "fgq1eRyQGUh",
+      "fields": [
+        {
+          "id": "fgq1eRyQGUh",
+          "sdkName": "templateName",
+          "definition": {
+            "name": "Template Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fgXbwU74uBz",
+          "sdkName": "category",
+          "definition": {
+            "name": "Category",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "gU9b",
+                  "label": "Candidate Update",
+                  "color": "purple"
+                },
+                {
+                  "value": "ts5i",
+                  "label": "Rejection",
+                  "color": "orange"
+                },
+                {
+                  "value": "2ehn",
+                  "label": "Interview Request",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fbK4G8kFD98",
+          "sdkName": "subject",
+          "definition": {
+            "name": "Subject",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fa57xZFe4GT",
+          "sdkName": "body",
+          "definition": {
+            "name": "Body",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fhCoSFpS7dX",
+          "sdkName": "active",
+          "definition": {
+            "name": "Active",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
             }
           }
         }

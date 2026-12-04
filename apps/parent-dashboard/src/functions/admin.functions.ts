@@ -2,13 +2,16 @@ import { z } from 'zod/v3';
 import { publicFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { requireHiringAdmin } from '../lib/ats.server';
+import { displayStage } from '../lib/atsExtras.server';
 
-export const listApplicationsForTeam = publicFn({ method: 'POST', description: 'Lists candidate names, roles, and stages for the hiring team' })
-  .validator(z.object({ accessToken: z.string().min(1) }))
+export const listApplicationsForTeam = publicFn({ method: 'POST', description: 'Searches candidate names, contact details, and parsed resumes across the hiring team' })
+  .validator(z.object({ accessToken: z.string().min(1), query: z.string().max(300).optional().default('') }))
   .handler(async ({ data }) => {
     await requireHiringAdmin(data.accessToken);
-    const result = await zite.sql({ query: `SELECT a.id, a."stage", a."submittedAt", a."availabilitySummary", p."fullName", p."email", j."title" AS "jobTitle" FROM "Applications" a LEFT JOIN "ApplicantsApplications" pal ON pal."applicationsId" = a.id LEFT JOIN "Applicants" p ON p.id = pal."applicantsId" LEFT JOIN "ApplicationsJobs" jal ON jal."applicationsId" = a.id LEFT JOIN "Jobs" j ON j.id = jal."jobsId" ORDER BY a."submittedAt" DESC LIMIT 1000` });
-    return result.rows.map(row => ({ id: String(row.id), stage: String(row.stage ?? 'New'), submittedAt: String(row.submittedAt ?? ''), availability: String(row.availabilitySummary ?? ''), name: String(row.fullName ?? 'Applicant'), email: String(row.email ?? ''), jobTitle: String(row.jobTitle ?? 'Opportunity') }));
+    const terms = data.query.trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    const where = terms.map((_, index) => `(p."fullName" ILIKE $${index + 1} OR p."email" ILIKE $${index + 1} OR p."resumeText" ILIKE $${index + 1} OR p."linkedInUrl" ILIKE $${index + 1} OR p."talentTags"::text ILIKE $${index + 1})`).join(' AND ');
+    const result = await zite.sql({ query: `SELECT a.id, a."stage", a."submittedAt", a."availabilitySummary", p."fullName", p."email", p."talentTags", j."title" AS "jobTitle" FROM "Applications" a LEFT JOIN "ApplicantsApplications" pal ON pal."applicationsId" = a.id LEFT JOIN "Applicants" p ON p.id = pal."applicantsId" LEFT JOIN "ApplicationsJobs" jal ON jal."applicationsId" = a.id LEFT JOIN "Jobs" j ON j.id = jal."jobsId" ${where ? `WHERE ${where}` : ''} ORDER BY a."submittedAt" DESC LIMIT 1000`, params: terms.map(term => `%${term}%`) });
+    return result.rows.map(row => ({ id: String(row.id), stage: displayStage(String(row.stage ?? 'Applied')), submittedAt: String(row.submittedAt ?? ''), availability: String(row.availabilitySummary ?? ''), name: String(row.fullName ?? 'Applicant'), email: String(row.email ?? ''), jobTitle: String(row.jobTitle ?? 'Opportunity'), tags: Array.isArray(row.talentTags) ? row.talentTags.map(String) : [] }));
   });
 
 export const listHiringAdmins = publicFn({ method: 'POST', description: 'Lists active and inactive hiring administrators' })

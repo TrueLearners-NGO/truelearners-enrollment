@@ -16,7 +16,11 @@ import { Route as MyApplicationsRouteImport } from './routes/my-applications'
 import { Route as SignInReturnRouteImport } from './routes/sign-in-return'
 import { Route as SignUpReturnRouteImport } from './routes/sign-up-return'
 import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
+import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
+import { Route as AdminSchedulingRouteImport } from './routes/admin.scheduling'
 import { Route as AdminTeamRouteImport } from './routes/admin.team'
+import { Route as ApiCalendarInviteDoticsRouteImport } from './routes/api/calendar-invite[.]ics'
+import { Route as BookInterviewTokenRouteImport } from './routes/book-interview.$token'
 import { Route as JobsIdRouteImport } from './routes/jobs.$id'
 import { Route as AdminApplicationsIdRouteImport } from './routes/admin.applications.$id'
 import { Route as AdminJobsJobIdRouteImport } from './routes/admin.jobs.$jobId'
@@ -57,10 +61,30 @@ const AdminCandidatesRoute = AdminCandidatesRouteImport.update({
   path: '/candidates',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEmailTemplatesRoute = AdminEmailTemplatesRouteImport.update({
+  id: '/email-templates',
+  path: '/email-templates',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSchedulingRoute = AdminSchedulingRouteImport.update({
+  id: '/scheduling',
+  path: '/scheduling',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTeamRoute = AdminTeamRouteImport.update({
   id: '/team',
   path: '/team',
   getParentRoute: () => AdminRoute,
+} as any)
+const ApiCalendarInviteDoticsRoute = ApiCalendarInviteDoticsRouteImport.update({
+  id: '/api/calendar-invite.ics',
+  path: '/api/calendar-invite.ics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookInterviewTokenRoute = BookInterviewTokenRouteImport.update({
+  id: '/book-interview/$token',
+  path: '/book-interview/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const JobsIdRoute = JobsIdRouteImport.update({
   id: '/jobs/$id',
@@ -91,7 +115,11 @@ export interface FileRoutesByFullPath {
   '/sign-in-return': typeof SignInReturnRoute
   '/sign-up-return': typeof SignUpReturnRoute
   '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/email-templates': typeof AdminEmailTemplatesRoute
+  '/admin/scheduling': typeof AdminSchedulingRoute
   '/admin/team': typeof AdminTeamRoute
+  '/api/calendar-invite.ics': typeof ApiCalendarInviteDoticsRoute
+  '/book-interview/$token': typeof BookInterviewTokenRoute
   '/jobs/$id': typeof JobsIdRoute
   '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/admin/jobs/$jobId': typeof AdminJobsJobIdRoute
@@ -105,7 +133,11 @@ export interface FileRoutesByTo {
   '/sign-in-return': typeof SignInReturnRoute
   '/sign-up-return': typeof SignUpReturnRoute
   '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/email-templates': typeof AdminEmailTemplatesRoute
+  '/admin/scheduling': typeof AdminSchedulingRoute
   '/admin/team': typeof AdminTeamRoute
+  '/api/calendar-invite.ics': typeof ApiCalendarInviteDoticsRoute
+  '/book-interview/$token': typeof BookInterviewTokenRoute
   '/jobs/$id': typeof JobsIdRoute
   '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/admin/jobs/$jobId': typeof AdminJobsJobIdRoute
@@ -120,7 +152,11 @@ export interface FileRoutesById {
   '/sign-in-return': typeof SignInReturnRoute
   '/sign-up-return': typeof SignUpReturnRoute
   '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/email-templates': typeof AdminEmailTemplatesRoute
+  '/admin/scheduling': typeof AdminSchedulingRoute
   '/admin/team': typeof AdminTeamRoute
+  '/api/calendar-invite.ics': typeof ApiCalendarInviteDoticsRoute
+  '/book-interview/$token': typeof BookInterviewTokenRoute
   '/jobs/$id': typeof JobsIdRoute
   '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/admin/jobs/$jobId': typeof AdminJobsJobIdRoute
@@ -136,7 +172,11 @@ export interface FileRouteTypes {
     | '/sign-in-return'
     | '/sign-up-return'
     | '/admin/candidates'
+    | '/admin/email-templates'
+    | '/admin/scheduling'
     | '/admin/team'
+    | '/api/calendar-invite.ics'
+    | '/book-interview/$token'
     | '/jobs/$id'
     | '/admin/applications/$id'
     | '/admin/jobs/$jobId'
@@ -150,7 +190,11 @@ export interface FileRouteTypes {
     | '/sign-in-return'
     | '/sign-up-return'
     | '/admin/candidates'
+    | '/admin/email-templates'
+    | '/admin/scheduling'
     | '/admin/team'
+    | '/api/calendar-invite.ics'
+    | '/book-interview/$token'
     | '/jobs/$id'
     | '/admin/applications/$id'
     | '/admin/jobs/$jobId'
@@ -164,7 +208,11 @@ export interface FileRouteTypes {
     | '/sign-in-return'
     | '/sign-up-return'
     | '/admin/candidates'
+    | '/admin/email-templates'
+    | '/admin/scheduling'
     | '/admin/team'
+    | '/api/calendar-invite.ics'
+    | '/book-interview/$token'
     | '/jobs/$id'
     | '/admin/applications/$id'
     | '/admin/jobs/$jobId'
@@ -178,6 +226,8 @@ export interface RootRouteChildren {
   MyApplicationsRoute: typeof MyApplicationsRoute
   SignInReturnRoute: typeof SignInReturnRoute
   SignUpReturnRoute: typeof SignUpReturnRoute
+  ApiCalendarInviteDoticsRoute: typeof ApiCalendarInviteDoticsRoute
+  BookInterviewTokenRoute: typeof BookInterviewTokenRoute
   JobsIdRoute: typeof JobsIdRoute
 }
 
@@ -232,12 +282,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCandidatesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/email-templates': {
+      id: '/admin/email-templates'
+      path: '/email-templates'
+      fullPath: '/admin/email-templates'
+      preLoaderRoute: typeof AdminEmailTemplatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/scheduling': {
+      id: '/admin/scheduling'
+      path: '/scheduling'
+      fullPath: '/admin/scheduling'
+      preLoaderRoute: typeof AdminSchedulingRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/team': {
       id: '/admin/team'
       path: '/team'
       fullPath: '/admin/team'
       preLoaderRoute: typeof AdminTeamRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/api/calendar-invite.ics': {
+      id: '/api/calendar-invite.ics'
+      path: '/api/calendar-invite.ics'
+      fullPath: '/api/calendar-invite.ics'
+      preLoaderRoute: typeof ApiCalendarInviteDoticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book-interview/$token': {
+      id: '/book-interview/$token'
+      path: '/book-interview/$token'
+      fullPath: '/book-interview/$token'
+      preLoaderRoute: typeof BookInterviewTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/jobs/$id': {
       id: '/jobs/$id'
@@ -272,6 +350,8 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminCandidatesRoute: typeof AdminCandidatesRoute
+  AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
+  AdminSchedulingRoute: typeof AdminSchedulingRoute
   AdminTeamRoute: typeof AdminTeamRoute
   AdminApplicationsIdRoute: typeof AdminApplicationsIdRoute
   AdminJobsJobIdRoute: typeof AdminJobsJobIdRoute
@@ -280,6 +360,8 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCandidatesRoute: AdminCandidatesRoute,
+  AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
+  AdminSchedulingRoute: AdminSchedulingRoute,
   AdminTeamRoute: AdminTeamRoute,
   AdminApplicationsIdRoute: AdminApplicationsIdRoute,
   AdminJobsJobIdRoute: AdminJobsJobIdRoute,
@@ -295,6 +377,8 @@ const rootRouteChildren: RootRouteChildren = {
   MyApplicationsRoute: MyApplicationsRoute,
   SignInReturnRoute: SignInReturnRoute,
   SignUpReturnRoute: SignUpReturnRoute,
+  ApiCalendarInviteDoticsRoute: ApiCalendarInviteDoticsRoute,
+  BookInterviewTokenRoute: BookInterviewTokenRoute,
   JobsIdRoute: JobsIdRoute,
 }
 export const routeTree = rootRouteImport

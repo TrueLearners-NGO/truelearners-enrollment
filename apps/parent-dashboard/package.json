@@ -7,5 +7,9 @@
     "dev": "vite dev",
     "build": "vite build",
     "typecheck": "zitejs check"
+  },
+  "dependencies": {
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^6.5.438"
   }
 }

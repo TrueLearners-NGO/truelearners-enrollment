@@ -15,6 +15,7 @@ export type TransactionalEmail = {
   idempotencyKey?: string;
   layout?: 'formatted' | 'plain';
   lang?: string;
+  brevoOnly?: boolean;
 };
 
 const BREVO_API = 'https://api.brevo.com/v3';
@@ -49,7 +50,8 @@ export async function sendTransactionalEmail(email: TransactionalEmail) {
     const result = await response.json().catch(() => ({})) as { messageId?: string };
     return { success: true as const, provider: 'Brevo' as const, messageId: `brevo:${result.messageId ?? 'accepted'}` };
   } catch (brevoError) {
-    console.error('Brevo transactional email failed; trying Outlook fallback.', brevoError);
+    console.error('Brevo transactional email failed.', brevoError);
+    if (email.brevoOnly) throw new Error('Email could not be delivered through Brevo.');
     try {
       const result = await Email.send({
         to: email.to,
