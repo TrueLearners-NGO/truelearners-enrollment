@@ -10,13 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OktaCallbackDothtmlRouteImport } from './routes/okta-callback[.]html'
+import { Route as OktaLogoutDothtmlRouteImport } from './routes/okta-logout[.]html'
 import { Route as PopupRelayDothtmlRouteImport } from './routes/popup-relay[.]html'
 import { Route as RedirectDothtmlRouteImport } from './routes/redirect[.]html'
 import { Route as ApiEndpointRouteImport } from './routes/api/$endpoint'
+import { Route as ApiScimV2ResourceTypesRouteImport } from './routes/api/scim/v2/ResourceTypes'
+import { Route as ApiScimV2SchemasRouteImport } from './routes/api/scim/v2/Schemas'
+import { Route as ApiScimV2ServiceProviderConfigRouteImport } from './routes/api/scim/v2/ServiceProviderConfig'
+import { Route as ApiScimV2UsersRouteImport } from './routes/api/scim/v2/Users'
+import { Route as ApiScimV2UsersIdRouteImport } from './routes/api/scim/v2/Users.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OktaCallbackDothtmlRoute = OktaCallbackDothtmlRouteImport.update({
+  id: '/okta-callback.html',
+  path: '/okta-callback.html',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OktaLogoutDothtmlRoute = OktaLogoutDothtmlRouteImport.update({
+  id: '/okta-logout.html',
+  path: '/okta-logout.html',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PopupRelayDothtmlRoute = PopupRelayDothtmlRouteImport.update({
@@ -34,40 +51,126 @@ const ApiEndpointRoute = ApiEndpointRouteImport.update({
   path: '/api/$endpoint',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiScimV2ResourceTypesRoute = ApiScimV2ResourceTypesRouteImport.update({
+  id: '/api/scim/v2/ResourceTypes',
+  path: '/api/scim/v2/ResourceTypes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiScimV2SchemasRoute = ApiScimV2SchemasRouteImport.update({
+  id: '/api/scim/v2/Schemas',
+  path: '/api/scim/v2/Schemas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiScimV2ServiceProviderConfigRoute =
+  ApiScimV2ServiceProviderConfigRouteImport.update({
+    id: '/api/scim/v2/ServiceProviderConfig',
+    path: '/api/scim/v2/ServiceProviderConfig',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiScimV2UsersRoute = ApiScimV2UsersRouteImport.update({
+  id: '/api/scim/v2/Users',
+  path: '/api/scim/v2/Users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiScimV2UsersIdRoute = ApiScimV2UsersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiScimV2UsersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/okta-callback.html': typeof OktaCallbackDothtmlRoute
+  '/okta-logout.html': typeof OktaLogoutDothtmlRoute
   '/popup-relay.html': typeof PopupRelayDothtmlRoute
   '/redirect.html': typeof RedirectDothtmlRoute
   '/api/$endpoint': typeof ApiEndpointRoute
+  '/api/scim/v2/ResourceTypes': typeof ApiScimV2ResourceTypesRoute
+  '/api/scim/v2/Schemas': typeof ApiScimV2SchemasRoute
+  '/api/scim/v2/ServiceProviderConfig': typeof ApiScimV2ServiceProviderConfigRoute
+  '/api/scim/v2/Users': typeof ApiScimV2UsersRouteWithChildren
+  '/api/scim/v2/Users/$id': typeof ApiScimV2UsersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/okta-callback.html': typeof OktaCallbackDothtmlRoute
+  '/okta-logout.html': typeof OktaLogoutDothtmlRoute
   '/popup-relay.html': typeof PopupRelayDothtmlRoute
   '/redirect.html': typeof RedirectDothtmlRoute
   '/api/$endpoint': typeof ApiEndpointRoute
+  '/api/scim/v2/ResourceTypes': typeof ApiScimV2ResourceTypesRoute
+  '/api/scim/v2/Schemas': typeof ApiScimV2SchemasRoute
+  '/api/scim/v2/ServiceProviderConfig': typeof ApiScimV2ServiceProviderConfigRoute
+  '/api/scim/v2/Users': typeof ApiScimV2UsersRouteWithChildren
+  '/api/scim/v2/Users/$id': typeof ApiScimV2UsersIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/okta-callback.html': typeof OktaCallbackDothtmlRoute
+  '/okta-logout.html': typeof OktaLogoutDothtmlRoute
   '/popup-relay.html': typeof PopupRelayDothtmlRoute
   '/redirect.html': typeof RedirectDothtmlRoute
   '/api/$endpoint': typeof ApiEndpointRoute
+  '/api/scim/v2/ResourceTypes': typeof ApiScimV2ResourceTypesRoute
+  '/api/scim/v2/Schemas': typeof ApiScimV2SchemasRoute
+  '/api/scim/v2/ServiceProviderConfig': typeof ApiScimV2ServiceProviderConfigRoute
+  '/api/scim/v2/Users': typeof ApiScimV2UsersRouteWithChildren
+  '/api/scim/v2/Users/$id': typeof ApiScimV2UsersIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/popup-relay.html' | '/redirect.html' | '/api/$endpoint'
+  fullPaths:
+    | '/'
+    | '/okta-callback.html'
+    | '/okta-logout.html'
+    | '/popup-relay.html'
+    | '/redirect.html'
+    | '/api/$endpoint'
+    | '/api/scim/v2/ResourceTypes'
+    | '/api/scim/v2/Schemas'
+    | '/api/scim/v2/ServiceProviderConfig'
+    | '/api/scim/v2/Users'
+    | '/api/scim/v2/Users/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/popup-relay.html' | '/redirect.html' | '/api/$endpoint'
+  to:
+    | '/'
+    | '/okta-callback.html'
+    | '/okta-logout.html'
+    | '/popup-relay.html'
+    | '/redirect.html'
+    | '/api/$endpoint'
+    | '/api/scim/v2/ResourceTypes'
+    | '/api/scim/v2/Schemas'
+    | '/api/scim/v2/ServiceProviderConfig'
+    | '/api/scim/v2/Users'
+    | '/api/scim/v2/Users/$id'
   id:
-    '__root__' | '/' | '/popup-relay.html' | '/redirect.html' | '/api/$endpoint'
+    | '__root__'
+    | '/'
+    | '/okta-callback.html'
+    | '/okta-logout.html'
+    | '/popup-relay.html'
+    | '/redirect.html'
+    | '/api/$endpoint'
+    | '/api/scim/v2/ResourceTypes'
+    | '/api/scim/v2/Schemas'
+    | '/api/scim/v2/ServiceProviderConfig'
+    | '/api/scim/v2/Users'
+    | '/api/scim/v2/Users/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OktaCallbackDothtmlRoute: typeof OktaCallbackDothtmlRoute
+  OktaLogoutDothtmlRoute: typeof OktaLogoutDothtmlRoute
   PopupRelayDothtmlRoute: typeof PopupRelayDothtmlRoute
   RedirectDothtmlRoute: typeof RedirectDothtmlRoute
   ApiEndpointRoute: typeof ApiEndpointRoute
+  ApiScimV2ResourceTypesRoute: typeof ApiScimV2ResourceTypesRoute
+  ApiScimV2SchemasRoute: typeof ApiScimV2SchemasRoute
+  ApiScimV2ServiceProviderConfigRoute: typeof ApiScimV2ServiceProviderConfigRoute
+  ApiScimV2UsersRoute: typeof ApiScimV2UsersRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -77,6 +180,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/okta-callback.html': {
+      id: '/okta-callback.html'
+      path: '/okta-callback.html'
+      fullPath: '/okta-callback.html'
+      preLoaderRoute: typeof OktaCallbackDothtmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/okta-logout.html': {
+      id: '/okta-logout.html'
+      path: '/okta-logout.html'
+      fullPath: '/okta-logout.html'
+      preLoaderRoute: typeof OktaLogoutDothtmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/popup-relay.html': {
@@ -100,14 +217,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEndpointRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/scim/v2/ResourceTypes': {
+      id: '/api/scim/v2/ResourceTypes'
+      path: '/api/scim/v2/ResourceTypes'
+      fullPath: '/api/scim/v2/ResourceTypes'
+      preLoaderRoute: typeof ApiScimV2ResourceTypesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/scim/v2/Schemas': {
+      id: '/api/scim/v2/Schemas'
+      path: '/api/scim/v2/Schemas'
+      fullPath: '/api/scim/v2/Schemas'
+      preLoaderRoute: typeof ApiScimV2SchemasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/scim/v2/ServiceProviderConfig': {
+      id: '/api/scim/v2/ServiceProviderConfig'
+      path: '/api/scim/v2/ServiceProviderConfig'
+      fullPath: '/api/scim/v2/ServiceProviderConfig'
+      preLoaderRoute: typeof ApiScimV2ServiceProviderConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/scim/v2/Users': {
+      id: '/api/scim/v2/Users'
+      path: '/api/scim/v2/Users'
+      fullPath: '/api/scim/v2/Users'
+      preLoaderRoute: typeof ApiScimV2UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/scim/v2/Users/$id': {
+      id: '/api/scim/v2/Users/$id'
+      path: '/$id'
+      fullPath: '/api/scim/v2/Users/$id'
+      preLoaderRoute: typeof ApiScimV2UsersIdRouteImport
+      parentRoute: typeof ApiScimV2UsersRoute
+    }
   }
 }
 
+interface ApiScimV2UsersRouteChildren {
+  ApiScimV2UsersIdRoute: typeof ApiScimV2UsersIdRoute
+}
+
+const ApiScimV2UsersRouteChildren: ApiScimV2UsersRouteChildren = {
+  ApiScimV2UsersIdRoute: ApiScimV2UsersIdRoute,
+}
+
+const ApiScimV2UsersRouteWithChildren = ApiScimV2UsersRoute._addFileChildren(
+  ApiScimV2UsersRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OktaCallbackDothtmlRoute: OktaCallbackDothtmlRoute,
+  OktaLogoutDothtmlRoute: OktaLogoutDothtmlRoute,
   PopupRelayDothtmlRoute: PopupRelayDothtmlRoute,
   RedirectDothtmlRoute: RedirectDothtmlRoute,
   ApiEndpointRoute: ApiEndpointRoute,
+  ApiScimV2ResourceTypesRoute: ApiScimV2ResourceTypesRoute,
+  ApiScimV2SchemasRoute: ApiScimV2SchemasRoute,
+  ApiScimV2ServiceProviderConfigRoute: ApiScimV2ServiceProviderConfigRoute,
+  ApiScimV2UsersRoute: ApiScimV2UsersRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

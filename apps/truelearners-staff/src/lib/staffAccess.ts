@@ -1,10 +1,12 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, decodeJwt, jwtVerify } from 'jose';
 import { z } from 'zod/v3';
 import { zite } from 'zitejs/db';
 import { BOOTSTRAP_ADMIN_EMAIL, ENTRA_CLIENT_ID, ENTRA_TENANT_ID } from './entraConfig';
+import { OKTA_CLIENT_ID, OKTA_ISSUER } from './oktaConfig';
 
 const issuer = `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`;
-const jwks = createRemoteJWKSet(new URL(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/discovery/v2.0/keys`));
+const entraJwks = createRemoteJWKSet(new URL(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/discovery/v2.0/keys`));
+const oktaJwks = createRemoteJWKSet(new URL(`${OKTA_ISSUER}/oauth2/v1/keys`));
 export const STAFF_APP_ID = 'jzg8fs2mcw';
 export const ADMIN_EMAIL = BOOTSTRAP_ADMIN_EMAIL;
 export type StaffRole = 'Admin' | 'Teacher';
@@ -12,11 +14,41 @@ export type StaffIdentity = { id: string; email: string; entraObjectId: string; 
 export const ids = (value: string | string[] | undefined) => Array.isArray(value) ? value : value ? [value] : [];
 export const withEntraToken = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) => schema.extend({ entraToken: z.string().min(1) });
 
-export async function requireStaff(token: string, allowTeacher = false): Promise<StaffIdentity> {
-  if (!token) throw new Error('Sign in with your TrueLearners Microsoft account to continue.');
+function roleFromRow(role?: string): StaffRole {
+  if (role !== 'Admin' && role !== 'Teacher') throw new Error('Your staff role is not configured. Ask an administrator to review your access.');
+  return role;
+}
+async function requireOktaStaff(token: string, allowTeacher: boolean, untrustedIssuer: string): Promise<StaffIdentity> {
+  if (!OKTA_CLIENT_ID) throw new Error('Okta sign-in is not fully configured yet. Add the Okta OIDC Client ID to the Staff Portal.');
   let payload;
   try {
-    ({ payload } = await jwtVerify(token, jwks, { audience: ENTRA_CLIENT_ID, issuer, algorithms: ['RS256'] }));
+    ({ payload } = await jwtVerify(token, oktaJwks, { audience: OKTA_CLIENT_ID, issuer: OKTA_ISSUER, algorithms: ['RS256'] }));
+  } catch {
+    throw new Error('Your Okta sign-in has expired or is invalid. Sign in again.');
+  }
+  if (untrustedIssuer !== OKTA_ISSUER || payload.email_verified !== true) throw new Error('Okta must provide a verified TrueLearners staff email.');
+  const email = String(payload.email ?? '').trim().toLowerCase();
+  const subject = String(payload.sub ?? '');
+  if (!email || !subject) throw new Error('Okta did not provide a verified staff identity.');
+  const rows = await zite.staffAccess.findAll({ limit: 2000 });
+  const matches = rows.records.filter(row => row.email?.trim().toLowerCase() === email);
+  if (matches.length > 1) throw new Error('Duplicate staff records exist for this email. Ask an administrator to resolve them.');
+  const row = matches[0];
+  if (!row || row.accessStatus !== 'Active') throw new Error('Your Okta account is not actively provisioned for the Staff Portal. Ask an administrator to check Okta provisioning.');
+  const role = email === BOOTSTRAP_ADMIN_EMAIL ? 'Admin' : roleFromRow(row.role);
+  if (role === 'Teacher' && !allowTeacher) throw new Error('This area is limited to administrators.');
+  return { id: row.id, email, entraObjectId: subject, name: String(payload.name ?? email), role, isAdmin: role === 'Admin', assignedCourseIds: ids(row.courseAssignments) };
+}
+
+export async function requireStaff(token: string, allowTeacher = false): Promise<StaffIdentity> {
+  if (!token) throw new Error('Sign in with your TrueLearners Microsoft or Okta account to continue.');
+  let untrustedIssuer = '';
+  try { untrustedIssuer = String(decodeJwt(token).iss ?? ''); } catch { throw new Error('Your sign-in token is malformed. Sign in again.'); }
+  if (untrustedIssuer === OKTA_ISSUER) return requireOktaStaff(token, allowTeacher, untrustedIssuer);
+
+  let payload;
+  try {
+    ({ payload } = await jwtVerify(token, entraJwks, { audience: ENTRA_CLIENT_ID, issuer, algorithms: ['RS256'] }));
   } catch {
     throw new Error('Your Microsoft sign-in has expired or is invalid. Sign in again.');
   }
@@ -34,7 +66,7 @@ export async function requireStaff(token: string, allowTeacher = false): Promise
       const created = await zite.staffAccess.create({ record: { email, entraObjectId, role: 'Admin', accessStatus: 'Active', courseAssignments: [], addedByEmail: email } });
       rowId = created.id;
     } else if (!row.entraObjectId) await zite.staffAccess.update({ id: row.id, record: { entraObjectId } });
-    return { id: rowId ?? 'bootstrap-admin', email, entraObjectId, name, role: 'Admin', isAdmin: true, assignedCourseIds: [] };
+    return { id: rowId ?? 'bootstrap-admin', email, entraObjectId, name, role: 'Admin', isAdmin: true, assignedCourseIds: ids(row?.courseAssignments) };
   }
   if (!row) {
     const created = await zite.staffAccess.create({ record: { email, entraObjectId, role: 'Teacher', accessStatus: 'Active', courseAssignments: [], addedByEmail: email } });
@@ -43,10 +75,10 @@ export async function requireStaff(token: string, allowTeacher = false): Promise
   if (row.accessStatus !== 'Active' || (row.entraObjectId && row.entraObjectId !== entraObjectId)) {
     throw new Error('Your TrueLearners staff access is inactive. Ask an administrator to review your access.');
   }
-  if (row.role !== 'Admin' && row.role !== 'Teacher') throw new Error('Your staff role is not configured. Ask an administrator to review your access.');
-  if (row.role === 'Teacher' && !allowTeacher) throw new Error('This area is limited to administrators.');
+  const role = roleFromRow(row.role);
+  if (role === 'Teacher' && !allowTeacher) throw new Error('This area is limited to administrators.');
   if (!row.entraObjectId) await zite.staffAccess.update({ id: row.id, record: { entraObjectId } });
-  return { id: row.id, email, entraObjectId, name, role: row.role, isAdmin: row.role === 'Admin', assignedCourseIds: ids(row.courseAssignments) };
+  return { id: row.id, email, entraObjectId, name, role, isAdmin: role === 'Admin', assignedCourseIds: ids(row.courseAssignments) };
 }
 
 export async function requireAdmin(token: string) {
