@@ -3,6 +3,7 @@ import { anyone } from 'zitejs/start';
 import { buildCalendarInvite, getCalendarBooking } from '../../lib/scheduling.server';
 
 export const Route = createFileRoute('/api/calendar-invite.ics')({
+  staticData: { description: 'Downloads a booked interview as a calendar invite using its secure link token' },
   server: {
     middleware: [anyone],
     handlers: {
