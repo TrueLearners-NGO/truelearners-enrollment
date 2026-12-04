@@ -27,6 +27,8 @@ declare namespace NodeJS {
     ZITE_ZOOM_ACCOUNT_ID: string;
     /** Zoom Server-to-Server OAuth Client ID. */
     ZITE_ZOOM_CLIENT_ID: string;
+    /** Zoom Server-to-Server OAuth Client Secret. */
+    ZITE_ZOOM_CLIENT_SECRET: string;
     [key: string]: string | undefined;
   }
 }
