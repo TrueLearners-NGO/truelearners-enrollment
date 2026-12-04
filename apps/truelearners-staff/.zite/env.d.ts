@@ -15,6 +15,8 @@ declare namespace NodeJS {
     ZITE_ONEDRIVE_ACCESS_TOKEN: string;
     /** Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps. */
     ZITE_MOODLE_REST_TOKEN: string;
+    /** Bearer token Okta sends to authenticate SCIM provisioning requests for the TrueLearners Staff Portal. */
+    ZITE_OKTA_SCIM_BEARER_TOKEN: string;
     [key: string]: string | undefined;
   }
 }

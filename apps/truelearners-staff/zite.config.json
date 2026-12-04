@@ -9,6 +9,9 @@
   "envVars": {
     "ZITE_MOODLE_REST_TOKEN": {
       "description": "Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps."
+    },
+    "ZITE_OKTA_SCIM_BEARER_TOKEN": {
+      "description": "Bearer token Okta sends to authenticate SCIM provisioning requests for the TrueLearners Staff Portal."
     }
   },
   "seoSettings": {
