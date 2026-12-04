@@ -5,14 +5,14 @@ declare namespace NodeJS {
   interface ProcessEnv {
     /** Public URL of the current app. */
     ZITE_APP_URL: string;
-    /** onedrive access token (onedrive) */
-    ZITE_ONEDRIVE_ACCESS_TOKEN: string;
     /** jira access token (jira) */
     ZITE_JIRA_ACCESS_TOKEN: string;
     ZITE_JIRA_CLOUD_ID: string;
     ZITE_JIRA_SITE_URL: string;
     /** brevo access token (brevo) */
     ZITE_BREVO_API_KEY: string;
+    /** onedrive access token (onedrive) */
+    ZITE_ONEDRIVE_ACCESS_TOKEN: string;
     /** The same Clerk Backend API secret key used by the Family Portal, so the Opportunities ATS can refresh applicant names and profile photos after account edits. */
     ZITE_FAMILY_PORTAL_CLERK_SECRET_KEY: string;
     /** Moodle REST web-service token shared across the TrueLearners Enrollment and TrueLearners Staff apps. */
@@ -23,6 +23,8 @@ declare namespace NodeJS {
     ZITE_OPPORTUNITIES_CLERK_CLIENT_SECRET: string;
     /** The Secret VALUE created under Certificates & secrets for the Microsoft Entra app registration whose Application (client) ID is 5f6f85ba-4cb9-45aa-ad83-b679870efd27. Do not enter the Secret ID. */
     ZITE_OPPORTUNITIES_MICROSOFT_CLIENT_SECRET: string;
+    /** Zoom Server-to-Server OAuth Account ID used to create interview meetings. */
+    ZITE_ZOOM_ACCOUNT_ID: string;
     [key: string]: string | undefined;
   }
 }

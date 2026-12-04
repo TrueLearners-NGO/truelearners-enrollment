@@ -26,6 +26,9 @@
     },
     "ZITE_OPPORTUNITIES_MICROSOFT_CLIENT_SECRET": {
       "description": "The Secret VALUE created under Certificates & secrets for the Microsoft Entra app registration whose Application (client) ID is 5f6f85ba-4cb9-45aa-ad83-b679870efd27. Do not enter the Secret ID."
+    },
+    "ZITE_ZOOM_ACCOUNT_ID": {
+      "description": "Zoom Server-to-Server OAuth Account ID used to create interview meetings."
     }
   },
   "integrationSettings": {
